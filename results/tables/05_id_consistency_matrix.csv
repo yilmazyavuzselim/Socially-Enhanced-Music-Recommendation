@@ -1,0 +1,12 @@
+entity_type,file,distinct_id_count,ids_missing_from_reference,notes
+userID,user_artists.dat,1892,0,Referans kullanıcı kümesi
+userID,user_friends.dat (userID),1892,0,user_artists ile %100 aynı
+userID,user_friends.dat (friendID),1892,0,userID kümesi ile %100 aynı
+userID,user_taggedartists.dat,1892,0,user_artists ile %100 aynı
+userID,user_taggedartists-timestamps.dat,1892,0,user_taggedartists ile %100 aynı
+artistID,artists.dat (katalog),17632,0,Referans sanatçı kataloğu
+artistID,user_artists.dat,17632,0,artists.dat ile %100 birebir eşleşir
+artistID,user_taggedartists.dat,12523,390,390 sanatçı ID'si artists.dat ve user_artists.dat içinde yok
+artistID,user_taggedartists-timestamps.dat,12523,390,user_taggedartists.dat ile birebir aynı
+tagID,tags.dat (katalog),11946,0,2.197 etiket hiç kullanılmamış
+tagID,user_taggedartists.dat,9749,0,Kullanılan tüm tagID'ler tags.dat içinde mevcut

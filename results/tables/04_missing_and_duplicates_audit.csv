@@ -1,0 +1,7 @@
+table,row_count,total_empty_cells,empty_columns_detail,na_like_literal_strings,exact_duplicate_rows,key_duplicates_and_anomalies
+artists,17632,444,pictureURL: 444,Yok,0,duplicate_artist_id=0; duplicate_exact_name=0; duplicate_casefolded_name=12; duplicate_url=0; duplicate_nonempty_picture_url=0
+tags,11946,0,Yok,tagValue: 1 (none),0,duplicate_tag_id=0; duplicate_exact_tag_value=0; duplicate_casefolded_tag_value=0
+user_artists,92834,0,Yok,Yok,0,duplicate_user_artist_pairs=0; non_positive_weight_rows=0
+user_friends,25434,0,Yok,Yok,0,duplicate_directed_pairs=0; self_loop_rows=0
+user_taggedartists,186479,0,Yok,Yok,0,"duplicate_user_artist_tag_triples=0; min_year=1956; max_year=2011; anomalous_pre_2002_rows=5; anomalous_years=[1956, 1957, 1979]"
+user_taggedartists_timestamps,186479,0,Yok,Yok,0,duplicate_user_artist_tag_triples=0; min_timestamp_ms=-428720400000; max_timestamp_ms=1304941497468; negative_timestamp_rows=4; matches_user_taggedartists_triples_exactly=True

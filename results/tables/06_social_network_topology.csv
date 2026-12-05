@@ -1,0 +1,26 @@
+metric,value
+Yönlü Arkadaşlık Satırı,25434
+Benzersiz Yönsüz Arkadaşlık Kenarı,12717
+Öz-Döngü (Self-Loop) Sayısı,0
+Tek Yönlü (Asimetrik) Kenar Sayısı,0
+Karşılıklılık (Reciprocity) Oranı,1.0
+Çift Yönlü / Simetrik Yapı,True
+Arkadaşı Olmayan (İzole) Kullanıcı Sayısı,0
+Tek Arkadaşlı Kullanıcı Sayısı,203
+Graf Yoğunluğu (Density),0.007109
+Bağlı Bileşen (Connected Components) Sayısı,20
+En Büyük Bağlı Bileşen (Giant Component) Düğüm Sayısı,1843
+En Büyük Bağlı Bileşen Oranı (%),97.4101
+Ortalama En Kısa Yol Uzunluğu (Giant Component),3.5186
+Çap / Diameter (Giant Component),9
+Toplam Üçgen (Triangle) Sayısı,19690
+Küresel Geçişkenlik (Global Transitivity),0.133756
+Ortalama Yerel Kümelenme Katsayısı,0.186545
+Derece Assortativitesi (Degree Assortativity),0.111422
+Arkadaş Çiftleri Ortalama Jaccard Benzerliği,0.102644
+Rastgele Çiftler Ortalama Jaccard Benzerliği,0.023719
+Homofili Artış Oranı (Friend / Random Lift),4.33
+Arkadaş Çiftleri Ortalama Ortak Sanatçı,8.7464
+Rastgele Çiftler Ortalama Ortak Sanatçı,2.1566
+Kullanıcı Sanatçılarının Arkadaş Havuzunda Bulunma Oranı (Ort. %),44.11
+Spearman Korelasyonu (Arkadaş Sayısı vs Toplam Dinleme),0.2521

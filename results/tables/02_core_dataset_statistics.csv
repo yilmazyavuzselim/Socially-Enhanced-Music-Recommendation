@@ -1,0 +1,15 @@
+metric,value,notes
+Toplam Kullanıcı Sayısı,1892.0,Tüm dosyalarda birebir aynı 1.892 kullanıcı
+Toplam Sanatçı Sayısı (artists.dat),17632.0,user_artists.dat ile %100 birebir eşleşir
+Toplam Dinleme Etkileşimi,92834.0,"Benzersiz (userID, artistID) çifti"
+Toplam Dinleme Sayısı (weight toplamı),69183975.0,Tüm kullanıcı-sanatçı dinleme ağırlıkları toplamı
+Kullanıcı-Sanatçı Matrisi Hücre Sayısı,33359744.0,1.892 x 17.632
+Matris Yoğunluğu (%),0.2783,Etkileşim bulunan hücre oranı
+Matris Seyrekliği (%),99.7217,Boş hücre oranı
+Toplam Arkadaşlık Satırı (Yönlü),25434.0,user_friends.dat satır sayısı
+Toplam Arkadaşlık İlişkisi (Çift Yönlü / Benzersiz Çift),12717.0,%100 karşılıklı (25.434 / 2)
+Kullanıcı Başına Ortalama Benzersiz Sanatçı,49.0666,"Medyan = 50,0; kullanıcıların %96,67'si tam 50 sanatçı"
+Kullanıcı Başına Ortalama Toplam Dinleme (Play Count),36566.583,"Medyan = 21.573,0"
+Sanatçı Başına Ortalama Dinleyici Sayısı,5.2651,"Medyan = 1,0; sanatçıların %60,57'si tek dinleyicili"
+Kullanıcı Başına Ortalama Arkadaş Sayısı,13.4429,"Medyan = 6,0; min = 1, maks = 119"
+Sosyal Ağ Karşılıklılık (Reciprocity) Oranı,1.0,"1,0000 -> tam simetrik (çift yönlü)"

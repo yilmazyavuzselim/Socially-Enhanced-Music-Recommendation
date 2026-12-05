@@ -1,0 +1,1327 @@
+{
+  "phase": "phase_01_dataset_inspection",
+  "phase_title": "Veri Setinin İncelenmesi (Last.fm HetRec 2011)",
+  "status": "completed",
+  "generated_at_utc": "2026-12-05T08:34:35.095006+00:00",
+  "project": {
+    "name": "Socially Enhanced Music Recommendation",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "local_workspace": "C:\\Users\\yilma\\OneDrive\\Desktop\\Socially Enhanced Music Recommendation",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "model_and_agent_selection": {
+    "primary_model": "Gemini 4 Neon (Yüksek Akıl Yürütme)",
+    "rationale": "Proje mimarisi kurulumu, veri kalitesi ve kodlama/ayrıştırma kenar durumlarının tespiti, sosyal ağ topolojisi hesaplamaları, istatistiksel yorumlama ve akademik raporlama görevlerinde yüksek doğruluk sağladığı için seçilmiştir.",
+    "agent_strategy": "Aşama 1'de kod geliştirme, veri analizi, görsel denetim ve raporlama birincil mühendislik ajanı ile yürütülmüş; gereksiz çoklu ajan maliyeti oluşturulmadan bağımsız pytest doğrulama paketi ile kalite güvencesi (QA) sağlanmıştır."
+  },
+  "methods_used": [
+    "Resmî GroupLens ZIP arşivi indirme ve SHA-256 bütünlük doğrulaması",
+    "UTF-8 / ISO-8859-1 kodlama algılama ve QUOTE_NONE / keep_default_na=False güvenli TSV ayrıştırma",
+    "Betimsel dağılım istatistikleri (konum, yayılım, çarpıklık, basıklık, Gini, Pareto)",
+    "Sosyal ağ simetri, karşılıklılık, bağlı bileşen, en kısa yol, çap, kümelenme ve assortativite analizi",
+    "Dosyalar arası kullanıcı, sanatçı ve etiket ID tutarlılık denetimi",
+    "Sosyal homofili betimsel testi (12.717 arkadaş çifti vs 12.717 rastgele çift, Mann-Whitney U testi)"
+  ],
+  "key_findings": {
+    "total_users": 1892,
+    "total_artists_catalog": 17632,
+    "total_listening_interactions": 92834,
+    "total_play_count_sum": 69183975,
+    "matrix_sparsity_pct": 99.7217,
+    "matrix_density_pct": 0.2783,
+    "total_friendship_rows_directed": 25434,
+    "total_friendship_pairs_undirected": 12717,
+    "friendship_strictly_bidirectional": true,
+    "friendship_reciprocity_ratio": 1.0,
+    "avg_unique_artists_per_user": 49.0666,
+    "avg_total_plays_per_user": 36566.583,
+    "avg_friends_per_user": 13.4429,
+    "users_with_exactly_50_artists_pct": 96.67,
+    "artists_with_1_listener_pct": 60.57,
+    "play_count_skewness_raw": 43.2697,
+    "play_count_skewness_log10": -0.5032,
+    "social_homophily_jaccard_lift": 4.33,
+    "friend_pool_artist_coverage_mean_pct": 44.11,
+    "missing_cells_artists_pictureURL": 444,
+    "orphan_tagged_artist_ids_not_in_catalog": 390
+  },
+  "full_metrics": {
+    "dataset_name": "Last.fm HetRec 2011 (hetrec2011-lastfm-2k)",
+    "official_source": "https://grouplens.org/datasets/hetrec-2011/",
+    "file_inventory": [
+      {
+        "filename": "artists.dat",
+        "size_bytes": 1925879,
+        "size_kb": 1880.74,
+        "size_mb": 1.8367,
+        "sha256": "c173881362c6b28551368fecb3c0be5a6a30a6cd859e1f5775413dfe46d48648",
+        "utf8_valid": true,
+        "utf8_error": null,
+        "encoding_used": "UTF-8",
+        "total_lines": 17633,
+        "description_tr": "Kullanıcılar tarafından dinlenen veya etiketlenen müzik sanatçılarının kimlik (id), ad (name), Last.fm profil URL'si ve görsel URL bilgilerini içerir.",
+        "delimiter": "TAB (\\t)",
+        "columns": [
+          "id",
+          "name",
+          "url",
+          "pictureURL"
+        ],
+        "header_matches_spec": true,
+        "data_rows": 17632,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 16,
+        "sample_first_row": "1\tMALICE MIZER\thttp://www.last.fm/music/MALICE+MIZER\thttp://userserve-ak.last.fm/serve/252/10808.jpg"
+      },
+      {
+        "filename": "user_artists.dat",
+        "size_bytes": 1296455,
+        "size_kb": 1266.07,
+        "size_mb": 1.2364,
+        "sha256": "001400dc3c7d2667fca6e4ea6dc6acc31a9dd28ad5cd0f74cea988c019934d3b",
+        "utf8_valid": true,
+        "utf8_error": null,
+        "encoding_used": "UTF-8",
+        "total_lines": 92835,
+        "description_tr": "Kullanıcıların dinlediği sanatçıları ve her (userID, artistID) çifti için toplam dinleme sayısını (weight / listeningCount) içerir.",
+        "delimiter": "TAB (\\t)",
+        "columns": [
+          "userID",
+          "artistID",
+          "weight"
+        ],
+        "header_matches_spec": true,
+        "data_rows": 92834,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 0,
+        "sample_first_row": "2\t51\t13883"
+      },
+      {
+        "filename": "user_friends.dat",
+        "size_bytes": 251565,
+        "size_kb": 245.67,
+        "size_mb": 0.2399,
+        "sha256": "9a3a8f7fa5f5ec832335e5b58ed69a4cf27c6f6f6afcde62134810eea46445a7",
+        "utf8_valid": true,
+        "utf8_error": null,
+        "encoding_used": "UTF-8",
+        "total_lines": 25435,
+        "description_tr": "Last.fm sosyal ağındaki kullanıcılar arasındaki arkadaşlık ilişkilerini (userID, friendID) çiftleri hâlinde içerir.",
+        "delimiter": "TAB (\\t)",
+        "columns": [
+          "userID",
+          "friendID"
+        ],
+        "header_matches_spec": true,
+        "data_rows": 25434,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 0,
+        "sample_first_row": "2\t275"
+      },
+      {
+        "filename": "tags.dat",
+        "size_bytes": 234468,
+        "size_kb": 228.97,
+        "size_mb": 0.2236,
+        "sha256": "e95175f259be4c0c47644ae23d66131cd6d5767142a1405000e79f5584691d70",
+        "utf8_valid": false,
+        "utf8_error": "'utf-8' codec can't decode byte 0xe1 in position 51083: invalid continuation byte",
+        "encoding_used": "ISO-8859-1 (Latin-1)",
+        "total_lines": 11947,
+        "description_tr": "Veri setindeki tüm kullanıcı etiketlerinin (tag) benzersiz kimlik (tagID) ve metin karşılıklarını (tagValue) içerir. ISO-8859-1 (Latin-1) kodlamalıdır.",
+        "delimiter": "TAB (\\t)",
+        "columns": [
+          "tagID",
+          "tagValue"
+        ],
+        "header_matches_spec": true,
+        "data_rows": 11946,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 0,
+        "sample_first_row": "1\tmetal"
+      },
+      {
+        "filename": "user_taggedartists.dat",
+        "size_bytes": 4366696,
+        "size_kb": 4264.35,
+        "size_mb": 4.1644,
+        "sha256": "d31fe938fcfeed6f0059f37a36b156f63674d073fc2553e5cc9dc1595e365bc7",
+        "utf8_valid": true,
+        "utf8_error": null,
+        "encoding_used": "UTF-8",
+        "total_lines": 186480,
+        "description_tr": "Kullanıcıların sanatçılara atadığı etiketleri gün, ay ve yıl tarih bileşenleriyle birlikte içerir.",
+        "delimiter": "TAB (\\t)",
+        "columns": [
+          "userID",
+          "artistID",
+          "tagID",
+          "day",
+          "month",
+          "year"
+        ],
+        "header_matches_spec": true,
+        "data_rows": 186479,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 0,
+        "sample_first_row": "2\t52\t13\t1\t4\t2009"
+      },
+      {
+        "filename": "user_taggedartists-timestamps.dat",
+        "size_bytes": 5249917,
+        "size_kb": 5126.87,
+        "size_mb": 5.0067,
+        "sha256": "ec753318e453b15356853674b687da44d9f8c7e1215e1e0ff27aaa5f52e322bd",
+        "utf8_valid": true,
+        "utf8_error": null,
+        "encoding_used": "UTF-8",
+        "total_lines": 186480,
+        "description_tr": "Kullanıcıların sanatçılara atadığı etiketleri Unix milisaniye zaman damgası (timestamp) biçiminde içerir.",
+        "delimiter": "TAB (\\t)",
+        "columns": [
+          "userID",
+          "artistID",
+          "tagID",
+          "timestamp"
+        ],
+        "header_matches_spec": true,
+        "data_rows": 186479,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 0,
+        "sample_first_row": "2\t52\t13\t1238536800000"
+      },
+      {
+        "filename": "readme.txt",
+        "size_bytes": 4627,
+        "size_kb": 4.52,
+        "size_mb": 0.0044,
+        "sha256": "6fe5d1e6f67b025fc50cd70883dd1a1ff16c5ff37b5b7abfb33644b83468b209",
+        "utf8_valid": false,
+        "utf8_error": "'utf-8' codec can't decode byte 0xe1 in position 4354: invalid continuation byte",
+        "encoding_used": "ISO-8859-1 (Latin-1)",
+        "total_lines": 164,
+        "description_tr": "HetRec 2011 Last.fm veri setinin sürüm, lisans, dosya şeması, özet istatistikler ve akademik atıf bilgilerini içeren resmî açıklama dosyasıdır (ISO-8859-1 / Latin-1 kodlamalı).",
+        "delimiter": "Plain text",
+        "columns": [],
+        "header_matches_spec": true,
+        "data_rows": 164,
+        "malformed_column_lines": 0,
+        "lines_with_double_quotes": 0,
+        "sample_first_row": "hetrec2011-lastfm-2k"
+      }
+    ],
+    "core_statistics": {
+      "total_users": 1892,
+      "total_artists_catalog": 17632,
+      "total_artists_listened": 17632,
+      "total_listening_interactions": 92834,
+      "total_play_count_sum": 69183975,
+      "total_friendship_rows_directed": 25434,
+      "total_friendship_pairs_undirected": 12717,
+      "avg_unique_artists_per_user": 49.0666,
+      "avg_total_plays_per_user": 36566.583,
+      "avg_listeners_per_artist": 5.2651,
+      "avg_friends_per_user": 13.4429,
+      "per_user_unique_artists_stats": {
+        "count": 1892,
+        "sum": 92834.0,
+        "mean": 49.06659619450317,
+        "std": 5.845879233117359,
+        "min": 1.0,
+        "p01": 10.0,
+        "p05": 50.0,
+        "p10": 50.0,
+        "q25": 50.0,
+        "median": 50.0,
+        "q75": 50.0,
+        "p90": 50.0,
+        "p95": 50.0,
+        "p99": 50.0,
+        "p99_9": 50.0,
+        "max": 50.0,
+        "iqr": 0.0,
+        "skewness": -6.8082008189113346,
+        "kurtosis_excess": 46.808532502037444,
+        "geometric_mean": 47.798352124830394
+      },
+      "per_user_total_plays_stats": {
+        "count": 1892,
+        "sum": 69183975.0,
+        "mean": 36566.58298097252,
+        "std": 48744.55239411453,
+        "min": 3.0,
+        "p01": 43.91,
+        "p05": 1046.3000000000002,
+        "p10": 3592.5000000000005,
+        "q25": 9742.25,
+        "median": 21573.0,
+        "q75": 42963.75,
+        "p90": 81203.7,
+        "p95": 124724.59999999983,
+        "p99": 248939.19999999978,
+        "p99_9": 422023.54000000784,
+        "max": 480039.0,
+        "iqr": 33221.5,
+        "skewness": 3.631699719462702,
+        "kurtosis_excess": 18.68179153453582,
+        "geometric_mean": 17492.994402974877
+      },
+      "per_artist_listeners_stats": {
+        "count": 17632,
+        "sum": 92834.0,
+        "mean": 5.265086206896552,
+        "std": 20.620314713457308,
+        "min": 1.0,
+        "p01": 1.0,
+        "p05": 1.0,
+        "p10": 1.0,
+        "q25": 1.0,
+        "median": 1.0,
+        "q75": 3.0,
+        "p90": 8.0,
+        "p95": 18.0,
+        "p99": 81.0,
+        "p99_9": 300.2140000000145,
+        "max": 611.0,
+        "iqr": 2.0,
+        "skewness": 12.775875284674855,
+        "kurtosis_excess": 225.99920786674855,
+        "geometric_mean": 1.8832051751249481
+      },
+      "per_artist_total_plays_stats": {
+        "count": 17632,
+        "sum": 69183975.0,
+        "mean": 3923.773536751361,
+        "std": 34099.34240261669,
+        "min": 1.0,
+        "p01": 2.0,
+        "p05": 10.0,
+        "p10": 28.0,
+        "q25": 113.0,
+        "median": 350.0,
+        "q75": 1234.25,
+        "p90": 4645.399999999998,
+        "p95": 10693.400000000038,
+        "p99": 60096.009999999704,
+        "p99_9": 485244.26400000113,
+        "max": 2393140.0,
+        "iqr": 1121.25,
+        "skewness": 34.89005883615131,
+        "kurtosis_excess": 1800.5685574702934,
+        "geometric_mean": 360.4070733798253
+      },
+      "per_user_friends_stats": {
+        "count": 1892,
+        "sum": 25434.0,
+        "mean": 13.44291754756871,
+        "std": 17.312489188783903,
+        "min": 1.0,
+        "p01": 1.0,
+        "p05": 1.0,
+        "p10": 1.0,
+        "q25": 3.0,
+        "median": 6.0,
+        "q75": 17.0,
+        "p90": 36.0,
+        "p95": 52.0,
+        "p99": 80.08999999999992,
+        "p99_9": 106.4360000000006,
+        "max": 119.0,
+        "iqr": 14.0,
+        "skewness": 2.3160810660779987,
+        "kurtosis_excess": 5.840082141810862,
+        "geometric_mean": 6.806330007574008
+      }
+    },
+    "play_count_analysis": {
+      "descriptive_stats": {
+        "count": 92834,
+        "sum": 69183975.0,
+        "mean": 745.2439300256372,
+        "std": 3751.322080387684,
+        "min": 1.0,
+        "p01": 2.0,
+        "p05": 15.0,
+        "p10": 37.0,
+        "q25": 107.0,
+        "median": 260.0,
+        "q75": 614.0,
+        "p90": 1387.0,
+        "p95": 2328.0,
+        "p99": 7228.009999999995,
+        "p99_9": 38672.53700000176,
+        "max": 352698.0,
+        "iqr": 507.0,
+        "skewness": 43.2697178293099,
+        "kurtosis_excess": 2893.739085896363,
+        "geometric_mean": 237.13095471958076
+      },
+      "log10_descriptive_stats": {
+        "count": 92834,
+        "sum": 220479.6591847007,
+        "mean": 2.374988249829811,
+        "std": 0.6647121980028742,
+        "min": 0.0,
+        "p01": 0.3010299956639812,
+        "p05": 1.1760912590556813,
+        "p10": 1.568201724066995,
+        "q25": 2.0293837776852097,
+        "median": 2.4149733479708178,
+        "q75": 2.788168371141168,
+        "p90": 3.1420764610732848,
+        "p95": 3.3669829759778507,
+        "p99": 3.8590187364670303,
+        "p99_9": 4.587402415097521,
+        "max": 5.547402996975609,
+        "iqr": 0.7587845934559581,
+        "skewness": -0.5031684721482381,
+        "kurtosis_excess": 1.3370932196621492,
+        "geometric_mean": 2.2829947546443523
+      },
+      "iqr_upper_fence": 1374.5,
+      "iqr_outlier_count": 9404,
+      "iqr_outlier_pct": 10.13,
+      "weight_eq_1_count": 636,
+      "weight_eq_1_pct": 0.69,
+      "weight_gt_1000_count": 14060,
+      "weight_gt_1000_pct": 15.15,
+      "weight_gt_10000_count": 630,
+      "weight_gt_10000_pct": 0.68,
+      "weight_gt_100000_count": 25,
+      "top10_single_interactions": [
+        {
+          "userID": 1642,
+          "artistID": 72,
+          "weight": 352698,
+          "artistName": "Depeche Mode"
+        },
+        {
+          "userID": 2071,
+          "artistID": 792,
+          "weight": 324663,
+          "artistName": "Thalía"
+        },
+        {
+          "userID": 1094,
+          "artistID": 511,
+          "weight": 320725,
+          "artistName": "U2"
+        },
+        {
+          "userID": 1905,
+          "artistID": 203,
+          "weight": 257978,
+          "artistName": "Blur"
+        },
+        {
+          "userID": 1664,
+          "artistID": 498,
+          "weight": 227829,
+          "artistName": "Paramore"
+        },
+        {
+          "userID": 1146,
+          "artistID": 378,
+          "weight": 203165,
+          "artistName": "Evanescence"
+        },
+        {
+          "userID": 514,
+          "artistID": 292,
+          "weight": 176133,
+          "artistName": "Christina Aguilera"
+        },
+        {
+          "userID": 1983,
+          "artistID": 701,
+          "weight": 172496,
+          "artistName": "Shakira"
+        },
+        {
+          "userID": 757,
+          "artistID": 701,
+          "weight": 169596,
+          "artistName": "Shakira"
+        },
+        {
+          "userID": 1086,
+          "artistID": 679,
+          "weight": 165902,
+          "artistName": "Glee Cast"
+        }
+      ]
+    },
+    "missing_and_duplicates": {
+      "missing": {
+        "artists": {
+          "row_count": 17632,
+          "total_empty_cells": 444,
+          "columns": {
+            "id": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "name": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "url": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "pictureURL": {
+              "empty_or_whitespace_count": 444,
+              "empty_or_whitespace_pct": 2.5181,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            }
+          }
+        },
+        "tags": {
+          "row_count": 11946,
+          "total_empty_cells": 0,
+          "columns": {
+            "tagID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "tagValue": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 1,
+              "na_like_literal_examples": [
+                "none"
+              ]
+            }
+          }
+        },
+        "user_artists": {
+          "row_count": 92834,
+          "total_empty_cells": 0,
+          "columns": {
+            "userID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "artistID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "weight": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            }
+          }
+        },
+        "user_friends": {
+          "row_count": 25434,
+          "total_empty_cells": 0,
+          "columns": {
+            "userID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "friendID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            }
+          }
+        },
+        "user_taggedartists": {
+          "row_count": 186479,
+          "total_empty_cells": 0,
+          "columns": {
+            "userID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "artistID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "tagID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "day": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "month": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "year": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            }
+          }
+        },
+        "user_taggedartists_timestamps": {
+          "row_count": 186479,
+          "total_empty_cells": 0,
+          "columns": {
+            "userID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "artistID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "tagID": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            },
+            "timestamp": {
+              "empty_or_whitespace_count": 0,
+              "empty_or_whitespace_pct": 0.0,
+              "na_like_literal_count": 0,
+              "na_like_literal_examples": []
+            }
+          }
+        }
+      },
+      "duplicates_and_anomalies": {
+        "artists": {
+          "row_count": 17632,
+          "exact_duplicate_rows": 0,
+          "duplicate_artist_id": 0,
+          "duplicate_exact_name": 0,
+          "duplicate_casefolded_name": 12,
+          "duplicate_url": 0,
+          "duplicate_nonempty_picture_url": 0
+        },
+        "tags": {
+          "row_count": 11946,
+          "exact_duplicate_rows": 0,
+          "duplicate_tag_id": 0,
+          "duplicate_exact_tag_value": 0,
+          "duplicate_casefolded_tag_value": 0
+        },
+        "user_artists": {
+          "row_count": 92834,
+          "exact_duplicate_rows": 0,
+          "duplicate_user_artist_pairs": 0,
+          "non_positive_weight_rows": 0
+        },
+        "user_friends": {
+          "row_count": 25434,
+          "exact_duplicate_rows": 0,
+          "duplicate_directed_pairs": 0,
+          "self_loop_rows": 0
+        },
+        "user_taggedartists": {
+          "row_count": 186479,
+          "exact_duplicate_rows": 0,
+          "duplicate_user_artist_tag_triples": 0,
+          "min_year": 1956,
+          "max_year": 2011,
+          "anomalous_pre_2002_rows": 5,
+          "anomalous_years": [
+            1956,
+            1957,
+            1979
+          ]
+        },
+        "user_taggedartists_timestamps": {
+          "row_count": 186479,
+          "exact_duplicate_rows": 0,
+          "duplicate_user_artist_tag_triples": 0,
+          "min_timestamp_ms": -428720400000,
+          "max_timestamp_ms": 1304941497468,
+          "negative_timestamp_rows": 4,
+          "matches_user_taggedartists_triples_exactly": true
+        }
+      }
+    },
+    "friendship_graph": {
+      "total_directed_rows": 25434,
+      "unique_directed_edges": 25434,
+      "unique_undirected_friendships": 12717,
+      "self_loops": 0,
+      "reciprocal_directed_edges": 25434,
+      "asymmetric_directed_edges": 0,
+      "reciprocity_ratio": 1.0,
+      "is_strictly_bidirectional": true,
+      "total_nodes_in_union": 1892,
+      "nodes_in_user_friends": 1892,
+      "listening_users_with_zero_friends": 0,
+      "social_users_with_zero_listening": 0,
+      "users_with_1_friend": 203,
+      "users_with_at_least_5_friends": 1131,
+      "users_with_at_least_10_friends": 722,
+      "users_with_at_least_50_friends": 108,
+      "graph_density": 0.007109,
+      "connected_components_count": 20,
+      "component_sizes": [
+        1843,
+        7,
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "giant_component_nodes": 1843,
+      "giant_component_pct": 97.4101,
+      "giant_component_avg_shortest_path": 3.5186,
+      "giant_component_diameter": 9,
+      "total_triangles": 19690,
+      "global_transitivity": 0.133756,
+      "average_local_clustering": 0.186545,
+      "degree_assortativity": 0.111422,
+      "degree_stats_all_users": {
+        "count": 1892,
+        "sum": 25434.0,
+        "mean": 13.44291754756871,
+        "std": 17.312489188783903,
+        "min": 1.0,
+        "p01": 1.0,
+        "p05": 1.0,
+        "p10": 1.0,
+        "q25": 3.0,
+        "median": 6.0,
+        "q75": 17.0,
+        "p90": 36.0,
+        "p95": 52.0,
+        "p99": 80.08999999999992,
+        "p99_9": 106.4360000000006,
+        "max": 119.0,
+        "iqr": 14.0,
+        "skewness": 2.3160810660779987,
+        "kurtosis_excess": 5.840082141810862,
+        "geometric_mean": 6.806330007574008
+      }
+    },
+    "id_consistency": {
+      "users": {
+        "user_artists_count": 1892,
+        "user_friends_userID_count": 1892,
+        "user_friends_friendID_count": 1892,
+        "user_friends_union_count": 1892,
+        "user_taggedartists_count": 1892,
+        "user_taggedartists_timestamps_count": 1892,
+        "all_files_user_union_count": 1892,
+        "user_artists_equals_user_friends": true,
+        "user_friends_src_equals_dst": true,
+        "in_user_artists_not_in_user_friends": 0,
+        "in_user_friends_not_in_user_artists": 0,
+        "in_user_artists_not_in_tagged": 0,
+        "in_tagged_not_in_user_artists": 0,
+        "tagged_equals_tagged_timestamps": true
+      },
+      "artists": {
+        "artists_catalog_count": 17632,
+        "user_artists_count": 17632,
+        "user_taggedartists_count": 12523,
+        "user_taggedartists_timestamps_count": 12523,
+        "all_files_artist_union_count": 18022,
+        "artists_catalog_equals_user_artists": true,
+        "in_user_artists_not_in_catalog": 0,
+        "in_catalog_not_in_user_artists": 0,
+        "in_tagged_not_in_catalog": 390,
+        "in_tagged_not_in_user_artists": 390,
+        "in_catalog_not_in_tagged": 5499,
+        "tagged_equals_tagged_timestamps": true,
+        "sample_tagged_artists_not_in_catalog": [
+          14,
+          29,
+          33,
+          35,
+          1903,
+          1911,
+          1916,
+          1926,
+          3210,
+          3218,
+          3219,
+          3515,
+          3516,
+          3518,
+          3519
+        ]
+      },
+      "tags": {
+        "tags_catalog_count": 11946,
+        "user_taggedartists_count": 9749,
+        "user_taggedartists_timestamps_count": 9749,
+        "in_used_not_in_catalog": 0,
+        "in_catalog_not_in_used": 2197,
+        "tagged_equals_tagged_timestamps": true
+      }
+    },
+    "tagging_overview": {
+      "total_tags_catalog": 11946,
+      "total_tag_assignments": 186479,
+      "distinct_users_tagging": 1892,
+      "distinct_artists_tagged": 12523,
+      "distinct_tags_used": 9749,
+      "avg_tas_per_all_users": 98.562,
+      "avg_tas_per_tagged_artist": 14.891
+    },
+    "recommender_readiness": {
+      "interaction_matrix": {
+        "num_users": 1892,
+        "num_artists": 17632,
+        "num_interactions": 92834,
+        "total_matrix_cells": 33359744,
+        "density_ratio": 0.002783,
+        "density_pct": 0.2783,
+        "sparsity_ratio": 0.997217,
+        "sparsity_pct": 99.7217
+      },
+      "user_profile_thresholds": {
+        "users_with_exactly_50_artists": 1829,
+        "users_with_exactly_50_artists_pct": 96.67,
+        "users_with_lt_50_artists": 63,
+        "users_with_lt_20_artists": 32,
+        "users_with_lt_10_artists": 18,
+        "users_with_lt_5_artists": 15,
+        "users_with_exactly_1_artist": 8,
+        "max_artists_per_user": 50
+      },
+      "artist_cold_start_and_concentration": {
+        "artists_with_1_listener": 10679,
+        "artists_with_1_listener_pct": 60.57,
+        "artists_with_lt_5_listeners": 14804,
+        "artists_with_lt_5_listeners_pct": 83.96,
+        "artists_with_ge_10_listeners": 1530,
+        "artists_with_ge_50_listeners": 323,
+        "artists_with_ge_100_listeners": 126,
+        "gini_artist_listeners": 0.7301,
+        "gini_artist_total_plays": 0.8927,
+        "top_1pct_artists_share_of_interactions_pct": 31.64,
+        "top_5pct_artists_share_of_interactions_pct": 58.89,
+        "top_10pct_artists_share_of_interactions_pct": 70.05,
+        "top_20pct_artists_share_of_interactions_pct": 79.94,
+        "top_1pct_artists_share_of_plays_pct": 52.03,
+        "top_10pct_artists_share_of_plays_pct": 84.96,
+        "top_20pct_artists_share_of_plays_pct": 92.19,
+        "top10_listeners_vs_plays_overlap_count": 8,
+        "users_reached_by_top10_by_listeners": 1358,
+        "users_reached_by_top10_by_listeners_pct": 71.78,
+        "users_reached_by_top10_by_plays": 1363,
+        "users_reached_by_top10_by_plays_pct": 72.04
+      },
+      "social_homophily_diagnostic": {
+        "num_friend_pairs_evaluated": 12717,
+        "num_random_non_friend_pairs_evaluated": 12717,
+        "friend_pairs_mean_jaccard": 0.102644,
+        "friend_pairs_median_jaccard": 0.086957,
+        "random_pairs_mean_jaccard": 0.023719,
+        "random_pairs_median_jaccard": 0.010101,
+        "jaccard_lift_ratio": 4.33,
+        "friend_pairs_mean_shared_artists": 8.7464,
+        "friend_pairs_median_shared_artists": 8.0,
+        "random_pairs_mean_shared_artists": 2.1566,
+        "friend_pairs_with_at_least_1_shared_artist_pct": 92.15,
+        "random_pairs_with_at_least_1_shared_artist_pct": 56.16,
+        "mannwhitney_u_statistic": 134372073.0,
+        "mannwhitney_p_value": 0.0,
+        "users_with_at_least_1_artist_in_friend_pool": 1853,
+        "users_with_at_least_1_artist_in_friend_pool_pct": 97.94,
+        "mean_fraction_of_user_artists_covered_by_friends": 44.11,
+        "median_fraction_of_user_artists_covered_by_friends": 42.0,
+        "spearman_friend_count_vs_total_plays_rho": 0.2521,
+        "spearman_friend_count_vs_total_plays_p": 8.301182369601934e-29,
+        "spearman_friend_count_vs_unique_artists_rho": 0.0372,
+        "spearman_friend_count_vs_unique_artists_p": 0.10531750925464733
+      }
+    },
+    "top20_artists_by_listeners": [
+      {
+        "artistID": 89,
+        "artist_name": "Lady Gaga",
+        "unique_listeners": 611,
+        "total_plays": 1291387,
+        "mean_plays_per_listener": 2113.56,
+        "listener_share_pct": 32.29,
+        "play_share_pct": 1.867
+      },
+      {
+        "artistID": 289,
+        "artist_name": "Britney Spears",
+        "unique_listeners": 522,
+        "total_plays": 2393140,
+        "mean_plays_per_listener": 4584.56,
+        "listener_share_pct": 27.59,
+        "play_share_pct": 3.459
+      },
+      {
+        "artistID": 288,
+        "artist_name": "Rihanna",
+        "unique_listeners": 484,
+        "total_plays": 905423,
+        "mean_plays_per_listener": 1870.71,
+        "listener_share_pct": 25.58,
+        "play_share_pct": 1.309
+      },
+      {
+        "artistID": 227,
+        "artist_name": "The Beatles",
+        "unique_listeners": 480,
+        "total_plays": 662116,
+        "mean_plays_per_listener": 1379.41,
+        "listener_share_pct": 25.37,
+        "play_share_pct": 0.957
+      },
+      {
+        "artistID": 300,
+        "artist_name": "Katy Perry",
+        "unique_listeners": 473,
+        "total_plays": 532545,
+        "mean_plays_per_listener": 1125.89,
+        "listener_share_pct": 25.0,
+        "play_share_pct": 0.77
+      },
+      {
+        "artistID": 67,
+        "artist_name": "Madonna",
+        "unique_listeners": 429,
+        "total_plays": 921198,
+        "mean_plays_per_listener": 2147.31,
+        "listener_share_pct": 22.67,
+        "play_share_pct": 1.332
+      },
+      {
+        "artistID": 333,
+        "artist_name": "Avril Lavigne",
+        "unique_listeners": 417,
+        "total_plays": 525844,
+        "mean_plays_per_listener": 1261.02,
+        "listener_share_pct": 22.04,
+        "play_share_pct": 0.76
+      },
+      {
+        "artistID": 292,
+        "artist_name": "Christina Aguilera",
+        "unique_listeners": 407,
+        "total_plays": 1058405,
+        "mean_plays_per_listener": 2600.5,
+        "listener_share_pct": 21.51,
+        "play_share_pct": 1.53
+      },
+      {
+        "artistID": 190,
+        "artist_name": "Muse",
+        "unique_listeners": 400,
+        "total_plays": 485076,
+        "mean_plays_per_listener": 1212.69,
+        "listener_share_pct": 21.14,
+        "play_share_pct": 0.701
+      },
+      {
+        "artistID": 498,
+        "artist_name": "Paramore",
+        "unique_listeners": 399,
+        "total_plays": 963449,
+        "mean_plays_per_listener": 2414.66,
+        "listener_share_pct": 21.09,
+        "play_share_pct": 1.393
+      },
+      {
+        "artistID": 295,
+        "artist_name": "Beyoncé",
+        "unique_listeners": 397,
+        "total_plays": 499318,
+        "mean_plays_per_listener": 1257.73,
+        "listener_share_pct": 20.98,
+        "play_share_pct": 0.722
+      },
+      {
+        "artistID": 154,
+        "artist_name": "Radiohead",
+        "unique_listeners": 393,
+        "total_plays": 385306,
+        "mean_plays_per_listener": 980.42,
+        "listener_share_pct": 20.77,
+        "play_share_pct": 0.557
+      },
+      {
+        "artistID": 65,
+        "artist_name": "Coldplay",
+        "unique_listeners": 369,
+        "total_plays": 330757,
+        "mean_plays_per_listener": 896.36,
+        "listener_share_pct": 19.5,
+        "play_share_pct": 0.478
+      },
+      {
+        "artistID": 466,
+        "artist_name": "Ke$ha",
+        "unique_listeners": 362,
+        "total_plays": 384405,
+        "mean_plays_per_listener": 1061.89,
+        "listener_share_pct": 19.13,
+        "play_share_pct": 0.556
+      },
+      {
+        "artistID": 701,
+        "artist_name": "Shakira",
+        "unique_listeners": 319,
+        "total_plays": 688529,
+        "mean_plays_per_listener": 2158.4,
+        "listener_share_pct": 16.86,
+        "play_share_pct": 0.995
+      },
+      {
+        "artistID": 302,
+        "artist_name": "P!nk",
+        "unique_listeners": 305,
+        "total_plays": 207761,
+        "mean_plays_per_listener": 681.18,
+        "listener_share_pct": 16.12,
+        "play_share_pct": 0.3
+      },
+      {
+        "artistID": 229,
+        "artist_name": "The Killers",
+        "unique_listeners": 304,
+        "total_plays": 191979,
+        "mean_plays_per_listener": 631.51,
+        "listener_share_pct": 16.07,
+        "play_share_pct": 0.277
+      },
+      {
+        "artistID": 306,
+        "artist_name": "Black Eyed Peas",
+        "unique_listeners": 304,
+        "total_plays": 188634,
+        "mean_plays_per_listener": 620.51,
+        "listener_share_pct": 16.07,
+        "play_share_pct": 0.273
+      },
+      {
+        "artistID": 55,
+        "artist_name": "Kylie Minogue",
+        "unique_listeners": 298,
+        "total_plays": 449292,
+        "mean_plays_per_listener": 1507.69,
+        "listener_share_pct": 15.75,
+        "play_share_pct": 0.649
+      },
+      {
+        "artistID": 461,
+        "artist_name": "Miley Cyrus",
+        "unique_listeners": 286,
+        "total_plays": 489065,
+        "mean_plays_per_listener": 1710.02,
+        "listener_share_pct": 15.12,
+        "play_share_pct": 0.707
+      }
+    ],
+    "top20_artists_by_total_plays": [
+      {
+        "artistID": 289,
+        "artist_name": "Britney Spears",
+        "unique_listeners": 522,
+        "total_plays": 2393140,
+        "mean_plays_per_listener": 4584.56,
+        "listener_share_pct": 27.59,
+        "play_share_pct": 3.459
+      },
+      {
+        "artistID": 72,
+        "artist_name": "Depeche Mode",
+        "unique_listeners": 282,
+        "total_plays": 1301308,
+        "mean_plays_per_listener": 4614.57,
+        "listener_share_pct": 14.9,
+        "play_share_pct": 1.881
+      },
+      {
+        "artistID": 89,
+        "artist_name": "Lady Gaga",
+        "unique_listeners": 611,
+        "total_plays": 1291387,
+        "mean_plays_per_listener": 2113.56,
+        "listener_share_pct": 32.29,
+        "play_share_pct": 1.867
+      },
+      {
+        "artistID": 292,
+        "artist_name": "Christina Aguilera",
+        "unique_listeners": 407,
+        "total_plays": 1058405,
+        "mean_plays_per_listener": 2600.5,
+        "listener_share_pct": 21.51,
+        "play_share_pct": 1.53
+      },
+      {
+        "artistID": 498,
+        "artist_name": "Paramore",
+        "unique_listeners": 399,
+        "total_plays": 963449,
+        "mean_plays_per_listener": 2414.66,
+        "listener_share_pct": 21.09,
+        "play_share_pct": 1.393
+      },
+      {
+        "artistID": 67,
+        "artist_name": "Madonna",
+        "unique_listeners": 429,
+        "total_plays": 921198,
+        "mean_plays_per_listener": 2147.31,
+        "listener_share_pct": 22.67,
+        "play_share_pct": 1.332
+      },
+      {
+        "artistID": 288,
+        "artist_name": "Rihanna",
+        "unique_listeners": 484,
+        "total_plays": 905423,
+        "mean_plays_per_listener": 1870.71,
+        "listener_share_pct": 25.58,
+        "play_share_pct": 1.309
+      },
+      {
+        "artistID": 701,
+        "artist_name": "Shakira",
+        "unique_listeners": 319,
+        "total_plays": 688529,
+        "mean_plays_per_listener": 2158.4,
+        "listener_share_pct": 16.86,
+        "play_share_pct": 0.995
+      },
+      {
+        "artistID": 227,
+        "artist_name": "The Beatles",
+        "unique_listeners": 480,
+        "total_plays": 662116,
+        "mean_plays_per_listener": 1379.41,
+        "listener_share_pct": 25.37,
+        "play_share_pct": 0.957
+      },
+      {
+        "artistID": 300,
+        "artist_name": "Katy Perry",
+        "unique_listeners": 473,
+        "total_plays": 532545,
+        "mean_plays_per_listener": 1125.89,
+        "listener_share_pct": 25.0,
+        "play_share_pct": 0.77
+      },
+      {
+        "artistID": 333,
+        "artist_name": "Avril Lavigne",
+        "unique_listeners": 417,
+        "total_plays": 525844,
+        "mean_plays_per_listener": 1261.02,
+        "listener_share_pct": 22.04,
+        "play_share_pct": 0.76
+      },
+      {
+        "artistID": 344,
+        "artist_name": "Taylor Swift",
+        "unique_listeners": 247,
+        "total_plays": 525292,
+        "mean_plays_per_listener": 2126.69,
+        "listener_share_pct": 13.05,
+        "play_share_pct": 0.759
+      },
+      {
+        "artistID": 378,
+        "artist_name": "Evanescence",
+        "unique_listeners": 226,
+        "total_plays": 513476,
+        "mean_plays_per_listener": 2272.02,
+        "listener_share_pct": 11.95,
+        "play_share_pct": 0.742
+      },
+      {
+        "artistID": 679,
+        "artist_name": "Glee Cast",
+        "unique_listeners": 249,
+        "total_plays": 506453,
+        "mean_plays_per_listener": 2033.95,
+        "listener_share_pct": 13.16,
+        "play_share_pct": 0.732
+      },
+      {
+        "artistID": 295,
+        "artist_name": "Beyoncé",
+        "unique_listeners": 397,
+        "total_plays": 499318,
+        "mean_plays_per_listener": 1257.73,
+        "listener_share_pct": 20.98,
+        "play_share_pct": 0.722
+      },
+      {
+        "artistID": 511,
+        "artist_name": "U2",
+        "unique_listeners": 185,
+        "total_plays": 493024,
+        "mean_plays_per_listener": 2664.99,
+        "listener_share_pct": 9.78,
+        "play_share_pct": 0.713
+      },
+      {
+        "artistID": 461,
+        "artist_name": "Miley Cyrus",
+        "unique_listeners": 286,
+        "total_plays": 489065,
+        "mean_plays_per_listener": 1710.02,
+        "listener_share_pct": 15.12,
+        "play_share_pct": 0.707
+      },
+      {
+        "artistID": 486,
+        "artist_name": "30 Seconds to Mars",
+        "unique_listeners": 216,
+        "total_plays": 485532,
+        "mean_plays_per_listener": 2247.83,
+        "listener_share_pct": 11.42,
+        "play_share_pct": 0.702
+      },
+      {
+        "artistID": 190,
+        "artist_name": "Muse",
+        "unique_listeners": 400,
+        "total_plays": 485076,
+        "mean_plays_per_listener": 1212.69,
+        "listener_share_pct": 21.14,
+        "play_share_pct": 0.701
+      },
+      {
+        "artistID": 163,
+        "artist_name": "Pink Floyd",
+        "unique_listeners": 258,
+        "total_plays": 466104,
+        "mean_plays_per_listener": 1806.6,
+        "listener_share_pct": 13.64,
+        "play_share_pct": 0.674
+      }
+    ],
+    "download_verification": {
+      "source_url": "https://files.grouplens.org/datasets/hetrec2011/hetrec2011-lastfm-2k.zip",
+      "raw_dir": "C:\\Users\\yilma\\OneDrive\\Desktop\\Socially Enhanced Music Recommendation\\data\\raw",
+      "zip_path": "C:\\Users\\yilma\\OneDrive\\Desktop\\Socially Enhanced Music Recommendation\\data\\raw\\hetrec2011-lastfm-2k.zip",
+      "downloaded_now": false,
+      "extracted_files": [
+        "artists.dat",
+        "readme.txt",
+        "tags.dat",
+        "user_artists.dat",
+        "user_friends.dat",
+        "user_taggedartists-timestamps.dat",
+        "user_taggedartists.dat"
+      ],
+      "sha256": {
+        "hetrec2011-lastfm-2k.zip": "6738f48195667ff03caaab4d32ca9a3133d8cc026b7c3cdaf6ce1010e913c59c",
+        "artists.dat": "c173881362c6b28551368fecb3c0be5a6a30a6cd859e1f5775413dfe46d48648",
+        "readme.txt": "6fe5d1e6f67b025fc50cd70883dd1a1ff16c5ff37b5b7abfb33644b83468b209",
+        "tags.dat": "e95175f259be4c0c47644ae23d66131cd6d5767142a1405000e79f5584691d70",
+        "user_artists.dat": "001400dc3c7d2667fca6e4ea6dc6acc31a9dd28ad5cd0f74cea988c019934d3b",
+        "user_friends.dat": "9a3a8f7fa5f5ec832335e5b58ed69a4cf27c6f6f6afcde62134810eea46445a7",
+        "user_taggedartists-timestamps.dat": "ec753318e453b15356853674b687da44d9f8c7e1215e1e0ff27aaa5f52e322bd",
+        "user_taggedartists.dat": "d31fe938fcfeed6f0059f37a36b156f63674d073fc2553e5cc9dc1595e365bc7"
+      }
+    }
+  },
+  "generated_files": {
+    "reports": [
+      "reports/phase_01_dataset_inspection/Dataset_Inspection_Report.md",
+      "reports/phase_01_dataset_inspection/Dataset_Inspection_Report.docx",
+      "reports/phase_01_dataset_inspection/Dataset_Inspection_Summary.json"
+    ],
+    "tables": [
+      "results/tables/01_file_inventory.csv",
+      "results/tables/02_core_dataset_statistics.csv",
+      "results/tables/03_distribution_statistics.csv",
+      "results/tables/04_missing_and_duplicates_audit.csv",
+      "results/tables/05_id_consistency_matrix.csv",
+      "results/tables/06_social_network_topology.csv",
+      "results/tables/07_top20_artists_by_listeners.csv",
+      "results/tables/08_top20_artists_by_total_plays.csv",
+      "results/tables/09_top10_extreme_play_counts.csv"
+    ],
+    "figures": [
+      "results/figures/01_play_count_distribution.png",
+      "results/figures/02_user_activity_distribution.png",
+      "results/figures/03_artist_popularity_long_tail.png",
+      "results/figures/04_top15_artists_comparison.png",
+      "results/figures/05_social_network_degree_distribution.png",
+      "results/figures/06_social_homophily_and_id_consistency.png"
+    ],
+    "source_modules": [
+      "src/config.py",
+      "src/data_download.py",
+      "src/data_inspection.py",
+      "src/tables_export.py",
+      "src/visualization.py",
+      "src/report_generator.py"
+    ],
+    "scripts": [
+      "scripts/download_dataset.py",
+      "scripts/run_phase01_inspection.py"
+    ],
+    "tests": [
+      "tests/test_dataset_inspection.py"
+    ]
+  },
+  "test_results": {
+    "status": "PASSED",
+    "failed": 0,
+    "command": ".venv\\Scripts\\pytest.exe -v",
+    "total": 8,
+    "passed": 8
+  },
+  "next_steps": [
+    "Aşama 2: Veri ön işleme ve sabit tohumlu (seed=42) kullanıcı-bazlı eğitim/test ayrımının tasarlanması",
+    "Düşük etkileşimli (<5 veya <10 sanatçılı) kullanıcılar için değerlendirme kuralının netleştirilmesi",
+    "Ham weight ile log1p(weight) ölçeklemesinin TruncatedSVD uyumu açısından hazırlanması",
+    "Aşama 3–5 için sızıntısız (leakage-free) popülerlik, MF ve sosyal skor hesaplama kurallarının sabitlenmesi"
+  ]
+}
