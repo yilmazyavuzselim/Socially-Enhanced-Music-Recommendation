@@ -3,7 +3,7 @@
   "phase_title": "Veri Setinin İncelenmesi (Last.fm HetRec 2011)",
   "report_version": "1.1",
   "status": "completed",
-  "generated_at_utc": "2026-12-05T09:32:43.740223+00:00",
+  "generated_at_utc": "2026-12-05T16:29:25.175472+00:00",
   "project": {
     "name": "Socially Enhanced Music Recommendation",
     "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
@@ -1358,9 +1358,8 @@
     "passed": 8
   },
   "next_steps": [
-    "Aşama 2: Veri ön işleme ve sabit tohumlu (seed=42) kullanıcı-bazlı eğitim/test ayrımının tasarlanması",
-    "Düşük etkileşimli (<5 veya <10 sanatçılı) kullanıcılar için değerlendirme kuralının netleştirilmesi",
-    "Ham weight ile log1p(weight) ölçeklemesinin TruncatedSVD uyumu açısından hazırlanması",
-    "Aşama 3–5 için sızıntısız (leakage-free) popülerlik, MF ve sosyal skor hesaplama kurallarının sabitlenmesi"
+    "Kesinleştirilmiş Aşama 2 Teknik Planı (v2.0 — reports/phase_02_preprocessing/Phase_02_Technical_Plan.md) için son uygulama onayını almak",
+    "Onay sonrası K1 (min_interactions >= 5), C1 (seed_u = 42 + original_userID), K2 (warm birincil + şeffaf cold-start) ve K3 (iç subtrain/val) kurallarıyla Aşama 2 ön işleme hattını uygulamak",
+    "K4 (unique_listeners_train), K5 (satır-normalize arkadaş log1p ortalaması + güvenli normalizasyon C2) ve C3 (arkadaş derecesi alt-grup analizi) kurallarını sonraki modelleme aşamalarına taşımak"
   ]
 }

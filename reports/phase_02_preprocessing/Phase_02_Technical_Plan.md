@@ -1,322 +1,299 @@
-# Aşama 2 Teknik Planı: Veri Ön İşleme, Eğitim/Test Ayrımı ve Model Veri Hazırlığı
+# Aşama 2 Kesinleştirilmiş Teknik Planı: Veri Ön İşleme, Eğitim/Test Ayrımı ve Üç Öneri Yöntemi Hazırlığı
 
-**Proje:** Socially Enhanced Music Recommendation  
+**Proje:** Socially Enhanced Music Recommendation Using Matrix Factorization  
 **Kurum / Program:** Gazi Üniversitesi — Bilgisayar Mühendisliği Yüksek Lisans Programı  
 **Ders:** Sosyal Ağ Analizi ve Güvenliği  
-**Aşama:** Faz 2 — Teknik Planlama *(Uygulama Öncesi Onay Dokümanı)*  
-**Durum:** Planlandı — Kullanıcı ve ChatGPT Onayı Bekleniyor  
-**Tarih:** 2026-12-05 09:36 UTC  
+**Veri Seti:** Yalnızca Last.fm HetRec 2011 (`hetrec2011-lastfm-2k`)  
+**Aşama:** Faz 2 — Kesinleştirilmiş Teknik Plan *(v2.0 — K1–K5 Onaylandı, C1–C3 Uygulandı)*  
+**Durum:** Plan Kesinleştirildi — Aşama 2 Uygulama Onayı Bekleniyor (`implementation_started: false`)  
+**Tarih:** 2026-12-05 16:28 UTC  
 **GitHub Repository:** https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation  
 **Önceki Aşama Raporu:** [Aşama 1 Veri Seti İnceleme Raporu (v1.1)](../phase_01_dataset_inspection/Dataset_Inspection_Report.md)  
-**Kullanılan Antigravity Modeli:** Gemini 4 Neon (Yüksek Akıl Yürütme)  
+**Birincil Antigravity Modeli:** Gemini 4 Neon (High Reasoning / Yüksek Akıl Yürütme)  
+**QA Denetimi:** Read-Only QA Engineer Ajanı (bağımsız tutarlılık incelemesi)  
 
-> **Önemli Kapsam Bildirimi:** Bu belge yalnızca **Aşama 2 teknik tasarım ve uygulama planıdır**. Aşama 2'ye ilişkin ön işleme kodu henüz yazılmamış, veri seti dönüştürülmemiş ve herhangi bir eğitim/test ayrımı veya model eğitimi çalıştırılmamıştır. Uygulamaya yalnızca bu plan kullanıcı ve ChatGPT tarafından incelenip onaylandıktan sonra geçilecektir.
+> **Önemli Kapsam ve Durdurma Bildirimi:** Bu belge, onaylanan **K1–K5** tasarım kararları ve **C1–C3** teknik düzeltmeleriyle kesinleştirilmiş **Aşama 2 teknik planıdır**. Aşama 2 henüz **uygulanmamıştır**: ön işleme kodu (`src/preprocessing.py`) yazılmamış, veri seti dönüştürülmemiş, model eğitilmemiş ve ham veri dosyalarına dokunulmamıştır. Kodlama ve veri dönüşümüne yalnızca bu kesinleştirilmiş planın son onayı alındıktan sonra başlanacaktır.
 
 ---
 
-## 1. Planın Amacı, Kapsamı ve Aşama 1 Bulgularıyla Bağlantısı
+## 1. Onaylanan Tasarım Kararları (K1–K5) ve Teknik Düzeltmeler (C1–C3) Özeti
 
-Projemizin temel araştırma sorusu, kullanıcıların müzik dinleme geçmişlerine ek olarak sosyal arkadaşlık ilişkilerini kullanmanın müzik öneri performansını artırıp artırmadığını **Last.fm HetRec 2011** veri seti üzerinde basit, anlaşılabilir, tekrarlanabilir ve adil koşullarda sınamaktır.
+| Kod | Başlık | Durum | Kesinleştirilmiş Kural |
+| :--- | :--- | :--- | :--- |
+| **K1** | Minimum Kullanıcı Etkileşim Eşiği | **ONAYLANDI** | `min_interactions >= 5` (Aşama 1 istatistiklerine göre 1.892 kullanıcının **1.877'si = %99,21** korunur; yalnızca `< 5` sanatçılı 15 uç kullanıcı dışlanır). |
+| **K2** | Item Cold-Start Politikası | **ONAYLANDI** | Birincil değerlendirme yalnızca eğitim sanatçı sözlüğünde (`I_train`) bulunan **warm** test sanatçılarını kullanır. Cold-start test sanatçıları sessizce silinmez; sayıları, oranları ve etkileri ayrı raporlanır ve teknik olarak anlamlı olduğu ölçüde cold-start öğelerini içeren orijinal test seti için ikincil betimsel tablo sunulur. |
+| **K3** | Hiperparametre Doğrulama Protokolü | **ONAYLANDI** | Dış `train/test` ayrımı sabitlenir (`test` kilitlenir). Yalnızca dış `train` verisi içsel `subtrain/validation` olarak bölünür; `k` (`TruncatedSVD`) ve `alpha` yalnızca `subtrain` üzerinde eğitilip `validation` üzerinde seçilir. Ardından nihai model **tam dış `train`** üzerinde yeniden eğitilir ve dokunulmamış dış `test` setinde **yalnızca bir kez** değerlendirilir. |
+| **K4** | Birincil Popülerlik Ölçütü | **ONAYLANDI** | Yalnızca eğitim verisinden hesaplanan **`unique_listeners_train`** (sanatçıyı eğitim setinde dinleyen benzersiz kullanıcı sayısı). Eşitlik bozma: (1) daha yüksek `unique_listeners_train`, (2) daha yüksek `sum(log1p(play_count))`, (3) artan `artist_idx`. |
+| **K5** | Sosyal Skor ve Normalizasyon | **ONAYLANDI** | Satır-normalize arkadaşlık matrisi kullanılarak arkadaşların **yalnızca eğitim** etkileşimlerinin ortalama `log1p(play_count)` değeri hesaplanır. MF skorları kullanıcı bazlı güvenli Min-Max `[0, 1]` ile, sosyal skorlar aday maksimumuna bölünerek (`0 → 0` korunarak) normalize edilir. `FinalScore(u,i) = alpha * NormalizedMF(u,i) + (1 - alpha) * NormalizedSocial(u,i)`. `alpha` doğrulama `NDCG@10` ile seçilir (`alpha=0,8` yalnızca referans noktasıdır; `alpha=1,0` MF sıralamasını birebir yeniden üretmeli; `alpha=0,0` salt-sosyal tanısal referanstır). |
+| **C1** | Deterministik Kullanıcı Bazlı Ayrım | **UYGULANDI** | Küresel RNG kesinlikle kullanılmaz. Her uygun kullanıcı için ayrı deterministik üreteç **`seed_u = 42 + original_userID`** (`np.random.default_rng(42 + original_userID)`) kullanılır; iç doğrulama ayrımı çakışmayı önlemek için ayrı deterministik ofset **`seed_u_val = 10042 + original_userID`** kullanır. |
+| **C2** | Sıfır-Aralık (Zero-Range) Güvenli Normalizasyon | **UYGULANDI** | Aday MF skorlarında `max(score) == min(score)` durumunda sıfıra bölme yapılmaz; tüm adaylara sabit **`0.5`** atanır ve deterministik `artist_idx` eşitlik bozması uygulanır. Sosyal normalizasyonda `max(social) == 0` ise tüm adaylara **`0.0`** atanır; bu sayede her `alpha > 0` için Yöntem 2 (MF) sıralamasına otomatik geri dönüş (graceful fallback) korunur. |
+| **C3** | Arkadaş Sayısı Alt-Grup Analizi | **UYGULANDI** | Basit sosyal skor yöntemi korunur (ek güven ağırlıklandırması veya karmaşık graf algoritması eklenmez). Nihai değerlendirmede performans **1–3 arkadaş**, **4–15 arkadaş**, **16 ve üzeri arkadaş** gruplarına ve **kullanılabilir sosyal sinyali olmayan kullanıcılara** göre ayrı raporlanır. Satır normalizasyonunun ölçeği kontrol ettiği ancak farklı arkadaş sayılarında eşit güvenilirlik garanti etmediği açıkça belgelenir. |
 
-Karşılaştırılacak üç öneri yaklaşımı şunlardır:
+---
 
-1. **Yöntem 1 — Popularity-Based Recommendation:** Eğitim verisindeki dinleme geçmişine göre en popüler sanatçıları öneren temel karşılaştırma (baseline) yaklaşımı.
-2. **Yöntem 2 — Matrix Factorization (`TruncatedSVD`):** Yalnızca eğitim etkileşim matrisi üzerinde `scikit-learn` `TruncatedSVD` ile gizil kullanıcı–sanatçı temsilleri öğrenen işbirlikçi filtreleme yaklaşımı.
-3. **Yöntem 3 — Socially Enhanced Matrix Factorization:** **Yöntem 2'de eğitilmiş aynı `TruncatedSVD` modelinin** ürettiği tahmin skorlarını, kullanıcının doğrudan arkadaşlarının eğitim verisindeki dinleme geçmişinden hesaplanan normalize sosyal tercih skorlarıyla birleştiren hibrit yaklaşım. *(Yöntem 3 için ayrı bir Matrix Factorization modeli kesinlikle eğitilmeyecektir.)*
+## 2. Projenin Amacı ve Aşama 1 Veri Kısıtları
 
-### Aşama 1'den Devralınan ve Planı Doğrudan Şekillendiren Gerçek Veri Kısıtları
+Projemizin temel amacı, Last.fm HetRec 2011 veri seti üzerinde kullanıcıların müzik dinleme geçmişlerine ek olarak sosyal arkadaşlık ilişkilerinin müzik öneri performansını artırıp artırmadığını basit, anlaşılabilir, tekrarlanabilir ve adil koşullarda araştırmaktır.
 
-| Aşama 1 Bulgusu | Ölçülen Değer | Aşama 2 Tasarımına Etkisi |
+Karşılaştırılacak üç yaklaşım:
+1. **Yöntem 1 — Popularity-Based Recommendation:** Yalnızca eğitim verisinden hesaplanan popülerlik taban çizgisi (baseline).
+2. **Yöntem 2 — Matrix Factorization (`TruncatedSVD`):** Yalnızca eğitim etkileşim matrisi üzerinde `scikit-learn` `TruncatedSVD` ile öğrenilen doğrusal düşük-dereceli (low-rank) matris yaklaşımı.
+3. **Yöntem 3 — Socially Enhanced Matrix Factorization:** **Yöntem 2'de eğitilmiş aynı `TruncatedSVD` modelinin** skorlarını, arkadaşların eğitim dinleme geçmişinden üretilen normalize sosyal tercih skorlarıyla birleştiren hibrit yaklaşım. *(Üçüncü yöntem için ayrı bir Matrix Factorization modeli eğitilmeyecek; sosyal bilgi SVD eğitimine dahil edilmeyecektir.)*
+
+### Aşama 1'den Devralınan Sabit Veri Kısıtları
+
+| Aşama 1 Bulgusu (v1.1) | Ölçülen Değer | Aşama 2 Tasarımındaki Yeri |
 | :--- | ---: | :--- |
-| Çekirdek kullanıcı / sanatçı tutarlılığı | 1.892 kullanıcı · 17.632 sanatçı (%100 uyum) | Çekirdek üç dosya arasında ID kaybı olmadan ardışık indeksleme kurulabilir. |
-| Dinleme etkileşimi & matris seyrekliği | 92.834 etkileşim · %99,7217 seyreklik | `scipy.sparse.csr_matrix` ile `< 1 MB` bellek kullanımı sağlanır. |
-| Ham `weight` dağılımı | Min 1 · Medyan 260 · Maks 352.698 · Çarpıklık 43,27 | `log1p(weight)` dönüşümü `TruncatedSVD` ve `SocialScore` ölçek kararlılığı için kritiktir. |
-| 50 sanatçı üst sınırı (right-censoring) | 1.829 kullanıcı (%96,67) tam 50 sanatçı | %80/%20 ayrımında kullanıcıların %96,67'si tam 40 eğitim + 10 test sanatçısı alır. |
-| Düşük etkileşimli uç kullanıcılar | 15 kullanıcı `< 5`, 18 kullanıcı `< 10`, 8 kullanıcı `= 1` | 1 sanatçılı 8 kullanıcı bölünemez; açık minimum etkileşim eşiği zorunludur. |
-| Tek dinleyicili uzun kuyruk sanatçıları | 10.679 sanatçı (%60,57) yalnızca 1 dinleyici | %80/%20 ayrımda ~%20'si (~2.100 sanatçı) yalnızca testte kalır (item cold-start). |
-| Arkadaşlık ağı simetrisi ve kapsama | 12.717 yönsüz bağ (%100 çift yönlü), 0 izole kullanıcı | Tüm aktif kullanıcılar için simetrik komşuluk listesi hazırdır; ancak 203 kullanıcı (%10,73) tek arkadaşlıdır. |
-| Dinleme zaman damgasının yokluğu | `user_artists.dat` kümülatif toplam içerir | Kronolojik ayrım yapılamaz; sabit tohumlu (`seed=42`) kullanıcı bazlı ayrım gereklidir. |
+| Çekirdek kullanıcı / sanatçı tutarlılığı | 1.892 kullanıcı · 17.632 sanatçı (%100 uyum) | Çekirdek üç dosya kayıpsız ardışık indekslenebilir. |
+| Dinleme etkileşimi & matris seyrekliği | 92.834 etkileşim · %99,7217 seyreklik | `scipy.sparse.csr_matrix` ile `< 1 MB` eğitim belleği. |
+| Ham `weight` çarpıklığı | Min 1 · Medyan 260 · Maks 352.698 · Çarpıklık 43,27 | `log1p(weight)` dönüşümü ölçek kararlılığı sağlar. |
+| 50 sanatçı üst sınırı (right-censoring) | 1.829 kullanıcı (%96,67) tam 50 sanatçı | %80/%20 ayrımında çoğunlukta 40 eğitim + 10 test öğesi. |
+| Düşük etkileşimli uç kullanıcılar | 15 kullanıcı `< 5` (8 kullanıcı `= 1`), 18 kullanıcı `< 10` | **K1** (`min_interactions >= 5`) ile 1.877 kullanıcı (%99,21) korunur. |
+| Tek dinleyicili uzun kuyruk sanatçıları | 10.679 sanatçı (%60,57) tek dinleyici | **K2** iki katmanlı warm/cold-start raporlama politikasını zorunlu kılar. |
+| Arkadaşlık ağı simetrisi ve derece dağılımı | 12.717 yönsüz bağ (%100 çift yönlü); 203 kullanıcı tek arkadaşlı | **K5** satır-normalize matris ve **C3** arkadaş-derecesi alt-grup analizini gerekçelendirir. |
+| Dinleme zaman damgası yokluğu | `user_artists.dat` yalnızca kümülatif toplam içerir | Kronolojik ayrım mümkün değil; **C1** kullanıcı bazlı deterministik ayrım uygulanır. |
 
 ---
 
-## 2. Veri Ön İşleme Planı (Bölüm 2.1)
+## 3. Veri Ön İşleme Planı
 
-### 2.1 Kullanılacak ve Hariç Tutulacak Dosyalar
+### 3.1 Kullanılacak ve Hariç Tutulacak Dosyalar
 
-| Dosya | Karar | Kullanım Amacı / Hariç Tutma Gerekçesi |
+| Dosya | Karar | Gerekçe |
 | :--- | :--- | :--- |
-| `data/raw/user_artists.dat` | **Kullanılacak** | Kullanıcı–sanatçı dinleme etkileşimlerinin ve `weight` değerlerinin tek kaynağı (92.834 satır, UTF-8). |
-| `data/raw/user_friends.dat` | **Kullanılacak** | Yöntem 3 için yönsüz/simetrik arkadaşlık komşuluk haritası (25.434 yönlü satır = 12.717 yönsüz bağ, UTF-8). |
-| `data/raw/artists.dat` | **Kullanılacak** | Sanatçı kimlik doğrulaması ve raporlarda sanatçı adlarının okunabilir sunumu (17.632 satır, UTF-8). Model özelliği olarak kullanılmayacaktır. |
-| `data/raw/tags.dat` | **Hariç** | Proje kapsamı yalnızca dinleme + arkadaşlık ilişkileridir; içerik/etiket tabanlı modelleme yapılmayacaktır. |
-| `data/raw/user_taggedartists.dat` | **Hariç** | Kapsam dışıdır; ayrıca Aşama 1'de katalogda bulunmayan 390 yetim `artistID` ve 5 adet 2002 öncesi yıl anomalisi (`1956, 1957, 1979`) tespit edilmiştir. |
-| `data/raw/user_taggedartists-timestamps.dat` | **Hariç** | Etiketleme zaman damgaları dinleme tarihini temsil etmez; 390 yetim `artistID` ve 4 negatif Unix timestamp içerir. |
+| `data/raw/user_artists.dat` | **Kullanılacak** | Kullanıcı–sanatçı etkileşimlerinin ve `weight` değerlerinin tek kaynağı (92.834 satır, UTF-8). |
+| `data/raw/user_friends.dat` | **Kullanılacak** | Yöntem 3 için yönsüz/simetrik arkadaşlık ağı (25.434 yönlü satır = 12.717 yönsüz çift, UTF-8). |
+| `data/raw/artists.dat` | **Kullanılacak** | Sanatçı kimlik doğrulaması ve raporlarda sanatçı adı gösterimi (17.632 satır, UTF-8). Model girdisi olarak kullanılmaz. |
+| `data/raw/tags.dat` | **Hariç** | Etiket tabanlı içerik önerisi proje kapsamı dışındadır. |
+| `data/raw/user_taggedartists.dat` | **Hariç** | Kapsam dışıdır; Aşama 1'de katalogda bulunmayan 390 yetim `artistID` ve 5 adet 2002 öncesi yıl anomalisi (`1956, 1957, 1979`) tespit edilmiştir. |
+| `data/raw/user_taggedartists-timestamps.dat` | **Hariç** | Etiketleme zamanı dinleme tarihini temsil etmez; 390 yetim `artistID` ve 4 negatif Unix timestamp içerir. |
 | `data/raw/readme.txt` | **Hariç** | Yalnızca veri seti dokümantasyonu ve akademik atıf kaynağıdır. |
 
-### 2.2 Güvenli Yükleme ve Eksik/Hatalı Kayıt Politikası
+### 3.2 Güvenli Yükleme ve Savunmacı Veri Kontrolleri
 
-Aşama 1 denetiminde çekirdek dosyalarda eksik veya bozuk etkileşim bulunmamıştır (`user_artists.dat` ve `user_friends.dat`: 0 boş hücre, 0 tekrar, 0 negatif/sıfır ağırlık, 0 öz-döngü). Yine de ön işleme hattı deterministik savunmacı kontroller (defensive assertions) uygulayacaktır:
+Orijinal ham dosyalar kesinlikle değiştirilmeyecektir. Çekirdek dosyalar okunurken şu standart kontroller uygulanacaktır:
+1. `sep="\t"`, `encoding="utf-8"`, `quoting=csv.QUOTE_NONE` ve `keep_default_na=False` (özellikle `artists.dat`'taki 16 çift tırnaklı satırın bozulmaması için).
+2. `user_artists.dat`: `weight > 0` tamsayı doğrulaması, `(userID, artistID)` tekillik doğrulaması, tüm `artistID`'lerin `artists.dat` içinde mevcut olduğunun doğrulanması.
+3. `user_friends.dat`: öz-döngü yokluğu (`userID != friendID`), `(userID, friendID)` tekilliği ve `%100` çift yönlü simetri doğrulaması.
+4. `artists.dat` içindeki 444 boş `pictureURL` (%2,52) kullanılmadığından satır silinmeyecek; 12 büyük/küçük harf duyarsız Unicode/Kiril sanatçı adı varyantı (%0,07) ham `artistID` düzeyinde birleştirilmeden korunacaktır.
 
-1. **Ayrıştırma Standardı:** Tüm çekirdek `.dat` dosyaları `sep="\t"`, `encoding="utf-8"`, `quoting=csv.QUOTE_NONE` ve `keep_default_na=False` ile okunacaktır (`artists.dat`'taki 16 çift tırnaklı satırın bozulmaması için).
-2. **Etkileşim Doğrulaması:** `weight > 0` tamsayı kontrolü, `(userID, artistID)` benzersizlik kontrolü ve `artists.dat` katalog referans bütünlüğü kontrolü zorunlu olacaktır.
-3. **Sosyal Ağ Doğrulaması:** `userID != friendID` (öz-döngü reddi), `(userID, friendID)` tekillik kontrolü ve her `(u, v)` için `(v, u)` simetri doğrulaması yapılacaktır.
-4. **Eksik `pictureURL` ve Sanatçı Adı Varyantları:** `artists.dat`'taki 444 boş `pictureURL` (%2,52) öneri algoritmalarında kullanılmadığından satır silinmeyecektir. Büyük/küçük harf duyarsız 12 Unicode/Kiril sanatçı adı varyantı (%0,07) ham `artistID` bazında birleştirilmeden korunacaktır (orijinal ID tutarlılığı ve dış literatürle karşılaştırılabilirlik için).
+### 3.3 Kullanıcı ve Sanatçı ID Eşleştirmesi (Veri Sızıntısız Sözlük İnşası)
 
-### 2.3 Kullanıcı ve Sanatçı ID Eşleştirmesi (Contiguous Indexing)
+- **Aktif Kullanıcı İndeksi (`0 .. |U_active| - 1`):** **K1** filtresi (`min_interactions >= 5`) sonrası kalan 1.877 aktif kullanıcı, artan `original_userID` sırasıyla ardışık tamsayı `user_idx` değerlerine eşlenir (`user_id_to_idx`, `idx_to_user_id`).
+- **Eğitim Sanatçı Sözlüğü (`I_train`, `0 .. |I_train| - 1`):** **Test verisi sanatçı sözlüğü oluşturmak için kesinlikle kullanılmaz (K2).**
+  - Dış nihai eğitimde sanatçı sözlüğü yalnızca dış `train` kümesinde en az 1 kez dinlenen sanatçılardan (`I_train`) oluşturulur ve artan `original_artistID` sırasıyla `0 .. |I_train| - 1` indekslerine eşlenir.
+  - İç doğrulama aşamasında (**K3**) hiperparametre seçilirken aynı kural geçerlidir: iç aday/model sözlüğü yalnızca `subtrain` kümesinde görünen sanatçılardan (`I_subtrain`) oluşturulur; `validation` kümesi sözlük inşasına dahil edilmez.
+- Tüm eşleme sözlükleri `data/processed/id_mappings.json` dosyasında saklanır (`.gitignore` kapsamında, yalnızca yerelde).
 
-Ham kimlik numaraları ardışık değildir (`userID` 2..2100 aralığında, `artistID` 1..18745 aralığında boşlukludur). Matris eksenlerinde gereksiz boş satır/sütun oluşturmamak için:
+### 3.4 `log1p(weight)` Dönüşümü ve Seyrek Matris Maliyeti
 
-- Aktif kullanıcı kümesi $U_{\text{active}}$ artan `userID` sırasıyla `0 .. |U| - 1` indekslerine eşlenecektir (`user_id_to_idx`, `idx_to_user_id`).
-- Eğitim setinde en az bir kez görünen sanatçı kataloğu $I_{\text{train}}$ artan `artistID` sırasıyla `0 .. |I_train| - 1` indekslerine eşlenecektir (`artist_id_to_idx`, `idx_to_artist_id`).
-- Tüm eşleme sözlükleri `data/processed/id_mappings.json` dosyasında saklanarak üç öneri yaklaşımının birebir aynı matris eksenlerini kullanması garanti altına alınacaktır.
-
-### 2.4 Play Count (`weight`) Dönüşümü: `log1p(weight)` Değerlendirmesi
-
-Aşama 1 bulguları, ham `weight` değerlerinin `1` ile `352.698` arasında 5 mertebeden fazla yayıldığını (`skewness = 43,27`, `excess kurtosis = 2.893,74`) ve `log10(weight)` uygulandığında çarpıklığın `-0,50`'ye, basıklığın `1,34`'e düştüğünü göstermiştir.
-
-- **Önerilen Dönüşüm:** Tüm etkileşim ağırlıkları için doğal logaritma tabanlı **`log1p(weight)`** uygulanacaktır:
-  $$w'_{u,i} = \ln(1 + \text{weight}_{u,i})$$
-- **Neden `log1p(weight)`?**
-  1. **Sıfır Koruma:** Dinlenmeyen hücreler `0` iken $\ln(1 + 0) = 0$ olarak kalır; seyrek matris yapısı bozulmaz.
-  2. **Ölçek Kararlılığı (`TruncatedSVD`):** `TruncatedSVD` Frobenius normu (kare hata) minimize eder. Ham ağırlıklarla tek bir kullanıcının 352.698 dinlemesi, yüzlerce normal kullanıcının dinleme sinyalini bastırır; `log1p` bu farkı `~12,77` vs `~5,56` (medyan 260) gibi dengeli bir aralığa çeker.
-  3. **Veri Sızıntısı Yokluğu:** `log1p(x)` parametresiz ve noktasal (monoton) bir dönüşümdür; eğitim/test istatistiklerini birbirine karıştırmaz.
-  4. **Yöntem 3 Uyumluluğu:** Arkadaşların eğitim dinleme ağırlıkları toplanırken tek bir aşırı dinleyici arkadaşın sosyal skoru domine etmesi önlenir.
-- **Not:** Ham `weight` değerleri `train_interactions.csv` içinde ek sütun olarak saklanacak; istenirse Aşama 4'te ham `weight` vs `log1p(weight)` için tek adımlı bir duyarlılık kontrolü yapılabilecektir.
-
-### 2.5 Seyrek Kullanıcı–Sanatçı Matrisi, Bellek ve Hesaplama Maliyeti
-
-- **Veri Yapısı:** `scipy.sparse.csr_matrix` (`shape = (|U|, |I_train|)`, `dtype = np.float32` veya `np.float64`).
-- **Bellek Bütçesi:**
-  - Eğitim CSR matrisi (~74.000 sıfır-olmayan girdi, `float64`): **< 1 MB RAM**.
-  - Tahmin aşamasında tam skor matrisi $\widehat{R} \in \mathbb{R}^{|U| \times |I_{\text{train}}|}$ (`~1.877 × ~15.500`): `float32` ile **~116 MB**, `float64` ile **~233 MB** RAM. İstenirse kullanıcı blokları (batch) hâlinde hesaplanarak tepe bellek **< 30 MB** düzeyinde tutulabilir.
-- **Hesaplama Süresi:** `TruncatedSVD` (`k = 16..100`) bu boyuttaki seyrek CSR matriste standart CPU üzerinde **< 2 saniye** sürer. GPU, PyTorch veya karmaşık altyapıya ihtiyaç yoktur.
+- **Ağırlık Dönüşümü:** Tüm eğitim etkileşim ağırlıklarına $w'_{u,i} = \ln(1 + \text{weight}_{u,i})$ (`np.log1p`) uygulanacaktır.
+  - Sıfır hücreleri korur ($\ln(1 + 0) = 0$), parametresiz olduğu için veri sızıntısı üretmez ve ham `weight`'teki `43,27` çarpıklığı bastırarak hem `TruncatedSVD`'nin kare hata optimizasyonunu hem de Yöntem 3 sosyal skor toplamasını aykırı dinleyicilere karşı dengeler.
+- **Seyrek Matris & Hesaplama Maliyeti:**
+  - `scipy.sparse.csr_matrix` (`shape = (|U_active|, |I_train|)`, `dtype = np.float32` / `np.float64`): ~74.000 sıfır-olmayan girdi için `< 1 MB` RAM.
+  - Tam tahmin skor matrisi (`~1.877 × ~15.500`): `float32` ile `~116 MB`, `float64` ile `~233 MB`; kullanıcı blokları (batch) ile `< 30 MB` tepe bellek.
+  - `TruncatedSVD` (`k = 16..100`) standart CPU'da `< 2 saniye` sürede eğitilir.
 
 ---
 
-## 3. Eğitim / Test Ayrımı Stratejisi (Bölüm 2.2)
+## 4. Kesinleştirilmiş Eğitim / Doğrulama / Test Ayrımı (K1, K2, K3, C1)
 
-### 3.1 Neden Kullanıcı Bazlı Sabit Tohumlu Ayrım?
+### 4.1 Dış Eğitim / Test Ayrımı — Deterministik Kullanıcı Bazlı Üreteç (C1)
 
-`user_artists.dat` dosyasında dinleme tarihleri (timestamp) bulunmadığından kronolojik ayrım mümkün değildir. Bu nedenle her kullanıcının etkileşim kümesi kendi içinde sabit rastgele tohumla (`RANDOM_SEED = 42`) karıştırılarak eğitim ve test kümelerine ayrılacaktır.
+`user_artists.dat` dinleme zaman damgası içermediğinden kullanıcı bazlı rastgele ayrım kullanılır. **Küresel bir RNG kesinlikle kullanılmayacak ve bu prosedür küresel RNG ile karıştırılmayacaktır (C1).**
 
-### 3.2 %80 Eğitim / %20 Test Ayrımının Veri Setine Göre Eleştirel Değerlendirmesi
+**Kesin Prosedür:**
+1. **K1 Filtresi:** Ham `user_artists.dat` içinde en az `5` benzersiz sanatçıya sahip kullanıcılar seçilir (`min_interactions >= 5` → **1.877 kullanıcı = %99,21**; `< 5` sanatçılı 15 kullanıcı çıkarılır).
+2. **Aktif Arkadaşlık Grafı:** `user_friends.dat` yalnızca her iki ucu da $U_{\text{active}}$ içinde kalan kenarlara (`u ∈ U_active` ve `v ∈ U_active`) indirgenir. Bu indirgeme sonrası 0 arkadaşlı (izole) kalan kullanıcı oluşursa sayısı raporlanır ve **C2/C3** kapsamında yönetilir.
+3. **Kullanıcı Bazlı Deterministik Karıştırma (C1):** Her uygun kullanıcı $u \in U_{\text{active}}$ için:
+   - Kullanıcının etkileşimleri önce artan `original_artistID` sırasına dizilir (girdi satır sırasından tam bağımsızlık için).
+   - Kullanıcıya özel bağımsız üreteç oluşturulur:
+     $$\text{rng}_u = \text{np.random.default\_rng}(\text{seed}_u), \qquad \text{seed}_u = 42 + \text{original\_userID}$$
+   - Kullanıcının $n_u$ adet etkileşimi `rng_u.permutation(n_u)` ile karıştırılır.
+4. **Yuvarlama ve Kenar Durum Kuralı (%80 Eğitim / %20 Test):**
+   $$n_{\text{test}}(u) = \max\Bigl(1,\ \min\bigl(n_u - 1,\ \lfloor 0.20 \cdot n_u + 0.5 \rfloor\bigr)\Bigr), \qquad n_{\text{train}}(u) = n_u - n_{\text{test}}(u)$$
+   - *Yuvarlama Notu:* Standart yarım-yukarı yuvarlama ($\lfloor 0.20 \cdot n_u + 0.5 \rfloor$) Python'ın banker yuvarlamasından (`round(2.5) == 2`) kaynaklanan belirsizlikleri ortadan kaldırır.
+   - Karıştırılmış dizinin ilk $n_{\text{test}}(u)$ etkileşimi `outer_test`, kalan $n_{\text{train}}(u)$ etkileşimi `outer_train` kümesine atanır.
 
-Başlangıç yaklaşımı olan **kullanıcı bazında %80 eğitim / %20 test** ayrımı Last.fm HetRec 2011'in yapısıyla büyük ölçüde örtüşmekle birlikte iki kritik kenar durumun açık kurallara bağlanmasını gerektirir:
+| Profil Uzunluğu ($n_u$) | $0.20 \times n_u$ | $n_{\text{train}}(u)$ | $n_{\text{test}}(u)$ | İç Doğrulama (`subtrain` / `val`) |
+| ---: | ---: | ---: | ---: | :--- |
+| 5 (K1 alt sınırı) | 1,0 | **4** | **1** | 3 subtrain + 1 val |
+| 6 – 7 | 1,2 – 1,4 | **5 – 6** | **1** | 4–5 subtrain + 1 val |
+| 8 – 12 | 1,6 – 2,4 | **6 – 10** | **2** | 5–8 subtrain + 1–2 val |
+| 15 | 3,0 | **12** | **3** | 10 subtrain + 2 val |
+| 25 | 5,0 | **20** | **5** | 16 subtrain + 4 val |
+| 50 (%96,67 çoğunluk) | 10,0 | **40** | **10** | **32 subtrain + 8 val** |
 
-1. **50 Sanatçılı Kullanıcı Çoğunluğu (%96,67 — 1.829 kullanıcı):**
-   - %80 / %20 ayrımı bu kullanıcıların tamamında tam **40 eğitim + 10 test** sanatçısı üretir.
-   - Bu yapı `Precision@10`, `Recall@10` ve `NDCG@10` değerlendirmesi için oldukça dengelidir; testte 10 gerçek sanatçı bulunduğundan `Precision@10` ve `Recall@10` için teorik üst sınır tam `1,00` olur.
-2. **Düşük Etkileşimli Uç Kullanıcılar (%3,33 — 63 kullanıcı):**
-   - `8` kullanıcı yalnızca **1 sanatçıya** sahiptir: Hem eğitim hem test setine etkileşim düşürmek matematiksel olarak imkânsızdır.
-   - `15` kullanıcı (`%0,79`) **5'ten az sanatçıya** (`1–4` sanatçı) sahiptir: 2–4 sanatçılı kullanıcılar bölündüğünde eğitimde çok zayıf profil (1–3 sanatçı) ve testte yalnızca 1 sanatçı kalır; bu da `@10` metriklerinde yüksek varyans yaratır.
-   - `18` kullanıcı (`%0,95`) **10'dan az sanatçıya** sahiptir (`5–9` sanatçı aralığında yalnızca **3 kullanıcı** bulunmaktadır).
+- **Çakışmasızlık ve Tekrarlanabilirlik Garantisi:** Her kullanıcıda `outer_train` ve `outer_test` aynı permütasyonun ayrık dilimleri olduğundan `(userID, artistID)` kesişimi matematiksel olarak boş kümedir (`outer_train ∩ outer_test = ∅`). Üç öneri yöntemi birebir bu aynı dış ayrımı kullanır.
 
-#### Önerilen Minimum Etkileşim Eşiği (Karar Noktası 1)
+### 4.2 İç Eğitim / Doğrulama Ayrımı (K3 — Sızıntısız Hiperparametre Seçimi)
 
-| Seçenek | Eşik Kuralı | Korunan Kullanıcı | Dışlanan Kullanıcı | Değerlendirme |
-| :--- | :--- | ---: | ---: | :--- |
-| **Seçenek A (Önerilen)** | `min_interactions >= 5` | **1.877 (%99,21)** | 15 (%0,79) | En az 4 eğitim + 1 test etkileşimi garanti eder; veri kaybı ihmal edilebilir düzeydedir (`< %0,8`). |
-| Seçenek B | `min_interactions >= 10` | 1.874 (%99,05) | 18 (%0,95) | En az 8 eğitim + 2 test etkileşimi sağlar; Seçenek A'dan yalnızca 3 kullanıcı daha azdır. |
-| Seçenek C | `min_interactions >= 2` | 1.884 (%99,58) | 8 (%0,42) | Yalnızca bölünemeyen tek-sanatçılıları çıkarır; 2–4 sanatçılı 7 kullanıcıda eğitim/test gürültüsü artar. |
+Dış `outer_test` seti **nihai değerlendirmeye kadar kilitli ve dokunulmamış** tutulur; hiçbir parametre seçiminde kullanılmaz.
 
-- **Deterministik Ayrım Kuralı:** Aktif her kullanıcı $u \in U_{\text{active}}$ için sanatçılar artan `artistID` sırasına dizilir, kullanıcıya özgü deterministik tohum (`seed_u = 42 + userID` veya sabit sıralı tek `np.random.default_rng(42)`) ile karıştırılır ve:
-  $$n_{\text{test}}(u) = \max\left(1,\ \text{round}(0.20 \times n_u)\right), \qquad n_{\text{train}}(u) = n_u - n_{\text{test}}(u)$$
-  kuralıyla çakışmasız iki kümeye bölünür. (Satır sırası değişse dahi aynı kullanıcı için birebir aynı ayrım elde edilir.)
-- **Sosyal Graf Tutarlılığı:** Eşik altında kalan kullanıcılar (Seçenek A'da 15 kullanıcı) çıkarıldıktan sonra `user_friends.dat` yalnızca $U_{\text{active}}$ içindeki kenarlarla (`u ∈ U_active` ve `v ∈ U_active`) sınırlandırılır. Bu filtreleme sonucunda arkadaşı kalmayan (izole) aktif kullanıcı oluşup oluşmadığı Aşama 2 uygulamasında raporlanacak ve oluşursa Yöntem 3'ün fallback kuralıyla sorunsuz yönetilecektir.
+1. Yalnızca `outer_train` etkileşimleri alınır.
+2. Her aktif kullanıcı $u \in U_{\text{active}}$ için `outer_train` etkileşimleri artan `original_artistID` sırasına dizilir ve dış ayrımdan farklı, deterministik kullanıcı-özgü üreteçle karıştırılır:
+   $$\text{rng}^{\text{val}}_u = \text{np.random.default\_rng}(\text{seed}^{\text{val}}_u), \qquad \text{seed}^{\text{val}}_u = 10042 + \text{original\_userID}$$
+   *(Not: `10042` sabit ofseti, `original_userID`'nin en fazla 2.100 olması nedeniyle tüm dış tohumlar `42 + userID ≤ 2142` ile tamamen ayrışıktır; böylece küresel RNG kullanılmadan iç/dış tohum çakışması engellenir.)*
+3. Aynı yuvarlama kuralıyla `n_val(u) = max(1, min(n_train(u) - 1, floor(0.20 * n_train(u) + 0.5)))` ve `n_subtrain(u) = n_train(u) - n_val(u)` ayrımı yapılır (`K1` sayesinde $n_{\text{train}}(u) \ge 4$ olduğundan her kullanıcı için en az `3 subtrain + 1 val` garantidir).
+4. **Sözlük İzolasyonu:** Doğrulama sırasında sanatçı sözlüğü yalnızca `subtrain` içindeki sanatçılardan (`I_subtrain`) kurulur; popülerlik, `TruncatedSVD` (`k` adayları) ve arkadaş sosyal skorları **yalnızca `subtrain`** ile hesaplanır ve `val` üzerindeki warm öğelerde `NDCG@10` ile değerlendirilir.
+5. **Nihai Yeniden Eğitim (Refit) ve Tek Seferlik Test:** En iyi `k*` (Yöntem 2) ve `alpha*` (Yöntem 3) belirlendikten sonra tüm modeller **tam `outer_train`** (sözlük `I_train`) üzerinde bir kez yeniden eğitilir ve dokunulmamış **`outer_test`** üzerinde **yalnızca bir kez** değerlendirilir.
 
-### 3.3 Hiperparametre Seçimi İçin İç Doğrulama Ayrımı (Validation Split — Veri Sızıntısını Önleme)
+### 4.3 Item Cold-Start Politikası ve `< 10` Test Öğesi Yönetimi (K2)
 
-Yöntem 2'deki `n_components` ($k$) ve Yöntem 3'teki `alpha` ($\alpha$) hiperparametrelerinin **test seti üzerinde taranarak seçilmesi** ciddi bir veri sızıntısı (test-set overfitting) oluşturur. Bunu önlemek için:
+Aşama 1'de sanatçıların %60,57'sinin (10.679 sanatçı) yalnızca tek bir dinleyiciye sahip olduğu görülmüştür. %80/%20 ayrımında tek-dinleyicili sanatçıların yaklaşık %20'si (~2.100 sanatçı) yalnızca `outer_test` içinde kalacak ve `I_train` sözlüğünde hiç görünmeyecektir.
 
-1. Ana ayrım: `full_data` → **`train` (%80)** ve **`test` (%20)** *(test seti kilitlenir, model/parametre seçimine kesinlikle girmez)*.
-2. İç doğrulama ayrımı: Yalnızca `train` seti kendi içinde kullanıcı bazında **`subtrain` (%80)** ve **`val` (%20)** olarak bölünür (`RANDOM_SEED = 42`).
-3. Parametre seçimi: `n_components` ($k$) ve `alpha` ($\alpha$) adayları `subtrain` üzerinde eğitilip `val` üzerinde (`NDCG@10` birincil ölçüt) karşılaştırılır.
-4. Nihai değerlendirme: Seçilen `k*` ve `alpha*` ile modeller **tam `train`** setinde bir kez eğitilir ve kilitli **`test`** setinde yalnızca bir kez değerlendirilir.
+- **Birincil Değerlendirme (Warm-Item Protokolü):**
+  - Aday sanatçı sözlüğü kesinlikle **yalnızca eğitim verisinden** (`I_train`) oluşturulur (`outer_test` sözlük inşasında kullanılmaz).
+  - Test etkileşimleri `is_warm_item = artistID in I_train` bayrağıyla etiketlenir.
+  - Birincil `Precision@10`, `Recall@10` ve `NDCG@10` metrikleri her kullanıcının warm test sanatçıları kümesi $T^{\text{warm}}_u = \{i \in \text{Test}_u : i \in I_{\text{train}}\}$ üzerinden hesaplanır.
+  - Warm test sanatçısı `0` kalan kullanıcı olursa ($|T^{\text{warm}}_u| = 0$), bu kullanıcı birincil değerlendirme kümesinden ($U_{\text{eval}}$) çıkarılır ve sayısı ile kimlik istatistiği açıkça raporlanır.
+- **Cold-Start Şeffaflığı ve İkincil Betimsel Raporlama:**
+  - Cold-start test sanatçıları **sessizce atılmaz**: toplam cold-start test etkileşimi sayısı, toplam test içindeki yüzdesi, benzersiz cold-start sanatçı sayısı, etkilenen kullanıcı sayısı ve kullanıcı başına ortalama warm/cold-start test öğesi dağılımı ayrı tabloda raporlanır.
+  - Teknik olarak anlamlı olduğu ölçüde, aynı Top-10 öneri listelerinin **cold-start öğelerini içeren orijinal (ham) test seti ($T^{\text{all}}_u$)** üzerindeki sonuçları da ikincil betimsel tablo olarak ayrıca sunulur; birincil warm değerlendirme ile ikincil cold-start raporlaması görsel ve metinsel olarak kesin biçimde ayrıştırılır.
+- **Testte 10'dan Az Uygun Sanatçı Kalması ($1 \le |T^{\text{warm}}_u| < 10$):**
+  - Bu kullanıcılar değerlendirmeden çıkarılmaz ($|T^{\text{warm}}_u| \ge 1$ olan tüm aktif kullanıcılar $U_{\text{eval}}$ içinde kalır).
+  - `Precision@10` paydası sabit `10` olarak tutulur (ulaşılabilir maksimum değer $|T^{\text{warm}}_u|/10$ olduğundan ortalama $|T^{\text{warm}}_u|$ ve ortalama teorik tavan birlikte raporlanır).
+  - `Recall@10` paydası $|T^{\text{warm}}_u|$ ve `NDCG@10` `IDCG` paydası $\min(10, |T^{\text{warm}}_u|)$ üzerinden hesaplandığı için her iki metrik de `[0, 1]` aralığında tutarlı ve yansız kalır.
 
-### 3.4 Eğitimde Hiç Görünmeyen Sanatçılar (Item Cold-Start) Nasıl Ele Alınacak? (Karar Noktası 2)
+---
 
-Aşama 1'de **10.679 sanatçının (%60,57)** yalnızca **1 dinleyiciye** sahip olduğu tespit edilmiştir. Kullanıcı bazlı %80/%20 rastgele ayrımda bu sanatçıların yaklaşık %20'si (~2.100 sanatçı) yalnızca test setine düşecek ve eğitim setinde **0 kez** görünecektir.
+## 5. Üç Öneri Yönteminin Kesinleştirilmiş Veri ve Skorlama Planı (K4, K5, C2, C3)
 
-- **Temel Gerçek:** Eğitim setinde 0 kez görünen bir sanatçı için:
-  - Yöntem 1 (Popülerlik) skoru = `0`,
-  - Yöntem 2 (`TruncatedSVD`) gizil vektörü = **tanımsız / sıfır vektörü**,
-  - Yöntem 3 (Arkadaş dinleme skoru) = `0` *(çünkü tek dinleyicisi kullanıcının kendisidir ve testtedir)*.
-  - Dolayısıyla üç yöntemden hiçbiri 0-eğitimli bir cold-start sanatçıyı öğrenebilir biçimde öneremez.
+### 5.1 Yöntem 1 — Popularity-Based Recommendation (K4)
 
-| Yaklaşım | Tanım | Avantaj / Dezavantaj |
+- **Eğitim Verisi:** Yalnızca ilgili eğitim bölümü (`subtrain` doğrulamada, tam `outer_train` nihai testte).
+- **Birincil Popülerlik Ölçütü:** `unique_listeners_train(i)` = sanatçı $i$'yi eğitim setinde dinleyen benzersiz kullanıcı sayısı.
+- **Deterministik Eşitlik Bozma (Tie-Breaking) Sırası:**
+  1. Daha yüksek `unique_listeners_train(i)`,
+  2. Eşitlikte daha yüksek $\sum_{u \in \text{Train}} \ln(1 + \text{weight}^{\text{train}}_{u,i})$,
+  3. Eşitlikte artan `artist_idx` (artan `original_artistID`).
+- **Aday Filtreleme:** Her kullanıcı $u$ için kendi eğitimde dinlediği sanatçılar ($\text{Train}_u$) listeden çıkarılır ve kalan en yüksek sıralı 10 sanatçı önerilir.
+
+### 5.2 Yöntem 2 — Matrix Factorization (`TruncatedSVD`)
+
+- **Eğitim Verisi:** Yalnızca ilgili eğitim bölümünden (`subtrain` veya tam `outer_train`) oluşturulan seyrek `CSR` matris $R_{\text{train}} \in \mathbb{R}^{|U_{\text{active}}| \times |I_{\text{train}}|}$, değerler $R_{\text{train}}(u, i) = \ln(1 + \text{weight}^{\text{train}}_{u,i})$.
+- **Algoritma ve Sınırlılıkların Açık Beyanı:** `sklearn.decomposition.TruncatedSVD(n_components=k, random_state=42)`.
+  - **Önemli Metodolojik Not:** `TruncatedSVD`, özelleşmiş bir örtük geri bildirim (implicit-feedback) öneri algoritması (ör. WRMF/ALS veya BPR) **değildir**. Gözlemlenmemiş tüm etkileşimleri `0` olarak ele alıp kare Frobenius yeniden yapılandırma hatasını minimize eden doğrusal bir düşük-dereceli matris ayrıştırmasıdır. Proje kapsamında basitlik, açıklanabilirlik ve tekrarlanabilirlik amacıyla tercih edilmekte olup bu algoritmik sınır tüm raporlarda açıkça belirtilecektir.
+- **Parametre Seçimi (`k`):** Aday ızgara `k ∈ {16, 32, 50, 64, 100}` yalnızca `subtrain` üzerinde eğitilip `val` üzerinde `NDCG@10` ile seçilir (eşitlikte daha küçük `k` tercih edilir — parsimoni kuralı). Seçilen `k*` ile model tam `outer_train` üzerinde bir kez yeniden eğitilir.
+- **Tahmin ve Maskeleme:** $\text{MFScore}(u, i) = (P_u \cdot Q_i^T)$ hesaplanır; $i \in \text{Train}_u$ için skor $-\infty$ ile maskelenir; aday kümesi $C_u = I_{\text{train}} \setminus \text{Train}_u$ üzerinde azalan skor ve eşitlikte artan `artist_idx` ile Top-10 seçilir.
+
+### 5.3 Yöntem 3 — Socially Enhanced Matrix Factorization (K5, C2, C3)
+
+- **Tek MF Modeli Kuralı:** Sosyal bilgi `TruncatedSVD` eğitimine dahil edilmez; Yöntem 3 için ayrı bir MF modeli **kesinlikle eğitilmez**. Yöntem 2'de eğitilen aynı modelin $\text{MFScore}(u, i)$ skorları doğrudan kullanılır.
+- **Sosyal Tercih Skoru (Yalnızca Eğitim Etkileşimlerinden):**
+  Aktif kullanıcılar arasındaki simetrik arkadaşlık grafından satır-normalize komşuluk matrisi $\tilde{A} \in \mathbb{R}^{|U| \times |U|}$ oluşturulur:
+  $$\tilde{A}_{u,v} = \begin{cases} \dfrac{1}{|N_{\text{active}}(u)|}, & v \in N_{\text{active}}(u) \text{ ve } |N_{\text{active}}(u)| > 0 \\ 0, & \text{aksi hâlde} \end{cases}$$
+  Sosyal tercih skoru yalnızca ilgili eğitim matrisi $R_{\text{train}}$ (`log1p(weight)`) ile hesaplanır:
+  $$\text{SocialScore}_{\text{raw}}(u, i) = (\tilde{A} \cdot R_{\text{train}})_{u, i} = \begin{cases} \dfrac{1}{|N_{\text{active}}(u)|} \sum_{v \in N_{\text{active}}(u)} \ln(1 + \text{weight}^{\text{train}}_{v, i}), & |N_{\text{active}}(u)| > 0 \\[8pt] 0, & |N_{\text{active}}(u)| = 0 \end{cases}$$
+- **Güvenli Kullanıcı Bazlı Normalizasyon (K5 & C2):**
+  Her kullanıcı $u$'nun yalnızca **eğitimde dinlenmemiş aday kümesi** $C_u = I_{\text{train}} \setminus \text{Train}_u$ üzerinde:
+  1. **Güvenli MF Min-Max Normalizasyonu (C2):**
+     $s_{\min}(u) = \min_{j \in C_u} \text{MFScore}(u, j)$ ve $s_{\max}(u) = \max_{j \in C_u} \text{MFScore}(u, j)$ olmak üzere:
+     $$\text{NormalizedMF}(u, i) = \begin{cases} \dfrac{\text{MFScore}(u, i) - s_{\min}(u)}{s_{\max}(u) - s_{\min}(u)}, & \text{eğer } s_{\max}(u) > s_{\min}(u) \\[10pt] 0.5, & \text{eğer } s_{\max}(u) = s_{\min}(u) \quad (\text{sıfıra bölme önlenir}) \end{cases}$$
+  2. **Güvenli Sosyal Maksimum Normalizasyonu (K5 & C2 — Sıfır Koruyan):**
+     $g_{\max}(u) = \max_{j \in C_u} \text{SocialScore}_{\text{raw}}(u, j)$ olmak üzere:
+     $$\text{NormalizedSocial}(u, i) = \begin{cases} \dfrac{\text{SocialScore}_{\text{raw}}(u, i)}{g_{\max}(u)}, & \text{eğer } g_{\max}(u) > 0 \\[10pt] 0.0, & \text{eğer } g_{\max}(u) = 0 \end{cases}$$
+- **Nihai Birleştirme Formülü (K5):**
+  $$\text{FinalScore}(u, i) = \alpha \cdot \text{NormalizedMF}(u, i) + (1 - \alpha) \cdot \text{NormalizedSocial}(u, i)$$
+- **`alpha` Seçimi, Sanity Check ve Fallback Kuralları:**
+  - `alpha ∈ {0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0}` ızgarası yalnızca iç **`validation`** seti üzerinde `NDCG@10` metriğine göre değerlendirilir.
+  - **`alpha = 0.8`:** Yalnızca başlangıç referans noktasıdır; en iyi değer olarak varsayılmaz. Doğrulama sonuçlarında `alpha = 0.8` ile doğrulama-optimal `alpha*` karşılaştırmalı sunulur.
+  - **`alpha = 1.0` Sanity Check:** `FinalScore(u, i) = NormalizedMF(u, i)` olur. `NormalizedMF` tüm $s_{\max} > s_{\min}$ durumlarında kesin artan afin dönüşüm (ve $s_{\max} = s_{\min}$ durumunda sabit `0.5`) olduğundan ve deterministik `artist_idx` eşitlik bozması korunduğundan, `alpha = 1.0` sıralaması **Yöntem 2 (`TruncatedSVD`) sıralamasıyla %100 birebir aynı** olmalıdır (otomatik birim testi ile doğrulanacaktır; kayan nokta yuvarlama farkı oluşmaması için `float64` skorlama ve tolerans kontrolü uygulanır).
+  - **`alpha = 0.0` Tanısal Referans:** Yalnızca sosyal tercihlere dayalı (social-only) tanısal taban çizgisidir. Kullanılabilir sosyal sinyali sıfır ($g_{\max}(u) = 0$) olan kullanıcılar için `alpha = 0.0` altında tüm adaylar `0.0` alır (MF'ye gizli geri dönüş yapılmaz; deterministik `artist_idx` ile çözülür ve ayrı grupta raporlanır).
+  - **Zarif Geri Dönüş (Graceful Fallback, `alpha > 0`):** Kullanıcının aktif arkadaşı yoksa ($|N_{\text{active}}(u)| = 0$) veya arkadaşlarının eğitim setinde aday sanatçı sinyali yoksa ($g_{\max}(u) = 0$), $\text{NormalizedSocial}(u, i) = 0.0$ olduğundan her $\alpha > 0$ için $\text{FinalScore}(u, i) = \alpha \cdot \text{NormalizedMF}(u, i)$ olur ve sıralama **otomatik olarak Yöntem 2 (`MF`) sıralamasına** geri döner.
+
+---
+
+## 6. Değerlendirme Planı ve Arkadaş Sayısı Alt-Grup Analizi (C3)
+
+### 6.1 Metrikler ve Aday Politikası Uyumu
+
+Her değerlendirme kullanıcısı $u \in U_{\text{eval}}$ için ilk 10 öneri $\text{Top10}_u \subset C_u$ ($C_u = I_{\text{train}} \setminus \text{Train}_u$) ve uygun test kümesi $T_u$ üzerinden ($\text{rel}(i_r) = \mathbb{I}[i_r \in T_u]$):
+
+- **Precision@10:** $\text{Precision@10}(u) = \dfrac{|\text{Top10}_u \cap T_u|}{10}$ *(ilk 10 önerinin isabet oranı)*.
+- **Recall@10:** $\text{Recall@10}(u) = \dfrac{|\text{Top10}_u \cap T_u|}{|T_u|}$ *(uygun test sanatçılarının ilk 10'da yakalanma oranı)*.
+- **NDCG@10:** $\text{DCG@10}(u) = \sum_{r=1}^{10} \dfrac{\text{rel}(i_r)}{\log_2(r+1)}$, $\text{IDCG@10}(u) = \sum_{r=1}^{\min(10, |T_u|)} \dfrac{1}{\log_2(r+1)}$, $\text{NDCG@10}(u) = \dfrac{\text{DCG@10}(u)}{\text{IDCG@10}(u)}$ *(sıralama duyarlı kalite ölçütü)*.
+
+Tüm küresel sonuçlar $U_{\text{eval}}$ üzerinde **makro-ortalama** (her kullanıcı eşit ağırlıklı) olarak hesaplanır. Birincil tablo $T^{\text{warm}}_u$, ikincil betimsel tablo $T^{\text{all}}_u$ (cold-start dahil) üzerinden sunulur.
+
+### 6.2 Adil Karşılaştırma Kuralları (14 Maddelik Tutarlılık Kontrolüyle Uyumlu)
+
+1. Dış test seti (`outer_test`) nihai değerlendirmeye kadar kesinlikle dokunulmamış tutulur.
+2. Popülerlik (Yöntem 1), `TruncatedSVD` (Yöntem 2) ve arkadaş sosyal skorları (Yöntem 3) yalnızca ilgili eğitim bölümünden (`subtrain` veya tam `outer_train`) hesaplanır.
+3. `k` ve `alpha` yalnızca `validation` setinde seçilir; ardından nihai model tam `outer_train` üzerinde yeniden eğitilir.
+4. Üç yöntem birebir aynı dış ayrımı, aynı $U_{\text{eval}}$ kullanıcılarını ve aynı $C_u = I_{\text{train}} \setminus \text{Train}_u$ aday havuzunu kullanır.
+5. Daha önce eğitimde dinlenen sanatçılar ($\text{Train}_u$) üç yöntemde de kesinlikle öneri dışı bırakılır.
+6. Eşitlik bozma (tie-breaking) tüm yöntemlerde deterministiktir (son kademe: artan `artist_idx`).
+7. Aşama 6'da Yöntem 3 ile Yöntem 2 arasındaki kullanıcı bazlı metrik farkları ($\Delta_u$) üzerinde eşleştirilmiş (paired) bootstrap %95 güven aralığı ve Wilcoxon işaretli sıra testi uygulanacaktır.
+
+### 6.3 Arkadaş Sayısı Alt-Grup Analizi (C3 — Analiz Gereksinimi, Yeni Model Değil)
+
+Satır normalizasyonu ($1 / |N_{\text{active}}(u)|$) sosyal skorun **büyüklük/ölçeğini** farklı arkadaş sayılarına sahip kullanıcılar arasında kontrol altında tutar; ancak **eşit istatistiksel güvenilirlik veya düşük varyans garanti etmez** (ör. 1–3 arkadaşın ortalaması çok daha yüksek örnekleme varyansına sahipken 16+ arkadaşın ortalaması daha kararlı bir topluluk sinyali üretir).
+
+Bu etkiyi yeni bir model veya karmaşık güven ağırlıklandırması eklemeden şeffaf biçimde incelemek için, nihai değerlendirme aşamasında (Aşama 6–7) üç yöntemin `Precision@10`, `Recall@10` ve `NDCG@10` sonuçları şu dört kullanıcı alt-grubu için ayrıca raporlanacaktır:
+
+| Alt-Grup | Tanım | Analiz Amacı |
 | :--- | :--- | :--- |
-| **Seçenek A (Önerilen — İki Katmanlı Şeffaf Raporlama)** | **Birincil değerlendirme:** Aday sanatçı havuzu $I_{\text{train}}$ (eğitimde ≥1 etkileşimli sanatçılar) olarak tanımlanır; testte olup $I_{\text{train}}$ dışında kalan cold-start kayıtlar birincil test kümesinden çıkarılır ve kayıp sayısı/oranı açıkça raporlanır. **İkincil (ek) değerlendirme:** Aynı öneri listeleri, soğuk başlangıç sanatçıları çıkarılmadan ham test seti üzerinde de ek tablo olarak raporlanır. | Hem adil öğrenebilirlik karşılaştırması sağlar hem de cold-start tavan etkisini gizlemeden bilimsel şeffaflıkla sunar; veri setinin %60,57'sini ön işlemede zorla silmez. |
-| Seçenek B (Alternatif — Ön İşlemede `min_listeners >= 2`) | Bölme öncesi yalnızca ≥2 dinleyicisi olan sanatçılar (6.953 sanatçı) tutulur; tek dinleyicili 10.679 sanatçı tamamen silinir. | Cold-start oranı büyük ölçüde azalır; ancak kullanıcıların 50'lik profilleri ciddi biçimde kısalır ve 2 dinleyicili sanatçılarda her iki etkileşimin de teste düşme olasılığı (%4) hâlâ sıfır değildir. |
-
-*Not:* Seçenek A'da cold-start temizliği sonrası `0` adet warm test sanatçısı kalan kullanıcı olursa (çok düşük olasılık), bu kullanıcı $U_{\text{eval}}$ kümesinden çıkarılır ve sayısı açıkça raporlanır.
-
-### 3.5 Bir Kullanıcı İçin Testte 10'dan Az Uygun Sanatçı Kalması Durumu (`|T_u| < 10`)
-
-İki nedenle bazı kullanıcıların değerlendirilebilir test kümesi büyüklüğü $|T_u| < 10$ olabilir: (i) 50'den az sanatçılı kullanıcılar (`5 ≤ n_u < 50`, ör. 35 sanatçı → 7 test öğesi), (ii) 50 sanatçılı kullanıcılarda 10 test sanatçısından birkaçının tek-dinleyicili cold-start olması (ör. 8 veya 9 warm test öğesi kalması).
-
-**Önerilen Standart RecSys Kuralı:**
-1. En az 1 uygun test sanatçısına sahip her kullanıcı (`|T_u| >= 1`) $U_{\text{eval}}$ değerlendirme kümesinde **tutulur** (yalnızca `|T_u| == 10` olanları seçmek seçim yanlılığı oluşturur).
-2. Metrik formülleri $|T_u| < 10$ durumunu tutarlı biçimde yönetir:
-   - **`Precision@10`:** Payda daima `10`'dur ($\frac{|\text{Top10}_u \cap T_u|}{10}$). $|T_u| < 10$ olan kullanıcılarda ulaşılabilir maksimum değer $|T_u|/10$ olduğundan, raporlarda ortalama $|T_u|$ ve ortalama teorik maksimum `Precision@10` değeri birlikte verilecektir.
-   - **`Recall@10`:** Payda $|T_u|$ olduğu için ($\frac{|\text{Top10}_u \cap T_u|}{|T_u|}$) $|T_u| < 10$ durumunda da `[0, 1]` aralığında tam ölçekli çalışır.
-   - **`NDCG@10`:** İdeal DCG paydası $\min(10, |T_u|)$ üzerinden hesaplandığı için ($\text{IDCG@10}(u) = \sum_{r=1}^{\min(10, |T_u|)} \frac{1}{\log_2(r+1)}$) $|T_u| < 10$ durumunda da kusursuz sıralama tam `1,00` skor üretir.
-3. Aşama 6/7 sonuç analizinde $|T_u| = 10$ ve $|T_u| < 10$ kullanıcı grupları ek alt-grup kırılımı (slice analysis) olarak ayrıca incelenecektir.
-
-### 3.6 Veri Sızıntısı (Data Leakage) Sıfırlama Garantileri
-
-- `train_df` ve `test_df` arasında `(userID, artistID)` kesişimi **kesinlikle boş küme** (`assert len(train_pairs & test_pairs) == 0`).
-- `subtrain_df` ve `val_df` kesişimi boş küme ve her ikisi de `train_df`'nin kesin alt kümesi.
-- Popülerlik sıralaması (Yöntem 1), `TruncatedSVD` matrisi (Yöntem 2) ve arkadaş dinleme geçmişinden üretilen `SocialScore` (Yöntem 3) **yalnızca eğitim verisinden** (`subtrain` veya `train`) hesaplanır; test etkileşimleri hiçbir hesaplamaya girmez.
+| **1–3 arkadaş** | $1 \le |N_{\text{active}}(u)| \le 3$ ve kullanılabilir sosyal sinyali var ($g_{\max}(u) > 0$) | Düşük dereceli / yüksek varyanslı sosyal sinyalin öneri kalitesine etkisini ölçmek. |
+| **4–15 arkadaş** | $4 \le |N_{\text{active}}(u)| \le 15$ ve $g_{\max}(u) > 0$ | Orta düzey sosyal komşuluğun MF üzerindeki katkısını ölçmek. |
+| **16 ve üzeri arkadaş** | $|N_{\text{active}}(u)| \ge 16$ ve $g_{\max}(u) > 0$ | Zengin sosyal çevrenin katkı veya aşırı-popülerlik seyreltme etkisini görmek. |
+| **Kullanılabilir sosyal sinyali olmayanlar** | $|N_{\text{active}}(u)| = 0$ veya $g_{\max}(u) = 0$ | Fallback davranışını ve bu kullanıcıların genel ortalamaya etkisini şeffafça ayırmak. |
 
 ---
 
-## 4. Üç Öneri Yönteminin Uygulanması İçin Veri Hazırlığı (Bölüm 2.3)
+## 7. Önerilen Klasör ve Dosya Yapısı (Aşama 2 Uygulaması İçin)
 
-### 4.1 Yöntem 1 — Popularity-Based Recommendation
-
-- **Gerekli Veri:** Yalnızca `train_df` (`user_idx`, `artist_idx`, `weight`, `log1p_weight`).
-- **Popülerlik Ölçütlerinin Değerlendirmesi:**
-  1. **Benzersiz Dinleyici Sayısı (`unique_listeners_train`):** Her kullanıcı sanatçıya eşit `1` oy verir. Aşama 1'de gösterildiği üzere tekil uç dinleyicilerin (ör. 352.698 dinleme ile Depeche Mode'u 2. sıraya taşıyan kullanıcı 1642) küresel popülerlik listesini çarpıtmasını engeller.
-  2. **Toplam Ham Dinleme (`sum_weight_train`):** Aşırı sağa çarpıklık (`skewness = 43,27`) nedeniyle fanatik dinleyicilere aşırı duyarlıdır; önerilmez.
-  3. **Toplam `log1p(weight)` (`sum_log1p_weight_train`):** Dinleyici yaygınlığı ile dinleme yoğunluğunu dengeler; güçlü bir ikincil adaydır.
-- **Önerilen Birincil Ölçüt (Karar Noktası 4):** **Eğitim setindeki benzersiz dinleyici sayısı** (`unique_listeners_train`); eşitlik durumunda `sum_log1p_weight_train` ve ardından `artist_idx` artan sırasıyla deterministik tie-breaking. *(İstenirse Aşama 3'te `sum_log1p_weight_train` ile küçük bir tablo karşılaştırması eklenebilir.)*
-- **Öneri Üretimi:** Her test kullanıcısı $u$ için küresel popülerlik listesinden kendi eğitim sanatçıları ($\text{Train}_u$) çıkarılır ve kalan en yüksek skorlu 10 sanatçı önerilir.
-
-### 4.2 Yöntem 2 — Matrix Factorization (`TruncatedSVD`)
-
-- **Gerekli Veri:** `train_df` kullanılarak oluşturulmuş seyrek `scipy.sparse.csr_matrix` $R_{\text{train}} \in \mathbb{R}^{|U| \times |I_{\text{train}}|}$, giriş değerleri $R_{\text{train}}(u, i) = \ln(1 + \text{weight}^{\text{train}}_{u,i})$.
-- **Model ve Kütüphane:** `sklearn.decomposition.TruncatedSVD(n_components=k, random_state=42)` (`algorithm="randomized"`, `n_iter=7`).
-- **Gizil Faktör Sayısı ($k$) Seçimi:** `k ∈ {16, 32, 50, 64, 100}` aday değerleri `subtrain → val` ayrımında denenir; `val` üzerinde en yüksek `NDCG@10` sağlayan `k*` seçilip tam `train_df` üzerinde tek bir nihai model eğitilir.
-- **Tahmin Skoru Hesabı:**
-  $$P = \text{svd.transform}(R_{\text{train}}) \in \mathbb{R}^{|U| \times k}, \qquad Q^T = \text{svd.components\_} \in \mathbb{R}^{k \times |I_{\text{train}}|}$$
-  $$\text{MFScore}(u, i) = \langle P_u, Q_i \rangle = (P Q^T)_{u, i}$$
-- **Eğitim Maskelemesi:** Her kullanıcı $u$ için $i \in \text{Train}_u$ konumları $-\infty$ ile maskelenerek yalnızca eğitimde henüz dinlenmemiş sanatçılar arasından Top-10 seçilir.
-
-### 4.3 Yöntem 3 — Socially Enhanced Matrix Factorization
-
-- **Temel Mimari Kural:** Sosyal bilgi `TruncatedSVD` modelinin eğitimine **dahil edilmez** ve üçüncü yöntem için ayrı bir MF modeli **eğitilmez**. Yöntem 2'de eğitilen modelin ürettiği $\text{MFScore}(u, i)$ skorları doğrudan girdi olarak alınır.
-- **Gerekli Veriler:**
-  1. Yöntem 2'den gelen $\text{MFScore}(u, i)$ skorları,
-  2. `user_friends.dat` dosyasından aktif kullanıcılar için türetilen simetrik komşuluk haritası $N(u)$ (seyrek komşuluk matrisi $A \in \{0, 1\}^{|U| \times |U|}$),
-  3. **Yalnızca eğitim verisindeki** etkileşim matrisi $R_{\text{train}}$ (`log1p(weight)`).
-- **Sosyal Tercih Skoru Formülasyonu (Matris Çarpımıyla Hızlı ve Sızıntısız):**
-  Her kullanıcının arkadaş sayısı $|N(u)|$ (1 ile 119 arasında) çok değişken olduğundan, satır-normalize komşuluk matrisi $\tilde{A}_{u,v} = \frac{1}{|N(u)|}$ ($v \in N(u)$ ise) tanımlanarak:
-  $$\text{SocialScore}_{\text{raw}}(u, i) = (\tilde{A} \cdot R_{\text{train}})_{u, i} = \frac{1}{|N(u)|} \sum_{v \in N(u)} \ln(1 + \text{weight}^{\text{train}}_{v, i})$$
-  - *Avantajları:* (i) Yalnızca eğitim etkileşimlerini (`R_train`) kullanır — test sızıntısı sıfırdır; (ii) $|N(u)|$ ile normalizasyon 119 arkadaşlı kullanıcı ile 1 arkadaşlı kullanıcının ölçek farkını dengeler; (iii) `scipy.sparse` çarpımıyla milisaniyeler içinde hesaplanır.
-- **Skor Normalizasyonu (Karar Noktası 5):**
-  $\text{MFScore}(u, i)$ pozitif ve negatif değerler alabilen yoğun bir reel sayı dağılımına sahipken, $\text{SocialScore}_{\text{raw}}(u, i) \ge 0$ olup aday sanatçıların çoğunda `0`'dır. Adil doğrusal birleştirme için **kullanıcı bazlı aday kümesi ($C_u = I_{\text{train}} \setminus \text{Train}_u$) üzerinde Min-Max `[0, 1]` normalizasyonu** önerilmektedir:
-  $$\widetilde{\text{MF}}(u, i) = \frac{\text{MFScore}(u, i) - \min_{j \in C_u} \text{MFScore}(u, j)}{\max_{j \in C_u} \text{MFScore}(u, j) - \min_{j \in C_u} \text{MFScore}(u, j)}$$
-  $$\widetilde{\text{Social}}(u, i) = \begin{cases} \dfrac{\text{SocialScore}_{\text{raw}}(u, i)}{\max_{j \in C_u} \text{SocialScore}_{\text{raw}}(u, j)}, & \text{eğer } \max_{j \in C_u} \text{SocialScore}_{\text{raw}}(u, j) > 0 \\[8pt] 0, & \text{aksi hâlde} \end{cases}$$
-  - *Neden Min-Max?* Sıfır sosyal skoru sıfırda korur (`0 → 0`), her iki bileşeni tam olarak `[0, 1]` aralığına getirir ve $\alpha$'nın ağırlık yorumunu sezgisel kılar. *(Z-score normalizasyonunda seyrek sosyal vektörün sıfır değerleri negatif skora kayabilir; yine de gerekirse Aşama 5'te duyarlılık kontrolü yapılabilir.)*
-- **Nihai Birleştirme Formülü ve `alpha` Belirleme:**
-  $$\text{FinalScore}(u, i) = \alpha \cdot \widetilde{\text{MF}}(u, i) + (1 - \alpha) \cdot \widetilde{\text{Social}}(u, i)$$
-  - `alpha = 0.8` yalnızca **başlangıç hipotezi / referans noktası** olarak değerlendirilecek, doğrulanmış veya en iyi değer olarak varsayılmayacaktır.
-  - İç doğrulama setinde (`val`) `alpha ∈ {0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0}` ızgarası taranacaktır:
-    - `alpha = 1.0` tam olarak Yöntem 2 sonuçlarını yeniden üretmelidir (otomatik doğrulama / sanity check).
-    - `alpha = 0.0` yalnızca sosyal tercihlerin tek başına gücünü gösteren referans noktası sağlar.
-  - En yüksek doğrulama `NDCG@10` skorunu veren `alpha*` değeri sabitlenerek test setinde nihai karşılaştırma yapılacaktır.
-- **Sosyal Sinyal Eksikliği / Geri Dönüş (Fallback) Kuralları:**
-  1. **Kullanıcının aktif arkadaşı yoksa ($N(u) = \emptyset$) veya arkadaşlarının eğitim setinde aday sanatçı kaydı yoksa ($\max_{j \in C_u} \text{SocialScore}_{\text{raw}}(u, j) = 0$):** $\widetilde{\text{Social}}(u, i) = 0$ atanır. Her $\alpha > 0$ için $\text{FinalScore}(u, i) = \alpha \cdot \widetilde{\text{MF}}(u, i)$ olacağından sıralama **birebir Yöntem 2 (`TruncatedSVD`) sıralamasına geri döner** (zarif geri dönüş / graceful fallback). *(Yalnızca $\alpha = 0,0$ tanısal referans koşusunda sosyal sinyal tamamen 0 ise eşitlik bozucu olarak eğitim popülerliği veya MF kullanılır.)*
-  2. **Tek bir aday sanatçı $i$ için arkadaş dinlemesi yoksa:** $\widetilde{\text{Social}}(u, i) = 0$ olur ve sanatçı yalnızca $\alpha \cdot \widetilde{\text{MF}}(u, i)$ katkısıyla değerlendirilir.
-
----
-
-## 5. Değerlendirme Planı (Bölüm 2.4)
-
-### 5.1 Değerlendirme Metrikleri
-
-Her değerlendirme kullanıcısı $u \in U_{\text{eval}}$ için üretilen ilk 10 öneri listesi $\text{Top10}_u = (i_1, i_2, \dots, i_{10})$ ve kullanıcının uygun test sanatçıları kümesi $T_u$ üzerinden (ikili ilgililik $\text{rel}(i_r) = \mathbb{I}[i_r \in T_u]$):
-
-1. **Precision@10:** Önerilen ilk 10 sanatçının kaçta kaçının kullanıcının gerçek test kümesinde yer aldığını ölçer (isabet kesinliği):
-   $$\text{Precision@10}(u) = \frac{|\text{Top10}_u \cap T_u|}{10}$$
-2. **Recall@10:** Kullanıcının test kümesindeki gerçek sanatçıların kaçta kaçının ilk 10 öneri içinde yakalandığını ölçer (kapsama):
-   $$\text{Recall@10}(u) = \frac{|\text{Top10}_u \cap T_u|}{|T_u|}$$
-3. **NDCG@10 (Normalized Discounted Cumulative Gain @ 10):** Doğru önerilerin yalnızca listede bulunmasını değil, üst sıralarda (1., 2., 3. sıra) yer almasını logaritmik indirimle ödüllendiren sıralama duyarlı ölçüttür:
-   $$\text{DCG@10}(u) = \sum_{r=1}^{10} \frac{\text{rel}(i_r)}{\log_2(r + 1)}, \qquad \text{IDCG@10}(u) = \sum_{r=1}^{\min(10, |T_u|)} \frac{1}{\log_2(r + 1)}, \qquad \text{NDCG@10}(u) = \frac{\text{DCG@10}(u)}{\text{IDCG@10}(u)}$$
-
-Tüm nihai skorlar $U_{\text{eval}}$ üzerindeki kullanıcıların **makro-ortalaması** (her kullanıcı eşit ağırlıklı) olarak hesaplanacaktır.
-
-### 5.2 Adil Karşılaştırma Kuralları
-
-1. **Ortak Değerlendirme Kümesi:** Üç yöntem birebir aynı $U_{\text{eval}}$ kullanıcıları üzerinde değerlendirilir.
-2. **Ortak Aday Havuzu ve Eğitim Maskelemesi:** Her kullanıcı için aday havuzu $C_u = I_{\text{train}} \setminus \text{Train}_u$ olarak sabitlenir; kullanıcının eğitimde zaten dinlediği sanatçılar üç yöntemde de kesinlikle öneri dışı bırakılır.
-3. **Test Verisinin İzolasyonu:** $T_u$ yalnızca metrik hesaplama fonksiyonuna verilir; hiçbir model veya normalizasyon katmanı $T_u$'yu göremez.
-4. **Cold-Start Politikası:** Birincil karşılaştırmada $I_{\text{train}}$ içindeki (warm) test sanatçıları değerlendirilir; şeffaflık adına cold-start öğelerinin dahil olduğu ham test seti skorları ek tablo olarak ayrıca sunulur.
-5. **Deterministik Eşitlik Bozma:** Skor eşitliği hâlinde artan `artist_idx` (orijinal `artistID`) sırası kullanılır; rastgele kırılım yapılmaz.
-6. **İstatistiksel Anlamlılık (Aşama 6 Planı):** Yöntem 3 ile Yöntem 2 arasındaki kullanıcı bazlı metrik farkları ($\Delta_u = m_{\text{SocialMF}}(u) - m_{\text{MF}}(u)$) üzerinde eşleştirilmiş (paired) bootstrap %95 güven aralığı ve Wilcoxon işaretli sıra testi uygulanacaktır. *(Gözlem birimi kullanıcı olduğu için Aşama 1'deki çift-bazlı bağımlılık sorunu oluşmaz.)*
-
----
-
-## 6. Önerilen Klasör ve Dosya Yapısı (Bölüm 2.5)
-
-Mevcut proje yapısı korunarak yalnızca Aşama 2 uygulaması için eklenecek yalın dosya düzeni aşağıdadır *(onay sonrası oluşturulacaktır)*:
+Mevcut depo yapısına tam uyumlu, yalın dosya düzeni *(yalnızca son uygulama onayı verildikten sonra oluşturulacaktır)*:
 
 ```text
 Socially Enhanced Music Recommendation/
 ├── data/
 │   ├── raw/                             # Orijinal HetRec 2011 dosyaları (DEĞİŞTİRİLMEZ, Git dışı)
 │   └── processed/                       # Aşama 2 çıktıları (Git dışı — .gitignore ile korunur)
-│       ├── train_interactions.csv       # Ana eğitim etkileşimleri (user_idx, artist_idx, weight, log1p_weight)
-│       ├── test_interactions.csv        # Kilitli test etkileşimleri (is_warm_item bayrağı dahil)
-│       ├── subtrain_interactions.csv    # Hiperparametre doğrulama alt-eğitim seti
-│       ├── val_interactions.csv         # Hiperparametre doğrulama seti
+│       ├── train_interactions.csv       # Dış eğitim etkileşimleri (user_idx, artist_idx, weight, log1p_weight)
+│       ├── test_interactions.csv        # Kilitli dış test etkileşimleri (is_warm_item bayrağı dahil)
+│       ├── subtrain_interactions.csv    # İç doğrulama alt-eğitim seti (seed_u_val = 10042 + original_userID)
+│       ├── val_interactions.csv         # İç doğrulama seti (is_warm_subtrain bayrağı dahil)
 │       ├── friends_active.csv           # Aktif kullanıcılar arası simetrik arkadaşlık kenarları
-│       └── id_mappings.json             # user_id_to_idx, artist_id_to_idx ve ayrım özeti
+│       └── id_mappings.json             # user_id_to_idx, I_train/I_subtrain eşlemeleri ve ayrım istatistikleri
 ├── src/
-│   ├── config.py                        # (Mevcut — PHASE02_REPORT_DIR vb. sabitler eklenecek)
-│   ├── data_download.py                 # (Mevcut — dokunulmayacak)
-│   ├── data_inspection.py               # (Mevcut — dokunulmayacak)
-│   ├── tables_export.py                 # (Mevcut — dokunulmayacak)
-│   ├── visualization.py                 # (Mevcut — dokunulmayacak)
-│   ├── report_generator.py              # (Mevcut — Aşama 1 rapor üreticisi)
-│   └── preprocessing.py                 # [YENİ — Aşama 2] Doğrulama, indeksleme, log1p, split, CSR üretici
+│   └── preprocessing.py                 # [PLANLI — HENÜZ OLUŞTURULMADI] Yükleme, K1, C1 split, K3 val, CSR
 ├── scripts/
-│   ├── download_dataset.py              # (Mevcut)
-│   ├── run_phase01_inspection.py        # (Mevcut)
-│   └── run_phase02_preprocessing.py     # [YENİ — Aşama 2] Ön işleme, ayrım doğrulama ve rapor CLI betiği
-├── results/
-│   ├── figures/                         # Aşama 2 ayrım & cold-start özet grafikleri eklenecek
-│   └── tables/                          # Aşama 2 ayrım özet tabloları (CSV) eklenecek
+│   └── run_phase02_preprocessing.py     # [PLANLI — HENÜZ OLUŞTURULMADI] Aşama 2 CLI boru hattı
 ├── reports/
-│   ├── phase_01_dataset_inspection/     # (Tamamlandı — v1.1 revize edildi)
+│   ├── phase_01_dataset_inspection/     # Tamamlandı (v1.1)
 │   └── phase_02_preprocessing/
-│       ├── Phase_02_Technical_Plan.md               # [MEVCUT — bu belge]
+│       ├── Phase_02_Technical_Plan.md               # [MEVCUT — Kesinleştirilmiş v2.0]
 │       ├── Phase_02_Technical_Plan.docx             # [MEVCUT — Word sürümü]
-│       ├── Phase_02_Technical_Plan_Summary.json     # [MEVCUT — yapılandırılmış özet]
-│       └── (Onay sonrası: Preprocessing_Report.md / .docx / _Summary.json)
+│       ├── Phase_02_Technical_Plan_Summary.json     # [MEVCUT — Yapılandırılmış özet]
+│       └── (Uygulama sonrası: Preprocessing_Report.md / .docx / _Summary.json)
 └── tests/
-    ├── test_dataset_inspection.py       # (Mevcut — 8/8 PASSED)
-    └── test_preprocessing.py            # [YENİ — Aşama 2] Sızıntı, tekrarlanabilirlik, CSR ve split testleri
+    ├── test_dataset_inspection.py       # Mevcut (8/8 PASSED)
+    └── test_preprocessing.py            # [PLANLI — HENÜZ OLUŞTURULMADI] Sızıntı, C1 seed, K2 cold-start, CSR testleri
 ```
 
-*(Not: Aşama 3–6'da bu yapıya yalnızca `src/models/` veya yalın modüller `src/popularity.py`, `src/matrix_factorization.py`, `src/social_recommender.py`, `src/evaluation.py` eklenecek; gereksiz framework veya karmaşık soyutlamalardan kaçınılacaktır.)*
+---
+
+## 8. Riskler, Sınırlılıklar ve Çözüm Stratejileri
+
+| # | Risk / Sınırlılık | Akademik / Teknik Etki | Kesinleştirilmiş Çözüm |
+| ---: | :--- | :--- | :--- |
+| 1 | **Veri Sızıntısı (Data Leakage)** | Test etkileşimlerinin sözlük, popülerlik, SVD, sosyal skor veya `k`/`alpha` seçimine karışması sonuçları geçersiz kılar. | `outer_train ∩ outer_test = ∅` testi, `I_train` ve `I_subtrain` sözlük izolasyonu, iç `subtrain/val` doğrulaması (**K3**) ve test setinin tek seferlik son değerlendirmesi. |
+| 2 | **50 Sanatçı Sınırı (Right-Censoring)** | Kullanıcıların %96,67'si en çok dinlediği 50 sanatçı ile kırpılmıştır. | %80/%20 ayrımında 40/10 dengesi korunur; sonuçlar üst-50 profil penceresi sınırında temkinli yorumlanır. |
+| 3 | **Uzun Kuyruk & Item Cold-Start** | Tek dinleyicili 10.679 sanatçının (%60,57) ~%20'si yalnızca testte kalır. | **K2:** Birincil warm (`I_train`) değerlendirme + cold-start kayıp raporu + ikincil ham test seti tablosu. |
+| 4 | **Sıfır-Aralık (Zero-Range) Normalizasyon ve Zayıf Sosyal Sinyal** | `max == min` durumunda sıfıra bölme hatası; 203 tek arkadaşlı kullanıcıda yüksek varyans veya 0 sosyal sinyal. | **C2:** MF için sabit `0.5` + deterministik tie-break; sosyal için `0.0` + `alpha > 0` için MF fallback. **C3:** Arkadaş derecesi alt-grup raporlaması (`1–3`, `4–15`, `16+`, `sinyalsiz`). |
+| 5 | **`TruncatedSVD`'nin Implicit Feedback Sınırlılığı** | `TruncatedSVD` özelleşmiş bir implicit-feedback önerici değildir; gözlemlenmemiş hücreleri 0 kabul edip kare hata minimize eder. | `log1p(weight)` dönüşümüyle ölçek aşırılığı azaltılır, `k` iç doğrulama ile seçilir ve algoritmik sınırlılık raporlarda açıkça beyan edilir. |
+| 6 | **Satır Normalizasyonunun Güvenilirlik Sınırı** | $1/|N(u)|$ ölçeği eşitler ancak 1 arkadaşlı ortalama ile 25 arkadaşlı ortalamanın istatistiksel güvenilirliği aynı değildir. | **C3** alt-grup analizi ile bu güvenilirlik farkı deneysel olarak görünür kılınır (model karmaşıklaştırılmaz). |
+| 7 | **Üç Yöntemin Adil Karşılaştırılması ve `alpha` Seçimi** | Farklı aday/kullanıcı kümeleri veya keyfi sabit `alpha = 0,8` karşılaştırmayı zayıflatır. | Ortak dış ayrım (**C1**), ortak `U_eval` ve `C_u`, deterministik tie-breaking, `alpha=1,0` sanity check ve iç `val` üzerinden `alpha*` seçimi (**K3, K5**). |
 
 ---
 
-## 7. Riskler, Sınırlılıklar ve Çözüm Önerileri (Bölüm 2.6)
+## 9. Onay Durumu ve Sonraki Adımlar
 
-| # | Risk / Sınırlılık | Akademik / Teknik Etki | Önerilen Basit ve Uygulanabilir Çözüm |
-| ---: | :--- | :--- | :--- |
-| 1 | **Veri Sızıntısı (Data Leakage)** | Test etkileşimlerinin popülerlik, SVD, sosyal skor veya `k`/`alpha` seçimine sızması performansı yapay şişirir ve çalışmayı geçersiz kılar. | (i) `assert train ∩ test == ∅` otomatik testi; (ii) `k` ve `alpha` seçimi için yalnızca `train` içi `subtrain/val` ayrımı; (iii) tüm skorlayıcıların yalnızca eğitim tablosunu girdi alması. |
-| 2 | **Kullanıcı Başına 50 Sanatçı Sınırı (Right-Censoring)** | Kullanıcıların %96,67'si en çok dinlediği 50 sanatçıyla kısıtlıdır; daha düşük hacimli uzun kuyruk tercihleri gözlenmez. | %80/%20 ayrımında 40/10 dengesi korunur; sonuçlar *"kullanıcının üst-50 profil penceresi"* kapsamında yorumlanır ve aşırı genellemeden kaçınılır. |
-| 3 | **Uzun Kuyruk ve Item Cold-Start** | 10.679 tek dinleyicili sanatçının (%60,57) ~%20'si rastgele ayrımda yalnızca teste düşer; hiçbir model bu öğeleri öğrenemez. | Birincil değerlendirmede `I_train` (warm) aday havuzu kullanılır; cold-start kaybı şeffaf biçimde raporlanır ve ikincil tabloda ham test seti sonuçları da verilir. |
-| 4 | **Sosyal Skorun Yetersiz Kaldığı Kullanıcılar** | 203 kullanıcı (%10,73) tek arkadaşlıdır; bazı kullanıcılarda arkadaşların eğitim dinlemeleri aday havuzuyla zayıf veya sıfır örtüşme üretebilir. | Kullanıcı bazlı Min-Max normalizasyon + sıfır sosyal sinyalde otomatik Yöntem 2 (`MF`) sıralamasına geri dönüş (graceful fallback) + Aşama 6'da arkadaş derecesi dilim analizi (`1–3` vs `4–15` vs `≥16`). |
-| 5 | **`TruncatedSVD`'nin Implicit Feedback Sınırlılığı** | `TruncatedSVD` gözlemlenmemiş hücreleri (0) kesin negatif gibi görüp kare hata minimize eder; ağırlıklı örtük modellerden (ALS/BPR) farklı olarak güven ağırlığı içermez. | `log1p(weight)` dönüşümüyle ölçek aşırılığı bastırılır, doğrulama setinde uygun `k` seçilir ve bu algoritmik sınır akademik tartışma bölümünde açıkça belgelenir (proje kapsamı korunur). |
-| 6 | **`alpha` Değerinin Seçimi** | `alpha = 0,8` değerini deneysel doğrulama olmadan sabitlemek bilimsel gerekçeden yoksundur; test setinde aramak ise veri sızıntısıdır. | İç doğrulama (`val`) setinde `alpha ∈ [0, 1]` ızgara taraması yapılır; `alpha = 0,8` referansı ile doğrulama-optimal `alpha*` karşılaştırmalı sunulur. |
-| 7 | **Üç Yöntemin Adil Karşılaştırılması** | Farklı kullanıcı/aday kümeleri, farklı maskeleme veya rastgele eşitlik bozma yöntemler arası kıyaslamayı bozar. | Ortak `U_eval`, ortak `I_train \ Train_u` aday havuzu, ortak `src/evaluation.py` modülü, sabit `RANDOM_SEED = 42` ve deterministik tie-breaking zorunlu tutulur. |
-
----
-
-## 8. Kullanıcı ve ChatGPT Onayına Sunulan Karar Noktaları
-
-Aşama 2 kodlamasına başlamadan önce aşağıdaki **5 tasarım kararı** için onayınız (veya tercih ettiğiniz alternatif) beklenmektedir:
-
-| # | Karar Konusu | Önerilen Varsayılan | Alternatif(ler) |
-| ---: | :--- | :--- | :--- |
-| **K1** | Minimum kullanıcı etkileşim eşiği | `min_interactions >= 5` (`1.877` kullanıcı, %99,21) | `>= 10` (`1.874` kullanıcı) veya `>= 2` (`1.884` kullanıcı) |
-| **K2** | Item cold-start (0-train sanatçılar) politikası | Birincil değerlendirmede `I_train` (warm) filtresi + ikincil ek tabloda ham test seti | Bölme öncesi `min_listeners >= 2` ile tek-dinleyicili sanatçıları tamamen silme |
-| **K3** | Hiperparametre (`k`, `alpha`) doğrulama yöntemi | `train` içi %80/%20 `subtrain/val` ayrımı (`seed=42`, sızıntısız) | Doğrulama ayrımı olmadan sabit parametreler kullanma |
-| **K4** | Yöntem 1 birincil popülerlik ölçütü | Eğitim setindeki benzersiz dinleyici sayısı (`unique_listeners_train`) | Eğitim setindeki `sum(log1p(weight))` toplamı |
-| **K5** | Yöntem 3 sosyal skor ve normalizasyon | Arkadaşların `train` `log1p(weight)` ortalaması + kullanıcı bazlı aday Min-Max `[0, 1]` | Z-score normalizasyonu veya ağırlıksız arkadaş dinleme oranı |
-
-> **Sonraki Adım:** Bu teknik plan onaylandığında `src/preprocessing.py`, `scripts/run_phase02_preprocessing.py` ve `tests/test_preprocessing.py` dosyaları geliştirilerek Aşama 2 uygulamasına geçilecek; ön işleme çıktıları, ayrım doğrulama testleri ve Aşama 2 uygulama raporları (`Preprocessing_Report.md/.docx/_Summary.json`) üretilecektir.
+- **K1–K5 Tasarım Kararları:** Tamamı onaylanmış ve plana tutarlı biçimde işlenmiştir.
+- **C1–C3 Teknik Düzeltmeleri:** Tamamı plana matematiksel ve işlemsel ayrıntılarıyla işlenmiştir.
+- **Bekleyen Tek Onay:** Kesinleştirilmiş bu Aşama 2 Teknik Planı (v2.0) üzerinden kullanıcı ve ChatGPT'nin **uygulamaya geçiş (Go / No-Go) onayı**.
+- **Onay Sonrası Aşama 2 Uygulama Adımları:**
+  1. `src/preprocessing.py` ve `scripts/run_phase02_preprocessing.py` modüllerinin geliştirilmesi (`K1–K5`, `C1–C3` kurallarına birebir sadık kalınarak).
+  2. `tests/test_preprocessing.py` ile otomatik sızıntısızlık, `seed_u = 42 + original_userID` tekrarlanabilirliği, `I_train`/`I_subtrain` sözlük izolasyonu, CSR matris ve aktif arkadaşlık simetrisi testlerinin çalıştırılması.
+  3. İşlenmiş verilerin yalnızca yerel `data/processed/` dizinine kaydedilmesi ve Aşama 2 uygulama raporlarının (`Preprocessing_Report.md`, `.docx`, `_Summary.json`) üretilerek GitHub ve Google Drive (`.docx`) ile paylaşılması.

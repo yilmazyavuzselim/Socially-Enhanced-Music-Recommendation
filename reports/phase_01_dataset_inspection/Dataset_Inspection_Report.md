@@ -4,7 +4,7 @@
 **Kurum / Program:** Gazi Üniversitesi — Bilgisayar Mühendisliği Yüksek Lisans Programı  
 **Ders:** Sosyal Ağ Analizi ve Güvenliği  
 **Aşama:** Faz 1 — Veri Setinin İndirilmesi, Yapısal Doğrulama ve Keşifsel Veri Analizi (EDA)  
-**Rapor Tarihi:** 2026-12-05 09:32 UTC  
+**Rapor Tarihi:** 2026-12-05 16:29 UTC  
 **Sürüm:** v1.1 (Aşama 1 Metodolojik Yorum Revizyonu — Sayısal Bulgular Korunmuştur)  
 **GitHub Repository:** https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation  
 **Kullanılan Antigravity Modeli:** Gemini 4 Neon (Yüksek Akıl Yürütme) (Proje mimarisi kurulumu, veri kalitesi ve kodlama/ayrıştırma kenar durumlarının tespiti, sosyal ağ topolojisi hesaplamaları, istatistiksel yorumlama ve akademik raporlama görevlerinde yüksek doğruluk sağladığı için seçilmiştir.)
@@ -288,9 +288,10 @@ Sosyal ağ dosyası (`user_friends.dat`), **yönlü / çift yönlü olma** durum
 - **Toplam Test:** `8` | **Başarılı:** `8` | **Başarısız:** `0`
 - **Komut:** `.venv\Scripts\pytest.exe -v`
 
-## 13. Sonraki Aşama (Aşama 2: Veri Ön İşleme ve Eğitim/Test Ayrımı) İçin Öneriler
+## 13. Sonraki Aşama (Aşama 2: Kesinleştirilmiş Teknik Plan Referansı)
 
-1. **Tekrarlanabilir Eğitim/Test Ayrımı:** Dinleme zaman damgası bulunmadığından her kullanıcı için sabit rastgele tohumlu (`seed=42`) kullanıcı-bazlı ayrım (ör. %80 eğitim / %20 test) tasarlanmalı; etkileşim sayısı çok düşük kullanıcıların (ör. `< 5` sanatçısı olan 15 kullanıcı) nasıl ele alınacağı açıkça belgelenmelidir.
-2. **Sızıntısız (Leakage-Free) Sosyal Sinyal Kuralı:** Aşama 5'te kullanılacak arkadaş dinleme tercihleri kesinlikle yalnızca **eğitim setindeki** etkileşimlerden hesaplanmalı; test etkileşimleri hiçbir aşamada sosyal skorlara veya popülerlik sıralamasına sızmamalıdır.
-3. **Etkileşim Ağırlığı Dönüşümü:** `weight` çarpıklığının `43,27` olması nedeniyle, Aşama 2'de ham `weight` ile `log1p(weight)` dönüşümü açıkça karşılaştırılacak biçimde ön işleme hattı tasarlanmalıdır.
-4. **Aşama 3–5 Hazırlığı:** Aynı eğitim/test ayrımı ve ortak değerlendirme protokolü (`Precision@10`, `Recall@10`, `NDCG@10`) sabitlenerek sırasıyla Popularity Baseline, TruncatedSVD Matrix Factorization ve Socially Enhanced Matrix Factorization aşamalarına geçilecektir.
+Aşama 1 bulgularına dayanan Aşama 2 tasarım kararları (**K1–K5**) ve teknik düzeltmeleri (**C1–C3**) [Aşama 2 Kesinleştirilmiş Teknik Planı (v2.0)](../phase_02_preprocessing/Phase_02_Technical_Plan.md) belgesinde kesinleştirilmiştir (uygulama onayı beklenmektedir):
+
+1. **Deterministik Eğitim/Test Ayrımı (K1, C1):** `min_interactions >= 5` eşiği (`1.877` kullanıcı, %99,21) ve küresel RNG olmaksızın kullanıcı bazlı `seed_u = 42 + original_userID` üreteciyle %80/%20 ayrım.
+2. **İç Doğrulama ve Cold-Start Politikası (K2, K3):** Dış test kilitli tutularak dış `train` içinden `subtrain/val` ayrımı (`seed_u_val = 10042 + original_userID`) ile `k` ve `alpha` seçimi; birincil değerlendirmede `I_train` (warm) sözlüğü, cold-start öğelerinin şeffaf ayrı raporlanması ve ikincil ham test seti tablosu.
+3. **Etkileşim Ağırlığı ve Sızıntısız Üç Yöntem (K4, K5, C2, C3):** `log1p(weight)` dönüşümü; Yöntem 1 için `unique_listeners_train`; Yöntem 2 için `TruncatedSVD` (implicit-feedback sınırları açıkça belirtilerek); Yöntem 3 için aynı MF modelinin yeniden eğitilmeden satır-normalize arkadaş eğitim skoruyla güvenli Min-Max/maksimum normalizasyonu ve arkadaş derecesi alt-grup analizi (`1–3`, `4–15`, `16+`, `sinyalsiz`).

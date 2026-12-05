@@ -12,7 +12,7 @@ Bu çalışma, kullanıcıların müzik dinleme geçmişlerine ek olarak sosyal 
 2. **Yöntem 2 — Matrix Factorization (`TruncatedSVD`):** Kullanıcı–sanatçı etkileşim matrisi üzerinde `scikit-learn` `TruncatedSVD` ile gizil faktör temsilleri öğrenen işbirlikçi filtreleme modeli.
 3. **Yöntem 3 — Socially Enhanced Matrix Factorization:** İkinci yöntemde eğitilmiş Matrix Factorization modelinin tahmin skorlarını, kullanıcının arkadaşlarının eğitim verisindeki dinleme geçmişinden hesaplanan normalize sosyal tercih skorlarıyla birleştiren hibrit yaklaşım:
 
-   $$\text{FinalScore}(u, i) = \alpha \cdot \text{MFScore}(u, i) + (1 - \alpha) \cdot \text{SocialScore}(u, i)$$
+   $$\text{FinalScore}(u, i) = \alpha \cdot \text{NormalizedMF}(u, i) + (1 - \alpha) \cdot \text{NormalizedSocial}(u, i)$$
 
 ### Değerlendirme Metrikleri
 
@@ -34,7 +34,7 @@ Tüm yaklaşımlar aynı eğitim/test ayrımı ve ortak deney koşulları altın
 | Aşama | Durum | Raporlar ve Çıktılar |
 | :--- | :--- | :--- |
 | **Aşama 1: Veri Setinin İncelenmesi** | Tamamlandı (v1.1) | [Markdown Raporu](reports/phase_01_dataset_inspection/Dataset_Inspection_Report.md) · [DOCX Raporu](reports/phase_01_dataset_inspection/Dataset_Inspection_Report.docx) · [JSON Özet](reports/phase_01_dataset_inspection/Dataset_Inspection_Summary.json) |
-| **Aşama 2: Veri Ön İşleme ve Ayrım** | Teknik Plan Hazır (Onay Bekliyor) | [Teknik Plan (MD)](reports/phase_02_preprocessing/Phase_02_Technical_Plan.md) · [Teknik Plan (DOCX)](reports/phase_02_preprocessing/Phase_02_Technical_Plan.docx) · [Plan Özeti (JSON)](reports/phase_02_preprocessing/Phase_02_Technical_Plan_Summary.json) |
+| **Aşama 2: Veri Ön İşleme ve Ayrım** | Teknik Plan Kesinleştirildi (v2.0 — Uygulama Onayı Bekliyor) | [Teknik Plan (MD)](reports/phase_02_preprocessing/Phase_02_Technical_Plan.md) · [Teknik Plan (DOCX)](reports/phase_02_preprocessing/Phase_02_Technical_Plan.docx) · [Plan Özeti (JSON)](reports/phase_02_preprocessing/Phase_02_Technical_Plan_Summary.json) |
 | **Aşama 3: Popularity Baseline** | Planlandı | — |
 | **Aşama 4: Matrix Factorization (TruncatedSVD)** | Planlandı | — |
 | **Aşama 5: Sosyal Entegrasyon** | Planlandı | — |

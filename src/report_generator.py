@@ -713,12 +713,13 @@ def build_phase01_markdown(
         lines.append("")
 
     # 13. Next Steps
-    lines.append("## 13. Sonraki Aşama (Aşama 2: Veri Ön İşleme ve Eğitim/Test Ayrımı) İçin Öneriler")
+    lines.append("## 13. Sonraki Aşama (Aşama 2: Kesinleştirilmiş Teknik Plan Referansı)")
     lines.append("")
-    lines.append("1. **Tekrarlanabilir Eğitim/Test Ayrımı:** Dinleme zaman damgası bulunmadığından her kullanıcı için sabit rastgele tohumlu (`seed=42`) kullanıcı-bazlı ayrım (ör. %80 eğitim / %20 test) tasarlanmalı; etkileşim sayısı çok düşük kullanıcıların (ör. `< 5` sanatçısı olan 15 kullanıcı) nasıl ele alınacağı açıkça belgelenmelidir.")
-    lines.append("2. **Sızıntısız (Leakage-Free) Sosyal Sinyal Kuralı:** Aşama 5'te kullanılacak arkadaş dinleme tercihleri kesinlikle yalnızca **eğitim setindeki** etkileşimlerden hesaplanmalı; test etkileşimleri hiçbir aşamada sosyal skorlara veya popülerlik sıralamasına sızmamalıdır.")
-    lines.append("3. **Etkileşim Ağırlığı Dönüşümü:** `weight` çarpıklığının `43,27` olması nedeniyle, Aşama 2'de ham `weight` ile `log1p(weight)` dönüşümü açıkça karşılaştırılacak biçimde ön işleme hattı tasarlanmalıdır.")
-    lines.append("4. **Aşama 3–5 Hazırlığı:** Aynı eğitim/test ayrımı ve ortak değerlendirme protokolü (`Precision@10`, `Recall@10`, `NDCG@10`) sabitlenerek sırasıyla Popularity Baseline, TruncatedSVD Matrix Factorization ve Socially Enhanced Matrix Factorization aşamalarına geçilecektir.")
+    lines.append("Aşama 1 bulgularına dayanan Aşama 2 tasarım kararları (**K1–K5**) ve teknik düzeltmeleri (**C1–C3**) [Aşama 2 Kesinleştirilmiş Teknik Planı (v2.0)](../phase_02_preprocessing/Phase_02_Technical_Plan.md) belgesinde kesinleştirilmiştir (uygulama onayı beklenmektedir):")
+    lines.append("")
+    lines.append("1. **Deterministik Eğitim/Test Ayrımı (K1, C1):** `min_interactions >= 5` eşiği (`1.877` kullanıcı, %99,21) ve küresel RNG olmaksızın kullanıcı bazlı `seed_u = 42 + original_userID` üreteciyle %80/%20 ayrım.")
+    lines.append("2. **İç Doğrulama ve Cold-Start Politikası (K2, K3):** Dış test kilitli tutularak dış `train` içinden `subtrain/val` ayrımı (`seed_u_val = 10042 + original_userID`) ile `k` ve `alpha` seçimi; birincil değerlendirmede `I_train` (warm) sözlüğü, cold-start öğelerinin şeffaf ayrı raporlanması ve ikincil ham test seti tablosu.")
+    lines.append("3. **Etkileşim Ağırlığı ve Sızıntısız Üç Yöntem (K4, K5, C2, C3):** `log1p(weight)` dönüşümü; Yöntem 1 için `unique_listeners_train`; Yöntem 2 için `TruncatedSVD` (implicit-feedback sınırları açıkça belirtilerek); Yöntem 3 için aynı MF modelinin yeniden eğitilmeden satır-normalize arkadaş eğitim skoruyla güvenli Min-Max/maksimum normalizasyonu ve arkadaş derecesi alt-grup analizi (`1–3`, `4–15`, `16+`, `sinyalsiz`).")
     lines.append("")
 
     return "\n".join(lines)
@@ -1079,10 +1080,13 @@ def build_phase01_docx(
         )
     _add_body(
         doc,
-        "Aşama 2 (Veri Ön İşleme ve Eğitim/Test Ayrımı) için öncelikli adımlar: (1) Sabit rastgele tohumlu ve düşük etkileşimli "
-        "kullanıcı kuralı açıkça tanımlanmış kullanıcı-bazlı eğitim/test ayrımının oluşturulması; (2) log1p(weight) dönüşümünün "
-        "matris faktörleştirme öncesi değerlendirilmesi; (3) sosyal tercih skorlarının yalnızca eğitim seti etkileşimlerinden "
-        "hesaplanmasını garanti altına alan veri sızıntısı kontrollerinin kurulması."
+        "Aşama 1 bulgularına dayanan Aşama 2 tasarım kararları (K1–K5) ve teknik düzeltmeleri (C1–C3), "
+        "reports/phase_02_preprocessing/Phase_02_Technical_Plan.md/.docx belgesinde kesinleştirilmiştir (uygulama onayı "
+        "beklenmektedir): (1) min_interactions >= 5 (1.877 kullanıcı) ve kullanıcı bazlı seed_u = 42 + original_userID ile "
+        "deterministik %80/%20 dış ayrım (K1, C1); (2) dış test kilitli kalarak train içi subtrain/val doğrulaması ve "
+        "I_train (warm) birincil değerlendirme + şeffaf cold-start raporlaması (K2, K3); (3) log1p(weight), Yöntem 1 için "
+        "unique_listeners_train, Yöntem 2 için TruncatedSVD ve Yöntem 3 için güvenli normalizasyon ile arkadaş derecesi "
+        "alt-grup analizi (K4, K5, C2, C3)."
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1248,10 +1252,9 @@ def write_phase01_reports(
         },
         "test_results": test_summary or {"status": "not_run_yet"},
         "next_steps": [
-            "Aşama 2: Veri ön işleme ve sabit tohumlu (seed=42) kullanıcı-bazlı eğitim/test ayrımının tasarlanması",
-            "Düşük etkileşimli (<5 veya <10 sanatçılı) kullanıcılar için değerlendirme kuralının netleştirilmesi",
-            "Ham weight ile log1p(weight) ölçeklemesinin TruncatedSVD uyumu açısından hazırlanması",
-            "Aşama 3–5 için sızıntısız (leakage-free) popülerlik, MF ve sosyal skor hesaplama kurallarının sabitlenmesi",
+            "Kesinleştirilmiş Aşama 2 Teknik Planı (v2.0 — reports/phase_02_preprocessing/Phase_02_Technical_Plan.md) için son uygulama onayını almak",
+            "Onay sonrası K1 (min_interactions >= 5), C1 (seed_u = 42 + original_userID), K2 (warm birincil + şeffaf cold-start) ve K3 (iç subtrain/val) kurallarıyla Aşama 2 ön işleme hattını uygulamak",
+            "K4 (unique_listeners_train), K5 (satır-normalize arkadaş log1p ortalaması + güvenli normalizasyon C2) ve C3 (arkadaş derecesi alt-grup analizi) kurallarını sonraki modelleme aşamalarına taşımak",
         ],
     }
     json_path.write_text(

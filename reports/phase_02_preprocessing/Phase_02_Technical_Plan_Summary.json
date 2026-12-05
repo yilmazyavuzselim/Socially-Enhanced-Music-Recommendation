@@ -1,131 +1,129 @@
 {
   "phase": "phase_02_preprocessing",
-  "document_type": "technical_plan",
-  "phase_title": "Veri Ön İşleme, Eğitim/Test Ayrımı ve Üç Öneri Yöntemi Veri Hazırlığı Teknik Planı",
-  "status": "planned_awaiting_approval",
+  "document_type": "finalized_technical_plan",
+  "plan_version": "2.0",
+  "phase_title": "Veri Ön İşleme, Eğitim/Test Ayrımı ve Üç Öneri Yöntemi Hazırlığı — Kesinleştirilmiş Teknik Plan",
+  "status": "finalized_awaiting_implementation_approval",
   "implementation_started": false,
-  "generated_at_utc": "2026-12-05T09:36:36.334554+00:00",
+  "generated_at_utc": "2026-12-05T16:28:38.826805+00:00",
   "project": {
-    "name": "Socially Enhanced Music Recommendation",
+    "name": "Socially Enhanced Music Recommendation Using Matrix Factorization",
     "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
     "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "dataset": "Last.fm HetRec 2011 ONLY",
     "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
     "branch": "main"
   },
   "model_and_agent_selection": {
-    "primary_model": "Gemini 4 Neon (Yüksek Akıl Yürütme)",
-    "rationale": "Aşama 1 metodolojik revizyonlarının istatistiksel doğrulukla uygulanması, veri sızıntısı ve soğuk başlangıç risklerinin önlenmesi, üç öneri yaklaşımı için adil deney protokolünün tasarlanması ve ChatGPT incelemesine uygun ayrıntılı teknik plan dokümantasyonu için yüksek akıl yürütme modeli seçilmiştir.",
-    "qa_agent": "Read-Only QA Ajanı (salt-okunur doğrulama): Aşama 1 revizyon tutarlılığı, Aşama 2 plan belgeleri arası uyum (MD/DOCX/JSON/README) ve test kapsamının bağımsız denetimi için tek bir hafif QA ajanı kullanılmıştır."
+    "primary_model": "Gemini 4 Neon (High Reasoning / Yüksek Akıl Yürütme)",
+    "rationale": "Onaylanan K1–K5 tasarım kararları ile C1–C3 teknik düzeltmelerinin matematiksel tutarlılık içinde birleştirilmesi, sızıntısız iç doğrulama (subtrain/val) protokolünün kesinleştirilmesi ve bağımsız akademik/teknik incelemeye uygun nihai Aşama 2 planının hazırlanması için yüksek akıl yürütme modeli seçilmiştir.",
+    "qa_agent": "Read-Only QA Engineer Ajanı (salt-okunur bağımsız denetim): K1–K5 kararları, C1–C3 düzeltmeleri, matematiksel formüller, MD/DOCX/JSON/README tutarlılığı ve uygulamanın henüz başlatılmadığının doğrulanması için tek bir QA ajanı kullanılmıştır."
   },
-  "phase01_baseline_constraints": {
-    "total_users": 1892,
-    "total_artists": 17632,
-    "total_interactions": 92834,
-    "matrix_sparsity_pct": 99.7217,
-    "undirected_friendships": 12717,
-    "users_with_exactly_50_artists": 1829,
-    "users_with_lt_5_artists": 15,
-    "users_with_lt_10_artists": 18,
-    "users_with_1_artist": 8,
-    "artists_with_1_listener": 10679,
-    "users_with_1_friend": 203,
-    "raw_weight_skewness": 43.2697,
-    "log10_weight_skewness": -0.5032,
-    "has_listening_timestamps": false
-  },
-  "preprocessing_plan": {
-    "core_files_used": [
-      "data/raw/artists.dat",
-      "data/raw/user_artists.dat",
-      "data/raw/user_friends.dat"
-    ],
-    "excluded_files": [
-      {
-        "file": "data/raw/tags.dat",
-        "reason": "Proje kapsamı dışı (etiket tabanlı içerik önerisi yapılmayacak)."
-      },
-      {
-        "file": "data/raw/user_taggedartists.dat",
-        "reason": "Kapsam dışı; ayrıca 390 yetim artistID ve 5 adet 2002 öncesi yıl anomalisi içeriyor."
-      },
-      {
-        "file": "data/raw/user_taggedartists-timestamps.dat",
-        "reason": "Etiketleme tarihi dinleme zamanını yansıtmıyor; 390 yetim artistID ve 4 negatif timestamp içeriyor."
-      },
-      {
-        "file": "data/raw/readme.txt",
-        "reason": "Yalnızca veri seti dokümantasyonu ve atıf kaynağı."
+  "approved_decisions": {
+    "K1": {
+      "status": "APPROVED",
+      "topic": "Minimum User Interaction Threshold",
+      "rule": "min_interactions >= 5",
+      "retained_users": 1877,
+      "retained_users_pct": 99.21,
+      "excluded_users": 15,
+      "rationale": "Retains ~99.21% of users per Phase 1 stats while ensuring every eligible user has >=4 outer train, >=1 outer test, >=3 subtrain, and >=1 validation interactions."
+    },
+    "K2": {
+      "status": "APPROVED",
+      "topic": "Item Cold-Start Policy",
+      "primary_evaluation": "Warm test artists present in the training item vocabulary (I_train); test data is NEVER used to construct I_train.",
+      "cold_start_transparency": "Cold-start test artists are NOT silently discarded; their count, ratio, and user-level impact are reported separately.",
+      "secondary_reporting": "Include an additional descriptive table for the original unfiltered test set containing cold-start items where technically meaningful, clearly distinguished from primary warm-item evaluation."
+    },
+    "K3": {
+      "status": "APPROVED",
+      "topic": "Hyperparameter Validation",
+      "procedure": "Outer train/test split first (outer test locked) -> internal subtrain/validation split of outer train -> fit candidates on subtrain only -> select k and alpha on validation NDCG@10 -> refit final model once on complete outer train -> evaluate once on untouched outer test.",
+      "base_random_seed": 42
+    },
+    "K4": {
+      "status": "APPROVED",
+      "topic": "Primary Popularity Metric",
+      "metric": "unique_listeners_train",
+      "definition": "Number of distinct users who listened to each artist in the training set only.",
+      "tie_breaking_order": [
+        "1. Higher unique_listeners_train",
+        "2. Higher sum(log1p(play_count)) in training set",
+        "3. Ascending artist_idx"
+      ]
+    },
+    "K5": {
+      "status": "APPROVED",
+      "topic": "Social Score and Normalization",
+      "social_score": "Average log1p(play_count) of the target user's friends using training interactions only via row-normalized friendship matrix.",
+      "reuses_method_2_mf_model": true,
+      "trains_separate_mf_model": false,
+      "mf_normalization": "User-specific safe Min-Max normalization over unseen candidate items C_u (0.5 constant if max == min).",
+      "social_normalization": "Divide by max candidate social score over C_u, preserving 0 as 0 (all 0.0 if max == 0).",
+      "fusion_formula": "FinalScore(u,i) = alpha * NormalizedMF(u,i) + (1 - alpha) * NormalizedSocial(u,i)",
+      "alpha_selection": "Validation NDCG@10 over candidate grid [0.0..1.0].",
+      "alpha_reference_points": {
+        "0.8": "Reference point only, NOT an assumed optimal value.",
+        "1.0": "Sanity check: must reproduce identical Method 2 MF ranking including deterministic tie-breaking.",
+        "0.0": "Social-only diagnostic baseline."
       }
-    ],
-    "parsing_standard": {
-      "delimiter": "\\t",
-      "encoding": "utf-8",
-      "quoting": "csv.QUOTE_NONE",
-      "keep_default_na": false
+    }
+  },
+  "technical_corrections": {
+    "C1": {
+      "status": "APPLIED",
+      "topic": "Deterministic Per-User Train/Test Split",
+      "outer_split_seed_formula": "seed_u = 42 + original_userID",
+      "inner_validation_seed_formula": "seed_u_val = 10042 + original_userID",
+      "uses_global_rng": false,
+      "rounding_rule": "n_test = max(1, min(n_u - 1, floor(0.20 * n_u + 0.5))); n_train = n_u - n_test",
+      "ordering_invariance": "Sort each user's interactions by ascending original_artistID before per-user permutation.",
+      "disjointness_guarantee": "outer_train ∩ outer_test == ∅ and subtrain ∩ val == ∅.",
+      "shared_across_all_three_methods": true
     },
-    "id_indexing": "Aktif kullanıcılar (0..|U|-1) ve eğitim sanatçıları (0..|I_train|-1) artan ham ID sırasıyla ardışık indekslenip data/processed/id_mappings.json dosyasına kaydedilecek.",
-    "weight_transformation": {
-      "recommended": "log1p(weight) = ln(1 + weight)",
-      "zero_preserving": true,
-      "leakage_free": true,
-      "rationale": "Ham weight çarpıklığını (43,27) bastırır, TruncatedSVD Frobenius norm kararlılığını ve sosyal skor ölçeğini dengeler."
+    "C2": {
+      "status": "APPLIED",
+      "topic": "Safe Min-Max Normalization",
+      "mf_zero_range_rule": "If max(MFScore) == min(MFScore) over candidate set C_u, do NOT divide by zero; assign constant 0.5 to all candidates and resolve order via deterministic ascending artist_idx.",
+      "social_zero_max_rule": "If max(SocialScore_raw) == 0 over C_u, assign 0.0 to all candidates; preserves graceful fallback to MF ranking for all alpha > 0."
     },
-    "sparse_matrix": {
-      "format": "scipy.sparse.csr_matrix",
-      "estimated_train_memory_mb": "< 1 MB",
-      "estimated_full_score_matrix_float32_mb": "~116 MB"
+    "C3": {
+      "status": "APPLIED",
+      "topic": "Friend Count Subgroup Analysis",
+      "is_new_model": false,
+      "keeps_simple_social_scoring": true,
+      "subgroups": [
+        "1-3 friends (with usable social signal)",
+        "4-15 friends (with usable social signal)",
+        "16 or more friends (with usable social signal)",
+        "No usable social signal (0 active friends or max candidate social score == 0)"
+      ],
+      "methodological_note": "Row-normalization (1/|N(u)|) controls score scale across different friend degrees but does NOT guarantee equal statistical reliability/variance across users with different friend counts."
     }
   },
   "split_strategy": {
-    "method": "Per-user deterministic 80/20 random split (chronological split impossible due to absence of listening timestamps)",
-    "random_seed": 42,
-    "recommended_min_user_interactions": 5,
-    "retained_users_at_min_5": 1877,
-    "excluded_users_at_min_5": 15,
-    "internal_validation_split": "80/20 per-user subtrain/val split inside train_df (seed=42) for leakage-free tuning of n_components and alpha",
-    "item_cold_start_policy": {
-      "primary": "Candidate catalog = I_train (warm items seen >=1 time in train); cold-start test interactions excluded from primary metric calculation and reported transparently.",
-      "secondary": "Also report secondary appendix metrics on unfiltered raw test set (cold-start included) to expose cold-start ceiling impact."
-    },
-    "fewer_than_10_test_items_rule": {
-      "keep_users_with_at_least_1_warm_test_item": true,
-      "precision_at_10": "Fixed denominator 10; report mean |T_u| and theoretical max Precision@10 alongside results.",
-      "recall_at_10": "Denominator = |T_u| (unbiased on [0, 1]).",
-      "ndcg_at_10": "IDCG sums over min(10, |T_u|) ideal ranks (unbiased on [0, 1])."
-    },
-    "leakage_guards": [
-      "train_pairs ∩ test_pairs == ∅ (asserted by automated test)",
-      "Popularity, TruncatedSVD, and friend SocialScore computed exclusively from training interactions",
-      "Hyperparameters (k, alpha) tuned only on internal validation split, never on held-out test set"
-    ]
+    "method": "Deterministic per-user 80/20 split using seed_u = 42 + original_userID (no global RNG)",
+    "min_user_interactions": 5,
+    "retained_users": 1877,
+    "excluded_users": 15,
+    "rounding": "Half-up rounding floor(0.20 * n_u + 0.5), clamped to [1, n_u - 1]",
+    "50_artist_majority_split": "40 outer_train / 10 outer_test (1,829 users = 96.67%)",
+    "5_artist_boundary_split": "4 outer_train / 1 outer_test",
+    "fewer_than_10_test_items_handling": "Retain all users with >=1 eligible warm test item; keep Precision@10 denominator at 10 (report mean |T_u| and theoretical max Precision@10), Recall@10 denominator at |T_u|, and NDCG@10 IDCG over min(10, |T_u|)."
   },
-  "method_preparation": {
-    "method_1_popularity_baseline": {
-      "input": "train_df only",
-      "primary_metric": "unique_listeners_train (tie-breaker: sum_log1p_weight_train, then ascending artist_idx)",
-      "rationale": "Outlier-resistant against extreme single-user play counts (e.g., 352,698 plays)."
-    },
-    "method_2_matrix_factorization": {
-      "algorithm": "sklearn.decomposition.TruncatedSVD",
-      "input": "scipy.sparse.csr_matrix of train_df log1p(weight)",
-      "candidate_n_components": [
+  "validation_strategy": {
+    "method": "Internal per-user 80/20 split of outer_train into subtrain/val using seed_u_val = 10042 + original_userID",
+    "vocabulary_isolation": "I_subtrain built from subtrain only during tuning; I_train built from full outer_train during final refit; outer_test NEVER used in vocabulary or tuning.",
+    "tuned_hyperparameters": {
+      "method_2_n_components": [
         16,
         32,
         50,
         64,
         100
       ],
-      "selection_criterion": "Validation NDCG@10, then single refit on full train_df"
-    },
-    "method_3_socially_enhanced_mf": {
-      "reuses_method_2_mf_model": true,
-      "trains_separate_mf_model": false,
-      "social_score_formula": "Mean of direct friends' training log1p(weight): (1/|N(u)|) * sum_{v in N(u)} ln(1 + weight_train(v, i))",
-      "normalization": "Per-user Min-Max [0, 1] over unseen candidate artists C_u = I_train \\ Train_u (zero-preserving for sparse social scores)",
-      "fusion_formula": "FinalScore(u,i) = alpha * MF_norm(u,i) + (1 - alpha) * Social_norm(u,i)",
-      "initial_alpha_hypothesis": 0.8,
-      "alpha_is_validated": false,
-      "alpha_validation_grid": [
+      "method_3_alpha": [
         0.0,
         0.1,
         0.2,
@@ -140,105 +138,76 @@
         0.9,
         0.95,
         1.0
-      ],
-      "fallback_policy": "If user has 0 active friends or 0 friend training signal on candidates, Social_norm = 0 so ranking gracefully falls back identically to Method 2 (MF) for all alpha > 0."
-    }
+      ]
+    },
+    "selection_metric": "Validation NDCG@10",
+    "final_evaluation_rule": "Refit once on complete outer_train with selected k* and alpha*; evaluate once on untouched outer_test."
   },
-  "evaluation_plan": {
+  "cold_start_policy": {
+    "training_vocabulary": "Constructed exclusively from training interactions (I_train); zero test leakage.",
+    "primary_evaluation": "Warm test items (artistID in I_train); users with 0 warm test items excluded from U_eval and logged transparently.",
+    "cold_start_reporting": "Report exact count, percentage, unique cold-start artists, and per-user impact separately.",
+    "secondary_evaluation": "Additional descriptive table on original unfiltered test set containing cold-start items where technically meaningful."
+  },
+  "evaluation_metrics": {
     "metrics": [
       "Precision@10",
       "Recall@10",
       "NDCG@10"
     ],
     "aggregation": "Macro-average across identical U_eval users",
-    "candidate_filtering": "Exclude user's training artists (Train_u) identically for all 3 methods",
+    "candidate_policy": "C_u = I_train \\ Train_u (all training-listened artists excluded identically for all 3 methods)",
     "tie_breaking": "Deterministic ascending artist_idx",
-    "planned_significance_testing_phase06": "User-level paired bootstrap 95% CI and Wilcoxon signed-rank test on per-user metric deltas (Method 3 vs Method 2)"
+    "subgroup_analysis_C3": [
+      "1-3 friends",
+      "4-15 friends",
+      "16 or more friends",
+      "No usable social signal"
+    ],
+    "planned_phase06_significance_tests": "User-level paired bootstrap 95% CI and Wilcoxon signed-rank test on per-user metric deltas (Method 3 vs Method 2)."
   },
-  "proposed_phase02_files": [
-    "src/preprocessing.py",
-    "scripts/run_phase02_preprocessing.py",
-    "tests/test_preprocessing.py",
-    "data/processed/train_interactions.csv (gitignored)",
-    "data/processed/test_interactions.csv (gitignored)",
-    "data/processed/subtrain_interactions.csv (gitignored)",
-    "data/processed/val_interactions.csv (gitignored)",
-    "data/processed/friends_active.csv (gitignored)",
-    "data/processed/id_mappings.json (gitignored)"
-  ],
-  "risks_and_mitigations": [
+  "risks_and_limitations": [
     {
       "risk": "Veri sızıntısı (Data leakage)",
-      "mitigation": "Otomatik train ∩ test == ∅ kontrolü, iç subtrain/val ayrımı ve tüm skorlayıcıların yalnızca eğitim verisiyle çalışması."
+      "mitigation": "outer_train ∩ outer_test = ∅, I_train/I_subtrain sözlük izolasyonu, iç subtrain/val doğrulaması (K3) ve test setinin tek seferlik son değerlendirmesi."
     },
     {
-      "risk": "Kullanıcıların yalnızca 50 sanatçı içermesi (Right-censoring)",
-      "mitigation": "80/20 ayrımında 40/10 dengesi korunur; sonuçlar üst-50 profil penceresi sınırında yorumlanır."
+      "risk": "50 sanatçı kırpılması (Right-censoring)",
+      "mitigation": "40/10 dengesi korunur; sonuçlar üst-50 profil penceresi sınırında yorumlanır."
     },
     {
       "risk": "Uzun kuyruk ve item cold-start (%60,57 tek dinleyicili sanatçı)",
-      "mitigation": "Birincil warm (I_train) değerlendirme + cold-start kayıp raporu + ikincil ham test seti tablosu."
+      "mitigation": "K2 iki katmanlı raporlama: birincil warm değerlendirme + cold-start etki istatistikleri + ikincil ham test seti tablosu."
     },
     {
-      "risk": "Sosyal skorun yetersiz kaldığı kullanıcılar (203 tek arkadaşlı kullanıcı)",
-      "mitigation": "Kullanıcı bazlı Min-Max normalizasyon, sıfır sinyalde otomatik MF fallback ve derece dilim analizi."
+      "risk": "Sıfır-aralık normalizasyon ve yetersiz sosyal sinyal",
+      "mitigation": "C2 güvenli normalizasyon (MF 0.5, sosyal 0.0, alpha > 0 için MF fallback) ve C3 arkadaş derecesi alt-grup analizi."
     },
     {
-      "risk": "TruncatedSVD'nin implicit feedback verisine uygulanmasının sınırlılıkları",
-      "mitigation": "log1p(weight) ölçeklemesi, doğrulama setinde uygun k seçimi ve sınırlılığın akademik tartışmada açıkça sunulması."
+      "risk": "TruncatedSVD'nin implicit feedback sınırlılığı",
+      "mitigation": "TruncatedSVD özelleşmiş bir implicit-feedback önerici değildir; gözlemlenmemiş hücreleri 0 kabul edip kare Frobenius hatasını minimize eder. log1p(weight) ölçeklemesi uygulanır ve bu sınırlılık açıkça raporlanır."
     },
     {
-      "risk": "Alpha değerinin keyfi veya sızıntılı seçimi",
-      "mitigation": "alpha=0,8 yalnızca başlangıç referansı kabul edilir; nihai alpha* iç doğrulama setinde taranarak seçilir."
+      "risk": "Satır normalizasyonunun güvenilirlik farklılığını gidermemesi",
+      "mitigation": "Satır normalizasyonu ölçeği dengeler ancak 1–3 arkadaş ile 16+ arkadaş arasında eşit istatistiksel güvenilirlik sağlamaz; C3 alt-grup analizi ile raporlanır."
     },
     {
-      "risk": "Üç yöntemin adil karşılaştırılmaması",
-      "mitigation": "Ortak U_eval, ortak aday havuzu, ortak değerlendirme modülü ve deterministik tie-breaking."
+      "risk": "Adil karşılaştırma ve alpha seçimi",
+      "mitigation": "Ortak C1 ayrımı, ortak U_eval/C_u, alpha=1.0 sanity check, deterministik tie-breaking ve iç val üzerinde alpha* seçimi."
     }
   ],
   "pending_approvals": [
     {
-      "id": "K1",
-      "topic": "Minimum kullanıcı etkileşim eşiği",
-      "recommended": "min_interactions >= 5 (1.877 kullanıcı, %99,21)",
-      "alternatives": [
-        "min_interactions >= 10 (1.874 kullanıcı)",
-        "min_interactions >= 2 (1.884 kullanıcı)"
-      ]
-    },
-    {
-      "id": "K2",
-      "topic": "Item cold-start (0 eğitim etkileşimli test sanatçıları) politikası",
-      "recommended": "Birincil warm (I_train) değerlendirme + ikincil ham test seti şeffaflık tablosu",
-      "alternatives": [
-        "Bölme öncesi min_listeners >= 2 ile tek dinleyicili sanatçıları tamamen çıkarma"
-      ]
-    },
-    {
-      "id": "K3",
-      "topic": "Hiperparametre (k ve alpha) doğrulama yöntemi",
-      "recommended": "train içi %80/%20 subtrain/val ayrımı (seed=42)",
-      "alternatives": [
-        "Doğrulama ayrımı olmadan sabit parametrelerle ilerleme"
-      ]
-    },
-    {
-      "id": "K4",
-      "topic": "Yöntem 1 birincil popülerlik ölçütü",
-      "recommended": "Eğitim setindeki benzersiz dinleyici sayısı (unique_listeners_train)",
-      "alternatives": [
-        "Eğitim setindeki sum(log1p(weight)) toplamı"
-      ]
-    },
-    {
-      "id": "K5",
-      "topic": "Yöntem 3 sosyal skor formülü ve skor normalizasyonu",
-      "recommended": "Arkadaşların train log1p(weight) ortalaması + kullanıcı bazlı aday Min-Max [0, 1]",
-      "alternatives": [
-        "Z-score normalizasyonu",
-        "Ağırlıksız arkadaş dinleme oranı"
-      ]
+      "item": "Final Go/No-Go Approval to Begin Phase 2 Implementation",
+      "status": "AWAITING_USER_AND_CHATGPT_APPROVAL",
+      "note": "All five design decisions (K1-K5) are APPROVED and all three technical corrections (C1-C3) are APPLIED. Implementation will begin only after explicit sign-off on this finalized plan."
     }
+  ],
+  "next_steps": [
+    "Kullanıcı ve ChatGPT'den kesinleştirilmiş Aşama 2 Teknik Planı (v2.0) için nihai uygulama onayı almak",
+    "Onay sonrası src/preprocessing.py ve scripts/run_phase02_preprocessing.py modüllerini K1-K5 ve C1-C3 kurallarına birebir uygun geliştirmek",
+    "tests/test_preprocessing.py ile veri sızıntısızlığı, C1 kullanıcı bazlı seed tekrarlanabilirliği, K2 cold-start ayrımı ve CSR matris doğrulamalarını çalıştırmak",
+    "İşlenmiş çıktıları yalnızca yerel data/processed/ dizininde saklayıp Aşama 2 uygulama raporlarını (Preprocessing_Report.md/.docx/_Summary.json) yayımlamak"
   ],
   "generated_files": [
     "reports/phase_02_preprocessing/Phase_02_Technical_Plan.md",
