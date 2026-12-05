@@ -1,8 +1,9 @@
 {
   "phase": "phase_01_dataset_inspection",
   "phase_title": "Veri Setinin İncelenmesi (Last.fm HetRec 2011)",
+  "report_version": "1.1",
   "status": "completed",
-  "generated_at_utc": "2026-12-05T08:34:35.095006+00:00",
+  "generated_at_utc": "2026-12-05T09:32:43.740223+00:00",
   "project": {
     "name": "Socially Enhanced Music Recommendation",
     "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
@@ -20,10 +21,48 @@
     "Resmî GroupLens ZIP arşivi indirme ve SHA-256 bütünlük doğrulaması",
     "UTF-8 / ISO-8859-1 kodlama algılama ve QUOTE_NONE / keep_default_na=False güvenli TSV ayrıştırma",
     "Betimsel dağılım istatistikleri (konum, yayılım, çarpıklık, basıklık, Gini, Pareto)",
-    "Sosyal ağ simetri, karşılıklılık, bağlı bileşen, en kısa yol, çap, kümelenme ve assortativite analizi",
+    "Sosyal ağ simetri, karşılıklılık, bağlı bileşen, en kısa yol, çap, kümelenme ve assortativite analizi (rastgele ağ karşılaştırması yapılmadan yapısal gözlem düzeyinde)",
     "Dosyalar arası kullanıcı, sanatçı ve etiket ID tutarlılık denetimi",
-    "Sosyal homofili betimsel testi (12.717 arkadaş çifti vs 12.717 rastgele çift, Mann-Whitney U testi)"
+    "Betimsel sosyal homofili karşılaştırması (12.717 arkadaş çifti vs 12.717 rastgele çift; bağımsız gözlem varsayımı çekincesiyle raporlanmıştır)"
   ],
+  "methodological_revisions_v1_1": {
+    "numerical_values_changed": false,
+    "new_statistical_or_network_computations_added": false,
+    "social_homophily_interpretation": {
+      "classification": "descriptive_finding_only",
+      "preserved_descriptive_metrics": {
+        "friend_pairs_mean_jaccard": 0.102644,
+        "friend_pairs_median_jaccard": 0.086957,
+        "random_pairs_mean_jaccard": 0.023719,
+        "random_pairs_median_jaccard": 0.010101,
+        "jaccard_lift_ratio": 4.33,
+        "friend_pairs_mean_shared_artists": 8.7464,
+        "random_pairs_mean_shared_artists": 2.1566
+      },
+      "caveat": "Standart Mann-Whitney U p-değeri çiftlerin bağımsız gözlemler olduğu varsayımına dayanır. Aynı kullanıcı birden fazla arkadaşlık çiftinde yer aldığından (dyadic dependence) bağımsızlık varsayımı ihlal edilebilir; dolayısıyla bu p-değeri kesin istatistiksel kanıt olarak sunulmamaktadır.",
+      "recommended_future_alternatives": [
+        "Ağ / düğüm permütasyon testi (ör. QAP veya etiket permütasyonu)",
+        "Düğüm düzeyinde (node-level / cluster) bootstrap",
+        "Kullanıcı düzeyinde eşleştirilmiş özet karşılaştırma (her kullanıcı için arkadaş ortalaması vs rastgele kullanıcı ortalaması farkı)"
+      ],
+      "current_code_limitation": "Mevcut Aşama 1 kodları (src/data_inspection.py) bağımlılık-duyarlı permütasyon veya node-level bootstrap testlerini içermemektedir; bu revizyonda yeni veya doğrulanmamış istatistiksel test sonucu üretilmemiştir."
+    },
+    "small_world_interpretation": {
+      "classification": "worth_investigating_not_proven",
+      "preserved_structural_metrics": {
+        "connected_components_count": 20,
+        "giant_component_nodes": 1843,
+        "giant_component_pct": 97.4101,
+        "giant_component_avg_shortest_path": 3.5186,
+        "giant_component_diameter": 9,
+        "average_local_clustering": 0.186545,
+        "global_transitivity": 0.133756
+      },
+      "caveat": "Düşük ortalama en kısa yol uzunluğu (3,5186) ve gözlenen kümelenme katsayısı (0,1865) tek başına küçük dünya özelliğini kanıtlamaz. Kesin doğrulama için aynı boyut/derece dağılımına sahip rastgele ağ referans modelleriyle (Erdős–Rényi veya konfigürasyon modeli) karşılaştırma gereklidir.",
+      "cautious_framing": "Küçük dünya özelliği açısından incelenmeye değer ağ yapısı",
+      "random_graph_comparison_performed": false
+    }
+  },
   "key_findings": {
     "total_users": 1892,
     "total_artists_catalog": 17632,

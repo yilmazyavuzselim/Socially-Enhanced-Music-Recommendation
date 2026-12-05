@@ -291,10 +291,13 @@ def build_phase01_markdown(
     lines.append("**Ders:** Sosyal Ağ Analizi ve Güvenliği  ")
     lines.append("**Aşama:** Faz 1 — Veri Setinin İndirilmesi, Yapısal Doğrulama ve Keşifsel Veri Analizi (EDA)  ")
     lines.append(f"**Rapor Tarihi:** {now_str}  ")
+    lines.append("**Sürüm:** v1.1 (Aşama 1 Metodolojik Yorum Revizyonu — Sayısal Bulgular Korunmuştur)  ")
     lines.append(f"**GitHub Repository:** {repo_url}  ")
     lines.append(f"**Kullanılan Antigravity Modeli:** {model_info['primary_model']} ({model_info['rationale']})")
     lines.append("")
     lines.append("> **Kapsam Notu:** Bu aşama yalnızca proje altyapısının kurulması, resmî Last.fm HetRec 2011 veri setinin indirilmesi, veri kalitesi ve sosyal ağ yapısının incelenmesi ile üç öneri yaklaşımı açısından uygunluk değerlendirmesini kapsamaktadır. Öneri modeli eğitimi, eğitim/test ayrımı veya performans değerlendirmesi (Precision@10, Recall@10, NDCG@10) bu aşamada **yapılmamıştır**.")
+    lines.append("")
+    lines.append("> **Metodolojik Revizyon Notu (v1.1):** ChatGPT teknik incelemesi sonrasında hiçbir sayısal sonuç değiştirilmeden ve yeni hesaplama yapılmadan iki akademik yorum düzeltilmiştir: (1) Sosyal homofili karşılaştırmasındaki Mann–Whitney U p-değerinin çiftler arası kullanıcı bağımlılığı nedeniyle bağımsız gözlem varsayımını ihlal edebileceği açıkça belirtilmiş ve bulgular betimsel olarak konumlandırılmıştır; (2) sosyal ağ topolojisinin rastgele ağ karşılaştırması olmadan kesin olarak küçük dünya özelliği gösterdiği varsayımı kaldırılarak *\"küçük dünya özelliği açısından incelenmeye değer ağ yapısı\"* biçiminde temkinli ifade edilmiştir.")
     lines.append("")
 
     # 1. Executive Summary
@@ -318,7 +321,7 @@ def build_phase01_markdown(
     lines.append(f"| **Kullanıcı Başına Ort. Benzersiz Sanatçı** | **{_fmt_float(core['avg_unique_artists_per_user'], 4)}** | Medyan = 50,0; kullanıcıların **%{_fmt_float(upt['users_with_exactly_50_artists_pct'], 2)}**'si tam 50 sanatçıya sahip |")
     lines.append(f"| **Kullanıcı Başına Ort. Toplam Dinleme** | **{_fmt_float(core['avg_total_plays_per_user'], 2)}** | Medyan = {_fmt_float(core['per_user_total_plays_stats']['median'], 0)}; maks = {_fmt_int(core['per_user_total_plays_stats']['max'])} |")
     lines.append(f"| **Kullanıcı Başına Ort. Arkadaş Sayısı** | **{_fmt_float(core['avg_friends_per_user'], 4)}** | Medyan = 6,0; min = 1 (izole kullanıcı = 0), maks = 119 |")
-    lines.append(f"| **Sosyal Homofili Artışı (Friend / Random Lift)** | **{_fmt_float(hom['jaccard_lift_ratio'], 2)}×** | Arkadaşlar rastgele çiftlere kıyasla 4,33× daha yüksek sanatçı benzerliğine sahip (`p < 1e-300`) |")
+    lines.append(f"| **Sosyal Homofili Artışı (Betimsel Lift)** | **{_fmt_float(hom['jaccard_lift_ratio'], 2)}×** | Betimsel bulgu: arkadaşlar ortalama 4,33× daha yüksek Jaccard benzerliğine sahip *(çiftler bağımlı olduğundan standart p-değeri kesin kanıt değildir)* |")
     lines.append("")
 
     # 2. Model & Agent Strategy
@@ -511,11 +514,13 @@ def build_phase01_markdown(
                  f"ve benzersiz yönsüz kenar sayısı tam olarak **{_fmt_int(social['unique_undirected_friendships'])}** (`25.434 / 2`) olarak doğrulanmıştır.")
     lines.append(f"2. **Tam Sosyal Kapsama:** Dinleme geçmişi bulunan 1.892 kullanıcının tamamının en az 1 arkadaşı vardır (`0 arkadaşlı / izole kullanıcı = {social['listening_users_with_zero_friends']}`). "
                  f"Kullanıcı başına arkadaş sayısı ortalama **{_fmt_float(core['avg_friends_per_user'], 4)}**, medyan **6,0**, standart sapma **{_fmt_float(social['degree_stats_all_users']['std'], 2)}**, minimum **1** ve maksimum **119**'dur.")
-    lines.append(f"3. **Bağlı Bileşenler ve Küçük Dünya (Small-World) Özelliği:** Sosyal graf **{social['connected_components_count']}** bağlı bileşenden oluşmaktadır. "
+    lines.append(f"3. **Bağlı Bileşenler ve Küçük Dünya Özelliği Açısından Yapısal Gözlemler:** Sosyal graf **{social['connected_components_count']}** bağlı bileşenden oluşmaktadır. "
                  f"En büyük bağlı bileşen (giant component) **{_fmt_int(social['giant_component_nodes'])}** kullanıcıyı (**%{_fmt_float(social['giant_component_pct'], 2)}**) kapsamaktadır; "
                  f"kalan 19 küçük bileşende toplam 49 kullanıcı (boyutlar: `{social['component_sizes'][1:]}`) bulunmaktadır. "
                  f"Dev bileşende ortalama en kısa yol uzunluğu **{_fmt_float(social['giant_component_avg_shortest_path'], 4)}**, çap (diameter) **{social['giant_component_diameter']}**, "
-                 f"ortalama yerel kümelenme katsayısı **{_fmt_float(social['average_local_clustering'], 4)}**, küresel geçişkenlik **{_fmt_float(social['global_transitivity'], 4)}** ve toplam üçgen sayısı **{_fmt_int(social['total_triangles'])}** olarak hesaplanmıştır.")
+                 f"ortalama yerel kümelenme katsayısı **{_fmt_float(social['average_local_clustering'], 4)}**, küresel geçişkenlik **{_fmt_float(social['global_transitivity'], 4)}** ve toplam üçgen sayısı **{_fmt_int(social['total_triangles'])}** olarak hesaplanmıştır. "
+                 f"Görece kısa ortalama yol uzunluğu (`3,5186`) ve gözlenen kümelenme düzeyi (`0,1865`), bu ağı **küçük dünya özelliği açısından incelenmeye değer bir ağ yapısı** olarak öne çıkarmaktadır; ancak bu iki ölçüm tek başına küçük dünya özelliğini kanıtlamaz. "
+                 f"Küçük dünya özelliğinin istatistiksel olarak doğrulanabilmesi için aynı düğüm ve kenar sayısına (veya aynı derece dağılımına) sahip rastgele ağ referans modelleriyle (ör. Erdős–Rényi veya konfigürasyon modeli) karşılaştırma yapılması gereklidir; bu aşamada ek rastgele ağ benzetimi yapılmamıştır.")
     lines.append(f"4. **Derece Assortativitesi:** `r = +{_fmt_float(social['degree_assortativity'], 4)}` değeri, insan sosyal ağlarına özgü biçimde yüksek dereceli kullanıcıların yine görece yüksek dereceli kullanıcılarla arkadaş olma eğilimi gösterdiğini doğrulamaktadır.")
     lines.append("")
     lines.append("![Şekil 5: Sosyal Ağ Derece Dağılımı ve Topoloji Özeti](../../results/figures/05_social_network_degree_distribution.png)")
@@ -613,21 +618,43 @@ def build_phase01_markdown(
     lines.append("### Yöntem 3 — Socially Enhanced Matrix Factorization")
     lines.append("")
     lines.append(
-        "Üçüncü yöntemin teorik gerekçesini *herhangi bir öneri modeli eğitmeden* betimsel olarak sınamak amacıyla, tüm **12.717 gerçek arkadaş çifti** ile "
+        "Üçüncü yöntemin teorik motivasyonunu *herhangi bir öneri modeli eğitmeden* **betimsel (descriptive)** düzeyde incelemek amacıyla, tüm **12.717 gerçek arkadaş çifti** ile "
         "sabit rastgele tohum (`seed = 42`) kullanılarak örneklenen **12.717 rastgele arkadaş olmayan çift** arasındaki dinlenen sanatçı kümesi benzerliği karşılaştırılmıştır:"
     )
     lines.append("")
-    lines.append(f"- **Arkadaş Çiftleri Ortalama Jaccard Benzerliği:** `{_fmt_float(hom['friend_pairs_mean_jaccard'], 4)}` (medyan `{_fmt_float(hom['friend_pairs_median_jaccard'], 4)}`)")
-    lines.append(f"- **Rastgele Çiftler Ortalama Jaccard Benzerliği:** `{_fmt_float(hom['random_pairs_mean_jaccard'], 4)}` (medyan `{_fmt_float(hom['random_pairs_median_jaccard'], 4)}`)")
-    lines.append(f"- **Sosyal Homofili Artışı (Lift):** Arkadaşlar müzik zevki açısından rastgele kullanıcılara göre ortalama **{_fmt_float(hom['jaccard_lift_ratio'], 2)} kat** daha benzerdir (tek yönlü Mann-Whitney U testi: `U = 134.372.073`, **`p < 1e-300`**).")
-    lines.append(f"- **Ortak Sanatçı Sayısı:** Arkadaş çiftleri ortalama **{_fmt_float(hom['friend_pairs_mean_shared_artists'], 2)}** (medyan 8) ortak sanatçı paylaşırken, rastgele çiftler yalnızca **{_fmt_float(hom['random_pairs_mean_shared_artists'], 2)}** sanatçı paylaşmaktadır. Arkadaş çiftlerinin **%{_fmt_float(hom['friend_pairs_with_at_least_1_shared_artist_pct'], 2)}**'inde en az 1 ortak sanatçı vardır (rastgele çiftlerde %{_fmt_float(hom['random_pairs_with_at_least_1_shared_artist_pct'], 2)}).")
-    lines.append(f"- **Arkadaş Havuzu Kapsama Oranı:** Kullanıcıların **%{_fmt_float(hom['users_with_at_least_1_artist_in_friend_pool_pct'], 2)}**'inin (`1.853 / 1.892`) dinlediği sanatçılardan en az biri arkadaşları tarafından da dinlenmektedir; ortalama olarak bir kullanıcının dinlediği sanatçıların **%{_fmt_float(hom['mean_fraction_of_user_artists_covered_by_friends'], 2)}**'i (medyan **%{_fmt_float(hom['median_fraction_of_user_artists_covered_by_friends'], 2)}**) doğrudan arkadaşlarının dinleme geçmişinde yer almaktadır.")
-    lines.append(f"- **Aktivite–Bağlantı İlişkisi:** Arkadaş sayısı ile kullanıcının toplam dinleme hacmi arasında pozitif ve anlamlı bir Spearman korelasyonu vardır (`ρ = +{_fmt_float(hom['spearman_friend_count_vs_total_plays_rho'], 4)}`, `p = 8,30 × 10⁻²⁹`).")
-    lines.append(f"- **Sonuç:** Veri setinde %100 sosyal kapsama, %100 çift yönlü arkadaşlık yapısı ve istatistiksel olarak çok güçlü bir müzik homofilisi bulunduğundan **Yöntem 3 için son derece uygundur**. Ancak 203 kullanıcının (%10,73) yalnızca 1 arkadaşı olduğu ve MF skoru ile Sosyal skor farklı ölçeklere sahip olacağı için, `FinalScore(u,i) = α · MFScore(u,i) + (1 - α) · SocialScore(u,i)` birleştirmesinde her iki skorun kullanıcı bazlı tutarlı normalizasyonu ve `α` parametresinin doğrulama seti/deneysel tarama ile gerekçelendirilmesi zorunludur.")
+    lines.append(f"- **Arkadaş Çiftleri Jaccard Benzerliği (Betimsel):** Ortalama `{_fmt_float(hom['friend_pairs_mean_jaccard'], 4)}`, medyan `{_fmt_float(hom['friend_pairs_median_jaccard'], 4)}`")
+    lines.append(f"- **Rastgele Çiftler Jaccard Benzerliği (Betimsel):** Ortalama `{_fmt_float(hom['random_pairs_mean_jaccard'], 4)}`, medyan `{_fmt_float(hom['random_pairs_median_jaccard'], 4)}`")
+    lines.append(f"- **Betimsel Sosyal Homofili Artışı (Lift):** Arkadaş çiftleri, rastgele arkadaş olmayan çiftlere kıyasla ortalama **{_fmt_float(hom['jaccard_lift_ratio'], 2)} kat** daha yüksek sanatçı Jaccard benzerliği sergilemektedir.")
+    lines.append(f"- **Ortak Sanatçı Sayısı (Betimsel):** Arkadaş çiftleri ortalama **{_fmt_float(hom['friend_pairs_mean_shared_artists'], 2)}** (medyan 8) ortak sanatçı paylaşırken, rastgele çiftler yalnızca **{_fmt_float(hom['random_pairs_mean_shared_artists'], 2)}** sanatçı paylaşmaktadır. Arkadaş çiftlerinin **%{_fmt_float(hom['friend_pairs_with_at_least_1_shared_artist_pct'], 2)}**'inde en az 1 ortak sanatçı vardır (rastgele çiftlerde %{_fmt_float(hom['random_pairs_with_at_least_1_shared_artist_pct'], 2)}).")
+    lines.append(f"- **Arkadaş Havuzu Kapsama Oranı (Betimsel):** Kullanıcıların **%{_fmt_float(hom['users_with_at_least_1_artist_in_friend_pool_pct'], 2)}**'inin (`1.853 / 1.892`) dinlediği sanatçılardan en az biri arkadaşları tarafından da dinlenmektedir; ortalama olarak bir kullanıcının dinlediği sanatçıların **%{_fmt_float(hom['mean_fraction_of_user_artists_covered_by_friends'], 2)}**'i (medyan **%{_fmt_float(hom['median_fraction_of_user_artists_covered_by_friends'], 2)}**) doğrudan arkadaşlarının dinleme geçmişinde yer almaktadır.")
+    lines.append(f"- **Aktivite–Bağlantı İlişkisi (Kullanıcı Düzeyi):** Kullanıcı bazında arkadaş sayısı ile toplam dinleme hacmi arasında pozitif yönlü Spearman sıra korelasyonu gözlenmiştir (`ρ = +{_fmt_float(hom['spearman_friend_count_vs_total_plays_rho'], 4)}`, `p = 8,30 × 10⁻²⁹`).")
     lines.append("")
-    lines.append("![Şekil 6: Sosyal Homofili Kanıtı ve Dosyalar Arası ID Tutarlılığı](../../results/figures/06_social_homophily_and_id_consistency.png)")
+    lines.append("#### İstatistiksel Çıkarım Çekincesi (Bağımsızlık Varsayımı)")
     lines.append("")
-    lines.append("*Şekil 6: Arkadaş çiftleri ile rastgele çiftler arasındaki sanatçı Jaccard benzerliği (sol) ve dosyalar arası ID eşleşme/yetim kayıt denetimi (sağ).*")
+    lines.append(
+        "- **Bağımsız Gözlem Varsayımı İhlali:** Keşifsel kodda hesaplanan tek yönlü Mann–Whitney U testi (`U = 134.372.073`, `p < 1e-300`), "
+        "tüm çiftlerin birbirinden bağımsız gözlemler olduğu varsayımına dayanmaktadır. Oysa sosyal ağda aynı kullanıcı birden fazla arkadaşlık çiftinde "
+        "(en yüksek dereceli kullanıcılarda 119 çifte kadar) tekrar yer almaktadır. Bu düğüm-düzeyi bağımlılık (dyadic dependence) nedeniyle standart "
+        "Mann–Whitney U p-değeri **kesin istatistiksel kanıt olarak değerlendirilmemelidir**."
+    )
+    lines.append(
+        "- **İleride Araştırılması Gereken Daha Sağlam Yöntemler:** Kullanıcı bağımlılığını dikkate alan istatistiksel çıkarım için ilerleyen aşamalarda "
+        "(i) **ağ/etiket permütasyon testi** (ör. QAP / düğüm permütasyonu), (ii) **düğüm düzeyinde (node-level / cluster) bootstrap** veya "
+        "(iii) **kullanıcı düzeyinde eşleştirilmiş özet istatistik testi** (her kullanıcı için kendi arkadaşlarıyla ortalama benzerliği ile rastgele kullanıcılarla "
+        "ortalama benzerliği arasındaki farkların incelenmesi) yöntemleri araştırılmalıdır. Mevcut Aşama 1 kodları (`src/data_inspection.py`) bu bağımlılık-duyarlı "
+        "testleri içermemektedir; bu revizyonda yeni veya doğrulanmamış bir istatistiksel test sonucu üretilmemiştir."
+    )
+    lines.append(
+        f"- **Yöntem 3 Uygunluk Sonucu:** Veri setinde %100 sosyal kapsama, %100 çift yönlü arkadaşlık yapısı ve betimsel düzeyde belirgin bir sanatçı örtüşmesi "
+        "(4,33× Jaccard artışı; ortalama %44,11 arkadaş havuzu kapsaması) bulunduğundan **Yöntem 3 deneysel olarak incelenmeye son derece uygundur**. "
+        "Ancak 203 kullanıcının (%10,73) yalnızca 1 arkadaşı olduğu ve MF skoru ile Sosyal skor farklı ölçeklere sahip olacağı için, "
+        "`FinalScore(u,i) = α · MFScore(u,i) + (1 - α) · SocialScore(u,i)` birleştirmesinde her iki skorun kullanıcı bazlı tutarlı normalizasyonu ve "
+        "`α` parametresinin doğrulama seti/deneysel tarama ile gerekçelendirilmesi zorunludur."
+    )
+    lines.append("")
+    lines.append("![Şekil 6: Betimsel Sosyal Homofili Karşılaştırması ve Dosyalar Arası ID Tutarlılığı](../../results/figures/06_social_homophily_and_id_consistency.png)")
+    lines.append("")
+    lines.append("*Şekil 6: Arkadaş çiftleri ile rastgele çiftler arasındaki betimsel sanatçı Jaccard benzerliği (sol) ve dosyalar arası ID eşleşme/yetim kayıt denetimi (sağ). Not: Grafik kutusundaki `Mann-Whitney U: p < 1e-300` değeri bağımsız gözlem varsayımına dayanan ham çift-bazlı hesaplamayı gösterir ve düğüm bağımlılığı nedeniyle kesin istatistiksel kanıt olarak yorumlanmamalıdır.*")
     lines.append("")
 
     # 10. Limitations
@@ -771,11 +798,21 @@ def build_phase01_docx(
         ["Ders", "Sosyal Ağ Analizi ve Güvenliği"],
         ["Veri Seti", "Last.fm HetRec 2011 (hetrec2011-lastfm-2k) — GroupLens Resmî Kaynağı"],
         ["Kapsam", "Aşama 1 (Yalnızca veri indirme, inceleme, istatistikler, görselleştirme ve uygunluk analizi)"],
+        ["Rapor Sürümü", "v1.1 (Metodolojik yorum düzeltmeleri uygulandı; sayısal sonuçlar değiştirilmedi)"],
         ["GitHub Repository", repo_url],
         ["Rapor Tarihi", now_str],
         ["Antigravity Modeli", f"{model_info['primary_model']} — {model_info['rationale']}"],
     ]
     _add_styled_table(doc, ["Proje Bilgisi", "Değer"], meta_rows, font_size=9.2)
+
+    _add_callout(
+        doc,
+        "Metodolojik Revizyon Notu (v1.1)",
+        [
+            "• Sosyal Homofili Yorumu: Ortalama/medyan Jaccard (0,1026 vs 0,0237), 4,33× lift ve ortak sanatçı sayıları (8,75 vs 2,16) betimsel bulgular olarak korunmuştur. Standart Mann–Whitney U p-değerinin çiftler arası kullanıcı bağımlılığı nedeniyle bağımsız gözlem varsayımını ihlal edebileceği açıkça belirtilmiş; kesin istatistiksel kanıt iddiası kaldırılmış ve permütasyon testi / düğüm düzeyinde bootstrap alternatifleri not edilmiştir.",
+            "• Küçük Dünya (Small-World) Yorumu: Mevcut yol uzunluğu (3,52), çap (9) ve kümelenme katsayısı (0,1865) değerleri korunmuş; ancak rastgele ağ referans modelleriyle karşılaştırma yapılmadan küçük dünya özelliği kesin doğrulanmış gibi sunulmayarak 'küçük dünya özelliği açısından incelenmeye değer ağ yapısı' şeklinde temkinli ifade edilmiştir.",
+        ],
+    )
 
     # 1. Yönetici Özeti
     _add_heading(doc, "1. Yönetici Özeti ve Temel Bulgular", level=1)
@@ -797,7 +834,7 @@ def build_phase01_docx(
         ["Arkadaşlık İlişkileri (Yönlü / Yönsüz)", f"{_fmt_int(core['total_friendship_rows_directed'])} / {_fmt_int(core['total_friendship_pairs_undirected'])}", "%100 çift yönlü (reciprocity = 1,0000), öz-döngü = 0"],
         ["Kullanıcı Başına Ort. Sanatçı / Dinleme", f"{_fmt_float(core['avg_unique_artists_per_user'], 2)} / {_fmt_float(core['avg_total_plays_per_user'], 1)}", f"Kullanıcıların %{_fmt_float(upt['users_with_exactly_50_artists_pct'], 2)}'si tam 50 sanatçı"],
         ["Kullanıcı Başına Ort. Arkadaş Sayısı", _fmt_float(core["avg_friends_per_user"], 2), "Medyan = 6,0; min = 1 (izole = 0), maks = 119"],
-        ["Sosyal Homofili Artışı (Friend / Random)", f"{_fmt_float(hom['jaccard_lift_ratio'], 2)}×", "Ort. 8,75 vs 2,16 ortak sanatçı (Mann-Whitney p < 1e-300)"],
+        ["Sosyal Homofili Artışı (Betimsel Lift)", f"{_fmt_float(hom['jaccard_lift_ratio'], 2)}×", "Betimsel bulgu: Ort. 8,75 vs 2,16 ortak sanatçı (bağımlı çiftler nedeniyle p-değeri kesin kanıt değildir)"],
     ]
     _add_styled_table(doc, ["Temel Gösterge", "Ölçülen Değer", "Özet Değerlendirme"], kpi_rows, font_size=8.8)
 
@@ -807,7 +844,7 @@ def build_phase01_docx(
         [
             "• 50 Sanatçı Kırpılması (Right-Censoring): 1.892 kullanıcının 1.829'u (%96,67) tam olarak 50 sanatçıya sahiptir; veri seti kullanıcıların en çok dinlediği ilk 50 sanatçı ile sınırlıdır.",
             "• Tam Simetrik ve %100 Kapsamalı Sosyal Ağ: Arkadaşlık ilişkilerinin tamamı çift yönlüdür (12.717 benzersiz yönsüz bağ) ve her kullanıcının en az 1 arkadaşı vardır.",
-            "• Güçlü Sosyal Homofili Sinyali: Gerçek arkadaş çiftlerinin sanatçı Jaccard benzerliği rastgele çiftlere kıyasla 4,33 kat daha yüksektir; kullanıcıların dinlediği sanatçıların ortalama %44,11'i arkadaş havuzunda yer almaktadır.",
+            "• Betimsel Sosyal Homofili Bulgusu: Gerçek arkadaş çiftlerinin ortalama sanatçı Jaccard benzerliği rastgele çiftlere kıyasla 4,33 kat daha yüksektir (0,1026 vs 0,0237) ve kullanıcı sanatçılarının ortalama %44,11'i arkadaş havuzundadır. Çiftler bağımsız olmadığından bu bulgu kesin hipotez kanıtı yerine güçlü betimsel motivasyon olarak değerlendirilir.",
             "• Kodlama ve Ayrıştırma Koruması: tags.dat ve readme.txt dosyaları ISO-8859-1 (Latin-1) kodlamalıdır; ayrıca tags.dat içinde varsayılan pandas ayrıştırıcısının hatalı biçimde NaN'a çevirdiği literal 'none' etiketi tespit edilmiştir.",
         ],
     )
@@ -944,7 +981,11 @@ def build_phase01_docx(
         f"Graf yoğunluğu {social['graph_density']:.4f} olup ağ 20 bağlı bileşenden oluşur; dev bileşen 1.843 kullanıcıyla "
         f"ağın %{social['giant_component_pct']:.2f}'ini kapsamaktadır. Dev bileşende ortalama en kısa yol uzunluğu "
         f"{social['giant_component_avg_shortest_path']:.2f}, çap {social['giant_component_diameter']}, ortalama yerel "
-        f"kümelenme katsayısı {social['average_local_clustering']:.4f} ve derece assortativitesi +{social['degree_assortativity']:.4f}'tür."
+        f"kümelenme katsayısı {social['average_local_clustering']:.4f}, küresel geçişkenlik {social['global_transitivity']:.4f} "
+        f"ve derece assortativitesi +{social['degree_assortativity']:.4f}'tür. Bu metrikler küçük dünya özelliği açısından "
+        f"incelenmeye değer bir ağ yapısına işaret etse de düşük ortalama yol uzunluğu ve kümelenme katsayısı tek başına "
+        f"küçük dünya özelliğini kanıtlamaz; kesin yargı için eşdeğer rastgele ağ modelleriyle (ör. Erdős–Rényi veya "
+        f"konfigürasyon modeli) karşılaştırma yapılması gerekir (bu aşamada ek rastgele ağ karşılaştırması yapılmamıştır)."
     )
     _add_figure(
         doc,
@@ -993,16 +1034,24 @@ def build_phase01_docx(
     )
     _add_bullet(
         doc,
-        f"Tüm kullanıcıların en az 1 arkadaşa sahip olması (%100 kapsama) ve arkadaş çiftlerinin rastgele çiftlere göre 4,33 kat daha yüksek "
-        f"sanatçı Jaccard benzerliği (0,1026 vs 0,0237; 8,75 vs 2,16 ortak sanatçı; p < 1e-300) göstermesi Yöntem 3'ü güçlü biçimde desteklemektedir. "
+        f"Tüm kullanıcıların en az 1 arkadaşa sahip olması (%100 kapsama) ve betimsel karşılaştırmada arkadaş çiftlerinin "
+        f"rastgele çiftlere göre ortalama 4,33 kat daha yüksek sanatçı Jaccard benzerliği (0,1026 vs 0,0237; medyan 0,0870 vs 0,0101; "
+        f"8,75 vs 2,16 ortak sanatçı) göstermesi Yöntem 3'ü deneysel olarak incelemek için güçlü betimsel gerekçe sunmaktadır. "
         f"Bir kullanıcının dinlediği sanatçıların ortalama %{hom['mean_fraction_of_user_artists_covered_by_friends']}'i doğrudan arkadaş havuzunda yer almaktadır. "
-        "Skor birleştirmede (FinalScore = α·MFScore + (1-α)·SocialScore) kullanıcı bazlı normalizasyon ve α'nın deneysel seçimi kritik olacaktır.",
+        "Metodolojik Not: Keşifsel kodda hesaplanan Mann–Whitney U p-değeri (p < 1e-300) çiftlerin bağımsız gözlemler olduğu "
+        "varsayımına dayandığından ve aynı kullanıcı birden fazla arkadaşlık çiftinde yer aldığından kesin istatistiksel kanıt "
+        "olarak kabul edilmemelidir. Daha sağlam istatistiksel çıkarım için ileride ağ permütasyon testi, düğüm düzeyinde (node-level) "
+        "bootstrap veya kullanıcı düzeyinde eşleştirilmiş karşılaştırma yöntemleri araştırılmalıdır (bu aşamada yeni bir istatistiksel "
+        "test üretilmemiştir). Skor birleştirmede (FinalScore = α·MFScore + (1-α)·SocialScore) kullanıcı bazlı normalizasyon ve "
+        "α parametresinin doğrulama setiyle deneysel seçimi kritik olacaktır.",
         bold_prefix="Yöntem 3 (Socially Enhanced Matrix Factorization): ",
     )
     _add_figure(
         doc,
         figures_dir / "06_social_homophily_and_id_consistency.png",
-        "Şekil 6: Arkadaş ve rastgele çiftler arasında sosyal homofili karşılaştırması (sol) ve dosyalar arası ID tutarlılığı (sağ).",
+        "Şekil 6: Betimsel sosyal homofili karşılaştırması (sol) ve dosyalar arası ID tutarlılığı (sağ). "
+        "(Not: Grafikteki Mann-Whitney U p-değeri bağımsız gözlem varsayımına dayanan ham çift-bazlı hesaptır; "
+        "düğüm bağımlılığı nedeniyle kesin istatistiksel kanıt sayılmaz.)",
     )
 
     # 8. Sınırlılıklar
@@ -1080,6 +1129,7 @@ def write_phase01_reports(
     summary_payload = {
         "phase": "phase_01_dataset_inspection",
         "phase_title": "Veri Setinin İncelenmesi (Last.fm HetRec 2011)",
+        "report_version": "1.1",
         "status": "completed" if (test_summary and test_summary.get("failed", 1) == 0) else "in_progress",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "project": {
@@ -1095,10 +1145,59 @@ def write_phase01_reports(
             "Resmî GroupLens ZIP arşivi indirme ve SHA-256 bütünlük doğrulaması",
             "UTF-8 / ISO-8859-1 kodlama algılama ve QUOTE_NONE / keep_default_na=False güvenli TSV ayrıştırma",
             "Betimsel dağılım istatistikleri (konum, yayılım, çarpıklık, basıklık, Gini, Pareto)",
-            "Sosyal ağ simetri, karşılıklılık, bağlı bileşen, en kısa yol, çap, kümelenme ve assortativite analizi",
+            "Sosyal ağ simetri, karşılıklılık, bağlı bileşen, en kısa yol, çap, kümelenme ve assortativite analizi (rastgele ağ karşılaştırması yapılmadan yapısal gözlem düzeyinde)",
             "Dosyalar arası kullanıcı, sanatçı ve etiket ID tutarlılık denetimi",
-            "Sosyal homofili betimsel testi (12.717 arkadaş çifti vs 12.717 rastgele çift, Mann-Whitney U testi)",
+            "Betimsel sosyal homofili karşılaştırması (12.717 arkadaş çifti vs 12.717 rastgele çift; bağımsız gözlem varsayımı çekincesiyle raporlanmıştır)",
         ],
+        "methodological_revisions_v1_1": {
+            "numerical_values_changed": False,
+            "new_statistical_or_network_computations_added": False,
+            "social_homophily_interpretation": {
+                "classification": "descriptive_finding_only",
+                "preserved_descriptive_metrics": {
+                    "friend_pairs_mean_jaccard": metrics["recommender_readiness"]["social_homophily_diagnostic"]["friend_pairs_mean_jaccard"],
+                    "friend_pairs_median_jaccard": metrics["recommender_readiness"]["social_homophily_diagnostic"]["friend_pairs_median_jaccard"],
+                    "random_pairs_mean_jaccard": metrics["recommender_readiness"]["social_homophily_diagnostic"]["random_pairs_mean_jaccard"],
+                    "random_pairs_median_jaccard": metrics["recommender_readiness"]["social_homophily_diagnostic"]["random_pairs_median_jaccard"],
+                    "jaccard_lift_ratio": metrics["recommender_readiness"]["social_homophily_diagnostic"]["jaccard_lift_ratio"],
+                    "friend_pairs_mean_shared_artists": metrics["recommender_readiness"]["social_homophily_diagnostic"]["friend_pairs_mean_shared_artists"],
+                    "random_pairs_mean_shared_artists": metrics["recommender_readiness"]["social_homophily_diagnostic"]["random_pairs_mean_shared_artists"],
+                },
+                "caveat": (
+                    "Standart Mann-Whitney U p-değeri çiftlerin bağımsız gözlemler olduğu varsayımına dayanır. "
+                    "Aynı kullanıcı birden fazla arkadaşlık çiftinde yer aldığından (dyadic dependence) bağımsızlık varsayımı ihlal edilebilir; "
+                    "dolayısıyla bu p-değeri kesin istatistiksel kanıt olarak sunulmamaktadır."
+                ),
+                "recommended_future_alternatives": [
+                    "Ağ / düğüm permütasyon testi (ör. QAP veya etiket permütasyonu)",
+                    "Düğüm düzeyinde (node-level / cluster) bootstrap",
+                    "Kullanıcı düzeyinde eşleştirilmiş özet karşılaştırma (her kullanıcı için arkadaş ortalaması vs rastgele kullanıcı ortalaması farkı)",
+                ],
+                "current_code_limitation": (
+                    "Mevcut Aşama 1 kodları (src/data_inspection.py) bağımlılık-duyarlı permütasyon veya node-level bootstrap testlerini "
+                    "içermemektedir; bu revizyonda yeni veya doğrulanmamış istatistiksel test sonucu üretilmemiştir."
+                ),
+            },
+            "small_world_interpretation": {
+                "classification": "worth_investigating_not_proven",
+                "preserved_structural_metrics": {
+                    "connected_components_count": metrics["friendship_graph"]["connected_components_count"],
+                    "giant_component_nodes": metrics["friendship_graph"]["giant_component_nodes"],
+                    "giant_component_pct": metrics["friendship_graph"]["giant_component_pct"],
+                    "giant_component_avg_shortest_path": metrics["friendship_graph"]["giant_component_avg_shortest_path"],
+                    "giant_component_diameter": metrics["friendship_graph"]["giant_component_diameter"],
+                    "average_local_clustering": metrics["friendship_graph"]["average_local_clustering"],
+                    "global_transitivity": metrics["friendship_graph"]["global_transitivity"],
+                },
+                "caveat": (
+                    "Düşük ortalama en kısa yol uzunluğu (3,5186) ve gözlenen kümelenme katsayısı (0,1865) tek başına küçük dünya "
+                    "özelliğini kanıtlamaz. Kesin doğrulama için aynı boyut/derece dağılımına sahip rastgele ağ referans modelleriyle "
+                    "(Erdős–Rényi veya konfigürasyon modeli) karşılaştırma gereklidir."
+                ),
+                "cautious_framing": "Küçük dünya özelliği açısından incelenmeye değer ağ yapısı",
+                "random_graph_comparison_performed": False,
+            },
+        },
         "key_findings": {
             "total_users": metrics["core_statistics"]["total_users"],
             "total_artists_catalog": metrics["core_statistics"]["total_artists_catalog"],

@@ -1,0 +1,248 @@
+{
+  "phase": "phase_02_preprocessing",
+  "document_type": "technical_plan",
+  "phase_title": "Veri Ön İşleme, Eğitim/Test Ayrımı ve Üç Öneri Yöntemi Veri Hazırlığı Teknik Planı",
+  "status": "planned_awaiting_approval",
+  "implementation_started": false,
+  "generated_at_utc": "2026-12-05T09:36:36.334554+00:00",
+  "project": {
+    "name": "Socially Enhanced Music Recommendation",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "model_and_agent_selection": {
+    "primary_model": "Gemini 4 Neon (Yüksek Akıl Yürütme)",
+    "rationale": "Aşama 1 metodolojik revizyonlarının istatistiksel doğrulukla uygulanması, veri sızıntısı ve soğuk başlangıç risklerinin önlenmesi, üç öneri yaklaşımı için adil deney protokolünün tasarlanması ve ChatGPT incelemesine uygun ayrıntılı teknik plan dokümantasyonu için yüksek akıl yürütme modeli seçilmiştir.",
+    "qa_agent": "Read-Only QA Ajanı (salt-okunur doğrulama): Aşama 1 revizyon tutarlılığı, Aşama 2 plan belgeleri arası uyum (MD/DOCX/JSON/README) ve test kapsamının bağımsız denetimi için tek bir hafif QA ajanı kullanılmıştır."
+  },
+  "phase01_baseline_constraints": {
+    "total_users": 1892,
+    "total_artists": 17632,
+    "total_interactions": 92834,
+    "matrix_sparsity_pct": 99.7217,
+    "undirected_friendships": 12717,
+    "users_with_exactly_50_artists": 1829,
+    "users_with_lt_5_artists": 15,
+    "users_with_lt_10_artists": 18,
+    "users_with_1_artist": 8,
+    "artists_with_1_listener": 10679,
+    "users_with_1_friend": 203,
+    "raw_weight_skewness": 43.2697,
+    "log10_weight_skewness": -0.5032,
+    "has_listening_timestamps": false
+  },
+  "preprocessing_plan": {
+    "core_files_used": [
+      "data/raw/artists.dat",
+      "data/raw/user_artists.dat",
+      "data/raw/user_friends.dat"
+    ],
+    "excluded_files": [
+      {
+        "file": "data/raw/tags.dat",
+        "reason": "Proje kapsamı dışı (etiket tabanlı içerik önerisi yapılmayacak)."
+      },
+      {
+        "file": "data/raw/user_taggedartists.dat",
+        "reason": "Kapsam dışı; ayrıca 390 yetim artistID ve 5 adet 2002 öncesi yıl anomalisi içeriyor."
+      },
+      {
+        "file": "data/raw/user_taggedartists-timestamps.dat",
+        "reason": "Etiketleme tarihi dinleme zamanını yansıtmıyor; 390 yetim artistID ve 4 negatif timestamp içeriyor."
+      },
+      {
+        "file": "data/raw/readme.txt",
+        "reason": "Yalnızca veri seti dokümantasyonu ve atıf kaynağı."
+      }
+    ],
+    "parsing_standard": {
+      "delimiter": "\\t",
+      "encoding": "utf-8",
+      "quoting": "csv.QUOTE_NONE",
+      "keep_default_na": false
+    },
+    "id_indexing": "Aktif kullanıcılar (0..|U|-1) ve eğitim sanatçıları (0..|I_train|-1) artan ham ID sırasıyla ardışık indekslenip data/processed/id_mappings.json dosyasına kaydedilecek.",
+    "weight_transformation": {
+      "recommended": "log1p(weight) = ln(1 + weight)",
+      "zero_preserving": true,
+      "leakage_free": true,
+      "rationale": "Ham weight çarpıklığını (43,27) bastırır, TruncatedSVD Frobenius norm kararlılığını ve sosyal skor ölçeğini dengeler."
+    },
+    "sparse_matrix": {
+      "format": "scipy.sparse.csr_matrix",
+      "estimated_train_memory_mb": "< 1 MB",
+      "estimated_full_score_matrix_float32_mb": "~116 MB"
+    }
+  },
+  "split_strategy": {
+    "method": "Per-user deterministic 80/20 random split (chronological split impossible due to absence of listening timestamps)",
+    "random_seed": 42,
+    "recommended_min_user_interactions": 5,
+    "retained_users_at_min_5": 1877,
+    "excluded_users_at_min_5": 15,
+    "internal_validation_split": "80/20 per-user subtrain/val split inside train_df (seed=42) for leakage-free tuning of n_components and alpha",
+    "item_cold_start_policy": {
+      "primary": "Candidate catalog = I_train (warm items seen >=1 time in train); cold-start test interactions excluded from primary metric calculation and reported transparently.",
+      "secondary": "Also report secondary appendix metrics on unfiltered raw test set (cold-start included) to expose cold-start ceiling impact."
+    },
+    "fewer_than_10_test_items_rule": {
+      "keep_users_with_at_least_1_warm_test_item": true,
+      "precision_at_10": "Fixed denominator 10; report mean |T_u| and theoretical max Precision@10 alongside results.",
+      "recall_at_10": "Denominator = |T_u| (unbiased on [0, 1]).",
+      "ndcg_at_10": "IDCG sums over min(10, |T_u|) ideal ranks (unbiased on [0, 1])."
+    },
+    "leakage_guards": [
+      "train_pairs ∩ test_pairs == ∅ (asserted by automated test)",
+      "Popularity, TruncatedSVD, and friend SocialScore computed exclusively from training interactions",
+      "Hyperparameters (k, alpha) tuned only on internal validation split, never on held-out test set"
+    ]
+  },
+  "method_preparation": {
+    "method_1_popularity_baseline": {
+      "input": "train_df only",
+      "primary_metric": "unique_listeners_train (tie-breaker: sum_log1p_weight_train, then ascending artist_idx)",
+      "rationale": "Outlier-resistant against extreme single-user play counts (e.g., 352,698 plays)."
+    },
+    "method_2_matrix_factorization": {
+      "algorithm": "sklearn.decomposition.TruncatedSVD",
+      "input": "scipy.sparse.csr_matrix of train_df log1p(weight)",
+      "candidate_n_components": [
+        16,
+        32,
+        50,
+        64,
+        100
+      ],
+      "selection_criterion": "Validation NDCG@10, then single refit on full train_df"
+    },
+    "method_3_socially_enhanced_mf": {
+      "reuses_method_2_mf_model": true,
+      "trains_separate_mf_model": false,
+      "social_score_formula": "Mean of direct friends' training log1p(weight): (1/|N(u)|) * sum_{v in N(u)} ln(1 + weight_train(v, i))",
+      "normalization": "Per-user Min-Max [0, 1] over unseen candidate artists C_u = I_train \\ Train_u (zero-preserving for sparse social scores)",
+      "fusion_formula": "FinalScore(u,i) = alpha * MF_norm(u,i) + (1 - alpha) * Social_norm(u,i)",
+      "initial_alpha_hypothesis": 0.8,
+      "alpha_is_validated": false,
+      "alpha_validation_grid": [
+        0.0,
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        1.0
+      ],
+      "fallback_policy": "If user has 0 active friends or 0 friend training signal on candidates, Social_norm = 0 so ranking gracefully falls back identically to Method 2 (MF) for all alpha > 0."
+    }
+  },
+  "evaluation_plan": {
+    "metrics": [
+      "Precision@10",
+      "Recall@10",
+      "NDCG@10"
+    ],
+    "aggregation": "Macro-average across identical U_eval users",
+    "candidate_filtering": "Exclude user's training artists (Train_u) identically for all 3 methods",
+    "tie_breaking": "Deterministic ascending artist_idx",
+    "planned_significance_testing_phase06": "User-level paired bootstrap 95% CI and Wilcoxon signed-rank test on per-user metric deltas (Method 3 vs Method 2)"
+  },
+  "proposed_phase02_files": [
+    "src/preprocessing.py",
+    "scripts/run_phase02_preprocessing.py",
+    "tests/test_preprocessing.py",
+    "data/processed/train_interactions.csv (gitignored)",
+    "data/processed/test_interactions.csv (gitignored)",
+    "data/processed/subtrain_interactions.csv (gitignored)",
+    "data/processed/val_interactions.csv (gitignored)",
+    "data/processed/friends_active.csv (gitignored)",
+    "data/processed/id_mappings.json (gitignored)"
+  ],
+  "risks_and_mitigations": [
+    {
+      "risk": "Veri sızıntısı (Data leakage)",
+      "mitigation": "Otomatik train ∩ test == ∅ kontrolü, iç subtrain/val ayrımı ve tüm skorlayıcıların yalnızca eğitim verisiyle çalışması."
+    },
+    {
+      "risk": "Kullanıcıların yalnızca 50 sanatçı içermesi (Right-censoring)",
+      "mitigation": "80/20 ayrımında 40/10 dengesi korunur; sonuçlar üst-50 profil penceresi sınırında yorumlanır."
+    },
+    {
+      "risk": "Uzun kuyruk ve item cold-start (%60,57 tek dinleyicili sanatçı)",
+      "mitigation": "Birincil warm (I_train) değerlendirme + cold-start kayıp raporu + ikincil ham test seti tablosu."
+    },
+    {
+      "risk": "Sosyal skorun yetersiz kaldığı kullanıcılar (203 tek arkadaşlı kullanıcı)",
+      "mitigation": "Kullanıcı bazlı Min-Max normalizasyon, sıfır sinyalde otomatik MF fallback ve derece dilim analizi."
+    },
+    {
+      "risk": "TruncatedSVD'nin implicit feedback verisine uygulanmasının sınırlılıkları",
+      "mitigation": "log1p(weight) ölçeklemesi, doğrulama setinde uygun k seçimi ve sınırlılığın akademik tartışmada açıkça sunulması."
+    },
+    {
+      "risk": "Alpha değerinin keyfi veya sızıntılı seçimi",
+      "mitigation": "alpha=0,8 yalnızca başlangıç referansı kabul edilir; nihai alpha* iç doğrulama setinde taranarak seçilir."
+    },
+    {
+      "risk": "Üç yöntemin adil karşılaştırılmaması",
+      "mitigation": "Ortak U_eval, ortak aday havuzu, ortak değerlendirme modülü ve deterministik tie-breaking."
+    }
+  ],
+  "pending_approvals": [
+    {
+      "id": "K1",
+      "topic": "Minimum kullanıcı etkileşim eşiği",
+      "recommended": "min_interactions >= 5 (1.877 kullanıcı, %99,21)",
+      "alternatives": [
+        "min_interactions >= 10 (1.874 kullanıcı)",
+        "min_interactions >= 2 (1.884 kullanıcı)"
+      ]
+    },
+    {
+      "id": "K2",
+      "topic": "Item cold-start (0 eğitim etkileşimli test sanatçıları) politikası",
+      "recommended": "Birincil warm (I_train) değerlendirme + ikincil ham test seti şeffaflık tablosu",
+      "alternatives": [
+        "Bölme öncesi min_listeners >= 2 ile tek dinleyicili sanatçıları tamamen çıkarma"
+      ]
+    },
+    {
+      "id": "K3",
+      "topic": "Hiperparametre (k ve alpha) doğrulama yöntemi",
+      "recommended": "train içi %80/%20 subtrain/val ayrımı (seed=42)",
+      "alternatives": [
+        "Doğrulama ayrımı olmadan sabit parametrelerle ilerleme"
+      ]
+    },
+    {
+      "id": "K4",
+      "topic": "Yöntem 1 birincil popülerlik ölçütü",
+      "recommended": "Eğitim setindeki benzersiz dinleyici sayısı (unique_listeners_train)",
+      "alternatives": [
+        "Eğitim setindeki sum(log1p(weight)) toplamı"
+      ]
+    },
+    {
+      "id": "K5",
+      "topic": "Yöntem 3 sosyal skor formülü ve skor normalizasyonu",
+      "recommended": "Arkadaşların train log1p(weight) ortalaması + kullanıcı bazlı aday Min-Max [0, 1]",
+      "alternatives": [
+        "Z-score normalizasyonu",
+        "Ağırlıksız arkadaş dinleme oranı"
+      ]
+    }
+  ],
+  "generated_files": [
+    "reports/phase_02_preprocessing/Phase_02_Technical_Plan.md",
+    "reports/phase_02_preprocessing/Phase_02_Technical_Plan.docx",
+    "reports/phase_02_preprocessing/Phase_02_Technical_Plan_Summary.json"
+  ]
+}

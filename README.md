@@ -27,14 +27,14 @@ Tüm yaklaşımlar aynı eğitim/test ayrımı ve ortak deney koşulları altın
   - Kullanıcıların **%96,67**'si (`1.829 / 1.892`) tam olarak **50 sanatçı** kaydına sahiptir (üst sınır / right-censoring).
   - Sanatçıların **%60,57**'si (`10.679 / 17.632`) yalnızca **1 dinleyiciye** sahiptir (uzun kuyruk / cold-start).
   - Dinleme sayıları (`weight`) aşırı sağa çarpıktır (`1` – `352.698`, çarpıklık = `43,27`); `log10(weight)` çarpıklığı `-0,50`'ye düşürmektedir.
-  - Gerçek arkadaş çiftleri rastgele kullanıcı çiftlerine kıyasla **4,33×** daha yüksek sanatçı Jaccard benzerliğine sahiptir (`8,75` vs `2,16` ortak sanatçı, Mann-Whitney `p < 1e-300`), bu da Yöntem 3'ün sosyal hipotezini güçlü biçimde desteklemektedir.
+  - Betimsel analizde gerçek arkadaş çiftleri rastgele kullanıcı çiftlerine kıyasla **4,33×** daha yüksek sanatçı Jaccard benzerliğine (`0,1026` vs `0,0237`; `8,75` vs `2,16` ortak sanatçı) sahiptir *(çiftler arası kullanıcı bağımlılığı nedeniyle standart p-değeri kesin istatistiksel kanıt değil, Yöntem 3 için betimsel motivasyon olarak değerlendirilmektedir)*.
 
 ## Aşama Takibi ve Raporlar
 
 | Aşama | Durum | Raporlar ve Çıktılar |
 | :--- | :--- | :--- |
-| **Aşama 1: Veri Setinin İncelenmesi** | Tamamlandı | [Markdown Raporu](reports/phase_01_dataset_inspection/Dataset_Inspection_Report.md) · [DOCX Raporu](reports/phase_01_dataset_inspection/Dataset_Inspection_Report.docx) · [JSON Özet](reports/phase_01_dataset_inspection/Dataset_Inspection_Summary.json) |
-| **Aşama 2: Veri Ön İşleme ve Ayrım** | Planlandı | — |
+| **Aşama 1: Veri Setinin İncelenmesi** | Tamamlandı (v1.1) | [Markdown Raporu](reports/phase_01_dataset_inspection/Dataset_Inspection_Report.md) · [DOCX Raporu](reports/phase_01_dataset_inspection/Dataset_Inspection_Report.docx) · [JSON Özet](reports/phase_01_dataset_inspection/Dataset_Inspection_Summary.json) |
+| **Aşama 2: Veri Ön İşleme ve Ayrım** | Teknik Plan Hazır (Onay Bekliyor) | [Teknik Plan (MD)](reports/phase_02_preprocessing/Phase_02_Technical_Plan.md) · [Teknik Plan (DOCX)](reports/phase_02_preprocessing/Phase_02_Technical_Plan.docx) · [Plan Özeti (JSON)](reports/phase_02_preprocessing/Phase_02_Technical_Plan_Summary.json) |
 | **Aşama 3: Popularity Baseline** | Planlandı | — |
 | **Aşama 4: Matrix Factorization (TruncatedSVD)** | Planlandı | — |
 | **Aşama 5: Sosyal Entegrasyon** | Planlandı | — |
@@ -63,10 +63,14 @@ Socially Enhanced Music Recommendation/
 │   ├── figures/              # 6 adet 300-DPI analiz grafiği
 │   └── tables/               # 9 adet CSV istatistik tablosu
 ├── reports/
-│   └── phase_01_dataset_inspection/
-│       ├── Dataset_Inspection_Report.md
-│       ├── Dataset_Inspection_Report.docx
-│       └── Dataset_Inspection_Summary.json
+│   ├── phase_01_dataset_inspection/
+│   │   ├── Dataset_Inspection_Report.md
+│   │   ├── Dataset_Inspection_Report.docx
+│   │   └── Dataset_Inspection_Summary.json
+│   └── phase_02_preprocessing/
+│       ├── Phase_02_Technical_Plan.md
+│       ├── Phase_02_Technical_Plan.docx
+│       └── Phase_02_Technical_Plan_Summary.json
 ├── tests/                    # Otomatik pytest doğrulama testleri
 │   └── test_dataset_inspection.py
 ├── README.md

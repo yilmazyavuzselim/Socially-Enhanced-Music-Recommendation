@@ -4,11 +4,14 @@
 **Kurum / Program:** Gazi Üniversitesi — Bilgisayar Mühendisliği Yüksek Lisans Programı  
 **Ders:** Sosyal Ağ Analizi ve Güvenliği  
 **Aşama:** Faz 1 — Veri Setinin İndirilmesi, Yapısal Doğrulama ve Keşifsel Veri Analizi (EDA)  
-**Rapor Tarihi:** 2026-12-05 08:34 UTC  
+**Rapor Tarihi:** 2026-12-05 09:32 UTC  
+**Sürüm:** v1.1 (Aşama 1 Metodolojik Yorum Revizyonu — Sayısal Bulgular Korunmuştur)  
 **GitHub Repository:** https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation  
 **Kullanılan Antigravity Modeli:** Gemini 4 Neon (Yüksek Akıl Yürütme) (Proje mimarisi kurulumu, veri kalitesi ve kodlama/ayrıştırma kenar durumlarının tespiti, sosyal ağ topolojisi hesaplamaları, istatistiksel yorumlama ve akademik raporlama görevlerinde yüksek doğruluk sağladığı için seçilmiştir.)
 
 > **Kapsam Notu:** Bu aşama yalnızca proje altyapısının kurulması, resmî Last.fm HetRec 2011 veri setinin indirilmesi, veri kalitesi ve sosyal ağ yapısının incelenmesi ile üç öneri yaklaşımı açısından uygunluk değerlendirmesini kapsamaktadır. Öneri modeli eğitimi, eğitim/test ayrımı veya performans değerlendirmesi (Precision@10, Recall@10, NDCG@10) bu aşamada **yapılmamıştır**.
+
+> **Metodolojik Revizyon Notu (v1.1):** ChatGPT teknik incelemesi sonrasında hiçbir sayısal sonuç değiştirilmeden ve yeni hesaplama yapılmadan iki akademik yorum düzeltilmiştir: (1) Sosyal homofili karşılaştırmasındaki Mann–Whitney U p-değerinin çiftler arası kullanıcı bağımlılığı nedeniyle bağımsız gözlem varsayımını ihlal edebileceği açıkça belirtilmiş ve bulgular betimsel olarak konumlandırılmıştır; (2) sosyal ağ topolojisinin rastgele ağ karşılaştırması olmadan kesin olarak küçük dünya özelliği gösterdiği varsayımı kaldırılarak *"küçük dünya özelliği açısından incelenmeye değer ağ yapısı"* biçiminde temkinli ifade edilmiştir.
 
 ## 1. Yönetici Özeti ve Temel Bulgular
 
@@ -25,7 +28,7 @@ Bu çalışmanın temel amacı, kullanıcıların müzik dinleme geçmişlerine 
 | **Kullanıcı Başına Ort. Benzersiz Sanatçı** | **49,0666** | Medyan = 50,0; kullanıcıların **%96,67**'si tam 50 sanatçıya sahip |
 | **Kullanıcı Başına Ort. Toplam Dinleme** | **36.566,58** | Medyan = 21.573; maks = 480.039 |
 | **Kullanıcı Başına Ort. Arkadaş Sayısı** | **13,4429** | Medyan = 6,0; min = 1 (izole kullanıcı = 0), maks = 119 |
-| **Sosyal Homofili Artışı (Friend / Random Lift)** | **4,33×** | Arkadaşlar rastgele çiftlere kıyasla 4,33× daha yüksek sanatçı benzerliğine sahip (`p < 1e-300`) |
+| **Sosyal Homofili Artışı (Betimsel Lift)** | **4,33×** | Betimsel bulgu: arkadaşlar ortalama 4,33× daha yüksek Jaccard benzerliğine sahip *(çiftler bağımlı olduğundan standart p-değeri kesin kanıt değildir)* |
 
 ## 2. Kullanılan Antigravity Modeli ve Ajan Stratejisi
 
@@ -156,7 +159,7 @@ Sosyal ağ dosyası (`user_friends.dat`), **yönlü / çift yönlü olma** durum
 
 1. **Kesin Çift Yönlülük (Simetri) Doğrulaması:** Dosyada toplam **25.434** `(userID, friendID)` satırı bulunmaktadır. Her `(u, v)` kaydının ters yönlü `(v, u)` karşılığı mevcuttur (`asymmetric_directed_edges = 0`, `self_loops = 0`, **`reciprocity = 1,0000`**). Dolayısıyla arkadaşlık ilişkileri **tamamen çift yönlü (yönsüz)** bir graf oluşturur ve benzersiz yönsüz kenar sayısı tam olarak **12.717** (`25.434 / 2`) olarak doğrulanmıştır.
 2. **Tam Sosyal Kapsama:** Dinleme geçmişi bulunan 1.892 kullanıcının tamamının en az 1 arkadaşı vardır (`0 arkadaşlı / izole kullanıcı = 0`). Kullanıcı başına arkadaş sayısı ortalama **13,4429**, medyan **6,0**, standart sapma **17,31**, minimum **1** ve maksimum **119**'dur.
-3. **Bağlı Bileşenler ve Küçük Dünya (Small-World) Özelliği:** Sosyal graf **20** bağlı bileşenden oluşmaktadır. En büyük bağlı bileşen (giant component) **1.843** kullanıcıyı (**%97,41**) kapsamaktadır; kalan 19 küçük bileşende toplam 49 kullanıcı (boyutlar: `[7, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]`) bulunmaktadır. Dev bileşende ortalama en kısa yol uzunluğu **3,5186**, çap (diameter) **9**, ortalama yerel kümelenme katsayısı **0,1865**, küresel geçişkenlik **0,1338** ve toplam üçgen sayısı **19.690** olarak hesaplanmıştır.
+3. **Bağlı Bileşenler ve Küçük Dünya Özelliği Açısından Yapısal Gözlemler:** Sosyal graf **20** bağlı bileşenden oluşmaktadır. En büyük bağlı bileşen (giant component) **1.843** kullanıcıyı (**%97,41**) kapsamaktadır; kalan 19 küçük bileşende toplam 49 kullanıcı (boyutlar: `[7, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]`) bulunmaktadır. Dev bileşende ortalama en kısa yol uzunluğu **3,5186**, çap (diameter) **9**, ortalama yerel kümelenme katsayısı **0,1865**, küresel geçişkenlik **0,1338** ve toplam üçgen sayısı **19.690** olarak hesaplanmıştır. Görece kısa ortalama yol uzunluğu (`3,5186`) ve gözlenen kümelenme düzeyi (`0,1865`), bu ağı **küçük dünya özelliği açısından incelenmeye değer bir ağ yapısı** olarak öne çıkarmaktadır; ancak bu iki ölçüm tek başına küçük dünya özelliğini kanıtlamaz. Küçük dünya özelliğinin istatistiksel olarak doğrulanabilmesi için aynı düğüm ve kenar sayısına (veya aynı derece dağılımına) sahip rastgele ağ referans modelleriyle (ör. Erdős–Rényi veya konfigürasyon modeli) karşılaştırma yapılması gereklidir; bu aşamada ek rastgele ağ benzetimi yapılmamıştır.
 4. **Derece Assortativitesi:** `r = +0,1114` değeri, insan sosyal ağlarına özgü biçimde yüksek dereceli kullanıcıların yine görece yüksek dereceli kullanıcılarla arkadaş olma eğilimi gösterdiğini doğrulamaktadır.
 
 ![Şekil 5: Sosyal Ağ Derece Dağılımı ve Topoloji Özeti](../../results/figures/05_social_network_degree_distribution.png)
@@ -208,19 +211,24 @@ Sosyal ağ dosyası (`user_friends.dat`), **yönlü / çift yönlü olma** durum
 
 ### Yöntem 3 — Socially Enhanced Matrix Factorization
 
-Üçüncü yöntemin teorik gerekçesini *herhangi bir öneri modeli eğitmeden* betimsel olarak sınamak amacıyla, tüm **12.717 gerçek arkadaş çifti** ile sabit rastgele tohum (`seed = 42`) kullanılarak örneklenen **12.717 rastgele arkadaş olmayan çift** arasındaki dinlenen sanatçı kümesi benzerliği karşılaştırılmıştır:
+Üçüncü yöntemin teorik motivasyonunu *herhangi bir öneri modeli eğitmeden* **betimsel (descriptive)** düzeyde incelemek amacıyla, tüm **12.717 gerçek arkadaş çifti** ile sabit rastgele tohum (`seed = 42`) kullanılarak örneklenen **12.717 rastgele arkadaş olmayan çift** arasındaki dinlenen sanatçı kümesi benzerliği karşılaştırılmıştır:
 
-- **Arkadaş Çiftleri Ortalama Jaccard Benzerliği:** `0,1026` (medyan `0,0870`)
-- **Rastgele Çiftler Ortalama Jaccard Benzerliği:** `0,0237` (medyan `0,0101`)
-- **Sosyal Homofili Artışı (Lift):** Arkadaşlar müzik zevki açısından rastgele kullanıcılara göre ortalama **4,33 kat** daha benzerdir (tek yönlü Mann-Whitney U testi: `U = 134.372.073`, **`p < 1e-300`**).
-- **Ortak Sanatçı Sayısı:** Arkadaş çiftleri ortalama **8,75** (medyan 8) ortak sanatçı paylaşırken, rastgele çiftler yalnızca **2,16** sanatçı paylaşmaktadır. Arkadaş çiftlerinin **%92,15**'inde en az 1 ortak sanatçı vardır (rastgele çiftlerde %56,16).
-- **Arkadaş Havuzu Kapsama Oranı:** Kullanıcıların **%97,94**'inin (`1.853 / 1.892`) dinlediği sanatçılardan en az biri arkadaşları tarafından da dinlenmektedir; ortalama olarak bir kullanıcının dinlediği sanatçıların **%44,11**'i (medyan **%42,00**) doğrudan arkadaşlarının dinleme geçmişinde yer almaktadır.
-- **Aktivite–Bağlantı İlişkisi:** Arkadaş sayısı ile kullanıcının toplam dinleme hacmi arasında pozitif ve anlamlı bir Spearman korelasyonu vardır (`ρ = +0,2521`, `p = 8,30 × 10⁻²⁹`).
-- **Sonuç:** Veri setinde %100 sosyal kapsama, %100 çift yönlü arkadaşlık yapısı ve istatistiksel olarak çok güçlü bir müzik homofilisi bulunduğundan **Yöntem 3 için son derece uygundur**. Ancak 203 kullanıcının (%10,73) yalnızca 1 arkadaşı olduğu ve MF skoru ile Sosyal skor farklı ölçeklere sahip olacağı için, `FinalScore(u,i) = α · MFScore(u,i) + (1 - α) · SocialScore(u,i)` birleştirmesinde her iki skorun kullanıcı bazlı tutarlı normalizasyonu ve `α` parametresinin doğrulama seti/deneysel tarama ile gerekçelendirilmesi zorunludur.
+- **Arkadaş Çiftleri Jaccard Benzerliği (Betimsel):** Ortalama `0,1026`, medyan `0,0870`
+- **Rastgele Çiftler Jaccard Benzerliği (Betimsel):** Ortalama `0,0237`, medyan `0,0101`
+- **Betimsel Sosyal Homofili Artışı (Lift):** Arkadaş çiftleri, rastgele arkadaş olmayan çiftlere kıyasla ortalama **4,33 kat** daha yüksek sanatçı Jaccard benzerliği sergilemektedir.
+- **Ortak Sanatçı Sayısı (Betimsel):** Arkadaş çiftleri ortalama **8,75** (medyan 8) ortak sanatçı paylaşırken, rastgele çiftler yalnızca **2,16** sanatçı paylaşmaktadır. Arkadaş çiftlerinin **%92,15**'inde en az 1 ortak sanatçı vardır (rastgele çiftlerde %56,16).
+- **Arkadaş Havuzu Kapsama Oranı (Betimsel):** Kullanıcıların **%97,94**'inin (`1.853 / 1.892`) dinlediği sanatçılardan en az biri arkadaşları tarafından da dinlenmektedir; ortalama olarak bir kullanıcının dinlediği sanatçıların **%44,11**'i (medyan **%42,00**) doğrudan arkadaşlarının dinleme geçmişinde yer almaktadır.
+- **Aktivite–Bağlantı İlişkisi (Kullanıcı Düzeyi):** Kullanıcı bazında arkadaş sayısı ile toplam dinleme hacmi arasında pozitif yönlü Spearman sıra korelasyonu gözlenmiştir (`ρ = +0,2521`, `p = 8,30 × 10⁻²⁹`).
 
-![Şekil 6: Sosyal Homofili Kanıtı ve Dosyalar Arası ID Tutarlılığı](../../results/figures/06_social_homophily_and_id_consistency.png)
+#### İstatistiksel Çıkarım Çekincesi (Bağımsızlık Varsayımı)
 
-*Şekil 6: Arkadaş çiftleri ile rastgele çiftler arasındaki sanatçı Jaccard benzerliği (sol) ve dosyalar arası ID eşleşme/yetim kayıt denetimi (sağ).*
+- **Bağımsız Gözlem Varsayımı İhlali:** Keşifsel kodda hesaplanan tek yönlü Mann–Whitney U testi (`U = 134.372.073`, `p < 1e-300`), tüm çiftlerin birbirinden bağımsız gözlemler olduğu varsayımına dayanmaktadır. Oysa sosyal ağda aynı kullanıcı birden fazla arkadaşlık çiftinde (en yüksek dereceli kullanıcılarda 119 çifte kadar) tekrar yer almaktadır. Bu düğüm-düzeyi bağımlılık (dyadic dependence) nedeniyle standart Mann–Whitney U p-değeri **kesin istatistiksel kanıt olarak değerlendirilmemelidir**.
+- **İleride Araştırılması Gereken Daha Sağlam Yöntemler:** Kullanıcı bağımlılığını dikkate alan istatistiksel çıkarım için ilerleyen aşamalarda (i) **ağ/etiket permütasyon testi** (ör. QAP / düğüm permütasyonu), (ii) **düğüm düzeyinde (node-level / cluster) bootstrap** veya (iii) **kullanıcı düzeyinde eşleştirilmiş özet istatistik testi** (her kullanıcı için kendi arkadaşlarıyla ortalama benzerliği ile rastgele kullanıcılarla ortalama benzerliği arasındaki farkların incelenmesi) yöntemleri araştırılmalıdır. Mevcut Aşama 1 kodları (`src/data_inspection.py`) bu bağımlılık-duyarlı testleri içermemektedir; bu revizyonda yeni veya doğrulanmamış bir istatistiksel test sonucu üretilmemiştir.
+- **Yöntem 3 Uygunluk Sonucu:** Veri setinde %100 sosyal kapsama, %100 çift yönlü arkadaşlık yapısı ve betimsel düzeyde belirgin bir sanatçı örtüşmesi (4,33× Jaccard artışı; ortalama %44,11 arkadaş havuzu kapsaması) bulunduğundan **Yöntem 3 deneysel olarak incelenmeye son derece uygundur**. Ancak 203 kullanıcının (%10,73) yalnızca 1 arkadaşı olduğu ve MF skoru ile Sosyal skor farklı ölçeklere sahip olacağı için, `FinalScore(u,i) = α · MFScore(u,i) + (1 - α) · SocialScore(u,i)` birleştirmesinde her iki skorun kullanıcı bazlı tutarlı normalizasyonu ve `α` parametresinin doğrulama seti/deneysel tarama ile gerekçelendirilmesi zorunludur.
+
+![Şekil 6: Betimsel Sosyal Homofili Karşılaştırması ve Dosyalar Arası ID Tutarlılığı](../../results/figures/06_social_homophily_and_id_consistency.png)
+
+*Şekil 6: Arkadaş çiftleri ile rastgele çiftler arasındaki betimsel sanatçı Jaccard benzerliği (sol) ve dosyalar arası ID eşleşme/yetim kayıt denetimi (sağ). Not: Grafik kutusundaki `Mann-Whitney U: p < 1e-300` değeri bağımsız gözlem varsayımına dayanan ham çift-bazlı hesaplamayı gösterir ve düğüm bağımlılığı nedeniyle kesin istatistiksel kanıt olarak yorumlanmamalıdır.*
 
 ## 10. Veri Setinin Olası Sınırlılıkları
 
