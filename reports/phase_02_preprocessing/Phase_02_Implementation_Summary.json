@@ -1,0 +1,409 @@
+{
+  "phase": "phase_02_preprocessing",
+  "document_type": "implementation_report",
+  "phase_title": "Veri Ön İşleme ve Veri Seti Hazırlığı Uygulaması (Last.fm HetRec 2011)",
+  "status": "completed",
+  "executed_in_google_colab": true,
+  "generated_at_utc": "2026-12-05T16:57:12.098452+00:00",
+  "project": {
+    "name": "Socially Enhanced Music Recommendation Using Matrix Factorization",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "model_and_agent_selection": {
+    "primary_model": "Gemini 4 Neon (High Reasoning / Yüksek Akıl Yürütme)",
+    "qa_agent": "Research/QA Engineer — Read-Only (bağımsız tutarlılık, sızıntı ve Colab çıktı denetimi)"
+  },
+  "colab_execution": {
+    "colab_drive_url": "https://colab.research.google.com/drive/1EzzJ3mUR3qhskOXrNUk8UmQ-Bsb9TOFM",
+    "colab_github_url": "https://colab.research.google.com/github/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation/blob/main/notebooks/Phase_02_Data_Preprocessing.ipynb",
+    "drive_persistent_artifacts_url": "https://drive.google.com/drive/folders/1vmffBNIesyXf3_23QNH2wM0HveOHXFvl",
+    "notebook_path_in_repo": "notebooks/Phase_02_Data_Preprocessing.ipynb",
+    "cell_execution_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "runtime_environment": {
+      "in_google_colab": true,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "cpu_count": 2,
+      "numpy_version": "2.4.6",
+      "pandas_version": "2.2.3",
+      "scipy_version": "1.16.3",
+      "pytest_version": "8.4.2",
+      "project_root": "/content/Socially-Enhanced-Music-Recommendation",
+      "git_commit_short": "ac21231",
+      "drive_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts"
+    },
+    "cross_platform_bit_exact_match_with_local": true
+  },
+  "deviations_from_approved_plan": [],
+  "phase02_metadata": {
+    "phase": "phase_02_preprocessing",
+    "generated_at_utc": "2026-12-05T16:53:27.168183+00:00",
+    "reproducibility": {
+      "base_random_seed": 42,
+      "outer_seed_formula": "42 + original_userID",
+      "inner_val_seed_formula": "10042 + original_userID",
+      "uses_global_rng": false,
+      "min_user_interactions": 5,
+      "outer_test_ratio": 0.2,
+      "inner_val_ratio": 0.2,
+      "weight_transformation": "np.log1p(weight) = ln(1 + weight)",
+      "outer_test_untouched_in_vocab_and_val": true
+    },
+    "raw_validation": {
+      "files_loaded": [
+        "artists.dat",
+        "user_artists.dat",
+        "user_friends.dat"
+      ],
+      "raw_counts": {
+        "artists_rows": 17632,
+        "user_artists_rows": 92834,
+        "user_friends_directed_rows": 25434,
+        "user_friends_undirected_edges": 12717,
+        "distinct_users_in_user_artists": 1892,
+        "distinct_users_in_user_friends": 1892,
+        "distinct_artists_in_user_artists": 17632,
+        "total_raw_play_count_sum": 69183975,
+        "min_original_user_id": 2,
+        "max_original_user_id": 2100,
+        "min_original_artist_id": 1,
+        "max_original_artist_id": 18745
+      },
+      "integrity_checks": {
+        "user_artists_missing_values": 0,
+        "user_friends_missing_values": 0,
+        "duplicate_user_artist_pairs": 0,
+        "duplicate_user_friend_pairs": 0,
+        "non_positive_weights": 0,
+        "self_loops": 0,
+        "asymmetric_friendship_edges": 0,
+        "friendship_strictly_symmetric": true,
+        "users_match_100pct_between_listening_and_friends": true,
+        "artists_match_100pct_between_catalog_and_listening": true
+      },
+      "documented_anomalies": {
+        "artists_empty_pictureURL_count": 444,
+        "artists_empty_pictureURL_handling": "Retained all artist rows; pictureURL is unused in modeling.",
+        "artists_casefolded_name_variants_count": 12,
+        "artists_casefolded_name_variants_handling": "Preserved original artistIDs without merging for strict traceability."
+      }
+    },
+    "user_filtering": {
+      "min_interactions_threshold": 5,
+      "users_before_filtering": 1892,
+      "users_retained": 1877,
+      "users_excluded": 15,
+      "users_retained_pct": 99.2072,
+      "users_excluded_pct": 0.7928,
+      "interactions_before_filtering": 92834,
+      "interactions_after_filtering": 92801,
+      "interactions_removed": 33,
+      "distinct_artists_before_filtering": 17632,
+      "distinct_artists_after_filtering": 17617,
+      "excluded_user_ids_and_counts": {
+        "112": 1,
+        "188": 2,
+        "374": 4,
+        "615": 1,
+        "1013": 1,
+        "1266": 3,
+        "1307": 1,
+        "1334": 4,
+        "1603": 1,
+        "1611": 4,
+        "1634": 4,
+        "1731": 1,
+        "1758": 1,
+        "1893": 4,
+        "2085": 1
+      }
+    },
+    "outer_split": {
+      "base_seed": 42,
+      "seed_formula": "42 + original_userID",
+      "uses_global_rng": false,
+      "test_ratio_target": 0.2,
+      "rounding_rule": "max(1, min(n_u - 1, floor(test_ratio * n_u + 0.5)))",
+      "num_users": 1877,
+      "train_interactions": 74239,
+      "test_interactions": 18562,
+      "actual_train_ratio_pct": 79.9981,
+      "actual_test_ratio_pct": 20.0019,
+      "min_train_per_user": 4,
+      "max_train_per_user": 40,
+      "min_test_per_user": 1,
+      "max_test_per_user": 10,
+      "overlap_pairs": 0
+    },
+    "inner_validation_split": {
+      "base_seed": 10042,
+      "seed_formula": "10042 + original_userID",
+      "uses_global_rng": false,
+      "test_ratio_target": 0.2,
+      "rounding_rule": "max(1, min(n_u - 1, floor(test_ratio * n_u + 0.5)))",
+      "num_users": 1877,
+      "train_interactions": 59391,
+      "test_interactions": 14848,
+      "actual_train_ratio_pct": 79.9997,
+      "actual_test_ratio_pct": 20.0003,
+      "min_train_per_user": 3,
+      "max_train_per_user": 32,
+      "min_test_per_user": 1,
+      "max_test_per_user": 8,
+      "overlap_pairs": 0
+    },
+    "warm_cold_statistics": {
+      "outer_test": {
+        "total_test_interactions": 18562,
+        "warm_test_interactions": 16127,
+        "warm_test_interactions_pct": 86.8818,
+        "cold_test_interactions": 2435,
+        "cold_test_interactions_pct": 13.1182,
+        "distinct_test_artists_total": 6459,
+        "distinct_test_artists_warm": 4146,
+        "distinct_test_artists_cold": 2313,
+        "distinct_test_artists_cold_pct": 35.8105,
+        "users_with_at_least_1_cold_test_item": 1076,
+        "users_with_0_warm_test_items_excluded_from_primary_eval": 2,
+        "outer_eval_users_count": 1875,
+        "outer_eval_users_with_lt_10_warm_items": 1097,
+        "outer_eval_users_with_eq_10_warm_items": 778,
+        "mean_warm_test_items_per_eval_user": 8.6011,
+        "median_warm_test_items_per_eval_user": 9.0,
+        "theoretical_max_precision_at_10_warm": 0.8601
+      },
+      "inner_validation": {
+        "total_val_interactions": 14848,
+        "warm_val_interactions": 12747,
+        "warm_val_interactions_pct": 85.8499,
+        "cold_val_interactions": 2101,
+        "cold_val_interactions_pct": 14.1501,
+        "users_with_0_warm_val_items_excluded_from_val_eval": 5,
+        "val_eval_users_count": 1872,
+        "mean_warm_val_items_per_eval_user": 6.8093
+      }
+    },
+    "friendship_network_after_filtering": {
+      "active_users": 1877,
+      "raw_directed_edges_before_filter": 25434,
+      "active_directed_edges": 25218,
+      "active_undirected_edges": 12609,
+      "edges_dropped_due_to_user_filter": 108,
+      "self_loops_removed": 0,
+      "is_symmetric": true,
+      "zero_diagonal_verified": true,
+      "graph_density": 0.007162,
+      "connected_components_count": 23,
+      "giant_component_nodes": 1824,
+      "giant_component_pct": 97.1763,
+      "degree_min": 0,
+      "degree_median": 6.0,
+      "degree_mean": 13.4353,
+      "degree_max": 118,
+      "users_with_0_active_friends": 2,
+      "users_with_1_to_3_active_friends": 595,
+      "users_with_4_to_15_active_friends": 777,
+      "users_with_16_plus_active_friends": 503,
+      "active_users_with_usable_outer_social_signal": 1875,
+      "active_users_without_usable_outer_social_signal": 2,
+      "active_users_with_usable_subtrain_social_signal": 1875,
+      "active_users_without_usable_subtrain_social_signal": 2,
+      "outer_eval_c3_subgroups": {
+        "1-3_friends": 593,
+        "4-15_friends": 777,
+        "16+_friends": 503,
+        "no_usable_social_signal": 2
+      }
+    },
+    "matrices": {
+      "outer_train_matrix_log1p": {
+        "name": "outer_train_matrix_log1p",
+        "shape": [
+          1877,
+          15304
+        ],
+        "nnz": 74239,
+        "density_pct": 0.2584,
+        "sparsity_pct": 99.7416,
+        "csr_memory_kb": 877.32,
+        "min_nonzero_value": 0.693147,
+        "median_nonzero_value": 5.560682,
+        "mean_nonzero_value": 5.487263,
+        "max_nonzero_value": 12.77337
+      },
+      "subtrain_matrix_log1p": {
+        "name": "subtrain_matrix_log1p",
+        "shape": [
+          1877,
+          13310
+        ],
+        "nnz": 59391,
+        "density_pct": 0.2377,
+        "sparsity_pct": 99.7623,
+        "csr_memory_kb": 703.32,
+        "min_nonzero_value": 0.693147,
+        "median_nonzero_value": 5.556828,
+        "mean_nonzero_value": 5.487756,
+        "max_nonzero_value": 12.77337
+      },
+      "friendship_adj_matrix": {
+        "name": "friendship_adj_matrix",
+        "shape": [
+          1877,
+          1877
+        ],
+        "nnz": 25218,
+        "density_pct": 0.7158,
+        "sparsity_pct": 99.2842,
+        "csr_memory_kb": 302.86,
+        "min_nonzero_value": 1.0,
+        "median_nonzero_value": 1.0,
+        "mean_nonzero_value": 1.0,
+        "max_nonzero_value": 1.0
+      },
+      "friendship_row_norm_matrix": {
+        "name": "friendship_row_norm_matrix",
+        "shape": [
+          1877,
+          1877
+        ],
+        "nnz": 25218,
+        "density_pct": 0.7158,
+        "sparsity_pct": 99.2842,
+        "csr_memory_kb": 302.86,
+        "min_nonzero_value": 0.008475,
+        "median_nonzero_value": 0.033333,
+        "mean_nonzero_value": 0.074352,
+        "max_nonzero_value": 1.0
+      }
+    },
+    "saved_artifacts": [
+      "user_id_mapping.csv",
+      "artist_id_mapping_outer_train.csv",
+      "artist_id_mapping_subtrain.csv",
+      "warm_cold_artists_outer_test.csv",
+      "outer_train_interactions.csv",
+      "outer_test_interactions.csv",
+      "subtrain_interactions.csv",
+      "val_interactions.csv",
+      "friends_active.csv",
+      "outer_train_matrix_log1p.npz",
+      "subtrain_matrix_log1p.npz",
+      "friendship_adj_matrix.npz",
+      "friendship_row_norm_matrix.npz",
+      "id_mappings.json",
+      "phase02_metadata.json"
+    ]
+  },
+  "test_results_colab": {
+    "status": "PASSED",
+    "total": 22,
+    "passed": 22,
+    "failed": 0,
+    "phase_01_tests_passed": 8,
+    "phase_02_tests_passed": 14,
+    "duration": "21.15s",
+    "command": "python3 -m pytest -v (Google Colab CPU)",
+    "executed_tests": [
+      "tests/test_dataset_inspection.py::test_raw_files_exist_and_unmodified",
+      "tests/test_dataset_inspection.py::test_raw_table_row_counts_match_official_readme",
+      "tests/test_dataset_inspection.py::test_core_user_artist_and_play_count_metrics",
+      "tests/test_dataset_inspection.py::test_missing_values_and_duplicates_audit",
+      "tests/test_dataset_inspection.py::test_friendship_graph_is_strictly_bidirectional",
+      "tests/test_dataset_inspection.py::test_cross_file_id_consistency",
+      "tests/test_dataset_inspection.py::test_social_homophily_signal_is_positive",
+      "tests/test_dataset_inspection.py::test_generated_outputs_exist_and_are_consistent",
+      "tests/test_preprocessing.py::test_k1_user_filtering_matches_phase01_findings",
+      "tests/test_preprocessing.py::test_no_outer_train_test_overlap",
+      "tests/test_preprocessing.py::test_no_val_outer_test_overlap_and_subtrain_val_disjoint",
+      "tests/test_preprocessing.py::test_no_outer_test_or_val_leakage_in_training_vocabularies",
+      "tests/test_preprocessing.py::test_no_duplicate_interactions_after_preprocessing",
+      "tests/test_preprocessing.py::test_user_and_artist_index_mappings_exact",
+      "tests/test_preprocessing.py::test_sparse_matrix_dimensions_and_log1p_values",
+      "tests/test_preprocessing.py::test_friendship_matrix_symmetry_and_no_self_loops",
+      "tests/test_preprocessing.py::test_friendship_row_normalization_for_users_with_friends",
+      "tests/test_preprocessing.py::test_zero_rows_for_users_without_usable_friends_real_and_synthetic",
+      "tests/test_preprocessing.py::test_split_reproducibility_and_row_order_invariance",
+      "tests/test_preprocessing.py::test_consistent_eval_users_and_candidate_policies",
+      "tests/test_preprocessing.py::test_warm_and_cold_start_classification_exact",
+      "tests/test_preprocessing.py::test_saved_artifacts_exist_and_reload_cleanly"
+    ]
+  },
+  "key_edge_cases_documented": {
+    "isolated_active_users_after_k1": [
+      1355,
+      1518
+    ],
+    "outer_test_zero_warm_users_excluded_from_primary_eval": [
+      745,
+      1847
+    ],
+    "val_zero_warm_users_excluded_from_val_eval": [
+      467,
+      745,
+      1499,
+      1882,
+      2095
+    ],
+    "warm_precision_at_10_theoretical_ceiling": 0.8601
+  },
+  "limitations_for_later_phases": [
+    "1,097 of 1,875 primary outer eval users have < 10 warm test artists (mean 8.6011), capping warm Precision@10 at 0.8601.",
+    "13.12% of outer test interactions (2,435 interactions across 2,313 artists) are item cold-start; secondary unfiltered test-set reporting is required in Phase 6.",
+    "2 active users (1355, 1518) have 0 active friends after K1 filtering and fall back to Method 2 MF ranking under Method 3 (alpha > 0).",
+    "593 outer eval users (31.63%) belong to the 1-3 friends subgroup where row-normalized social signals carry higher sampling variance (tracked via C3 subgroup analysis).",
+    "50-artist per-user right-censoring and absence of listening timestamps remain structural dataset boundaries."
+  ],
+  "generated_files": {
+    "code": [
+      "src/config.py",
+      "src/preprocessing.py",
+      "scripts/run_phase02_preprocessing.py"
+    ],
+    "tests": [
+      "tests/test_preprocessing.py"
+    ],
+    "notebook": [
+      "notebooks/Phase_02_Data_Preprocessing.ipynb"
+    ],
+    "reports": [
+      "reports/phase_02_preprocessing/Phase_02_Implementation_Report.md",
+      "reports/phase_02_preprocessing/Phase_02_Implementation_Report.docx",
+      "reports/phase_02_preprocessing/Phase_02_Implementation_Summary.json"
+    ],
+    "prepared_artifacts_local_and_drive_gitignored": [
+      "user_id_mapping.csv",
+      "artist_id_mapping_outer_train.csv",
+      "artist_id_mapping_subtrain.csv",
+      "warm_cold_artists_outer_test.csv",
+      "outer_train_interactions.csv",
+      "outer_test_interactions.csv",
+      "subtrain_interactions.csv",
+      "val_interactions.csv",
+      "friends_active.csv",
+      "outer_train_matrix_log1p.npz",
+      "subtrain_matrix_log1p.npz",
+      "friendship_adj_matrix.npz",
+      "friendship_row_norm_matrix.npz",
+      "id_mappings.json",
+      "phase02_metadata.json"
+    ]
+  },
+  "next_steps": [
+    "Kullanıcı ve ChatGPT'nin Aşama 2 Uygulama Raporu ile Google Colab defterini inceleyip onaylamasını beklemek",
+    "Onay sonrası Aşama 3: Popularity-Based Recommendation (K4 — unique_listeners_train) uygulamasını geliştirmek"
+  ]
+}
