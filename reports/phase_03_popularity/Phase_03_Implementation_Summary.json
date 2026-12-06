@@ -1,0 +1,609 @@
+{
+  "phase": "phase_03_popularity",
+  "document_type": "implementation_report",
+  "phase_title": "Popülerlik Tabanlı Öneri Taban Çizgisi Uygulaması ve Değerlendirmesi (Yöntem 1 — K4)",
+  "status": "completed",
+  "executed_in_google_colab": true,
+  "generated_at_utc": "2026-12-06T12:21:56.471968+00:00",
+  "colab_execution_timestamp_utc": "2026-12-06T12:06:04.864353+00:00",
+  "project": {
+    "name": "Socially Enhanced Music Recommendation Using Matrix Factorization",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "model_and_agent_selection": {
+    "primary_model": "Gemini 4 Neon (High Reasoning / Yüksek Akıl Yürütme)",
+    "qa_agent": "Research/QA Engineer — Read-Only (bağımsız metodoloji, sızıntı ve Colab çıktı denetimi)"
+  },
+  "colab_execution": {
+    "colab_drive_url": "https://colab.research.google.com/drive/1XK5Cunef_hjqbF_Wq1cO-89zwX3zzFyT",
+    "colab_github_url": "https://colab.research.google.com/github/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation/blob/main/notebooks/Phase_03_Popularity_Baseline.ipynb",
+    "drive_phase02_input_artifacts_url": "https://drive.google.com/drive/folders/1vmffBNIesyXf3_23QNH2wM0HveOHXFvl",
+    "drive_phase03_output_artifacts_url": "https://drive.google.com/drive/folders/1gmzm_ABNzBMJEyp0R2Efd9z_gSQQx3Gv",
+    "notebook_path_in_repo": "notebooks/Phase_03_Popularity_Baseline.ipynb",
+    "cell_execution_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cell_errors_count": 0,
+    "runtime_environment": {
+      "in_google_colab": true,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "cpu_count": 2,
+      "gpu_available": false,
+      "gpu_info": "None (CPU runtime — GPU not required for popularity baseline)",
+      "numpy_version": "2.4.6",
+      "pandas_version": "2.2.3",
+      "scipy_version": "1.16.3",
+      "pytest_version": "8.4.2",
+      "project_root": "/content/Socially-Enhanced-Music-Recommendation",
+      "git_commit_short": "8d10f59",
+      "phase02_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts",
+      "phase03_output_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_03_popularity"
+    },
+    "cross_platform_rank_and_metric_exact_match_with_local": true,
+    "cross_platform_note": "All 15,304 artist ranks, all 18,750 Top-10 recommendations, and every primary/C3/secondary metric matched 100% identically between Google Colab (Linux/Python 3.13.18/NumPy 2.4.6) and local Windows (Python 3.12.16/NumPy 2.5.5). Only 3 mathematically equivalent 2-listener log1p sum pairs differed by 1 ULP in libm (tie-count 8,831 on Colab vs 8,825 on Windows) with 0 rank differences."
+  },
+  "follows_approved_phase02_plan_v2_0": true,
+  "deviations_from_approved_plan": [],
+  "dataset_and_split": {
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "phase02_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts",
+    "phase02_consumed_files": [
+      "outer_train_interactions.csv",
+      "outer_test_interactions.csv",
+      "user_id_mapping.csv",
+      "artist_id_mapping_outer_train.csv",
+      "warm_cold_artists_outer_test.csv",
+      "id_mappings.json",
+      "phase02_metadata.json"
+    ],
+    "phase02_reproducibility": {
+      "base_random_seed": 42,
+      "outer_seed_formula": "42 + original_userID",
+      "inner_val_seed_formula": "10042 + original_userID",
+      "uses_global_rng": false,
+      "min_user_interactions": 5,
+      "outer_test_ratio": 0.2,
+      "inner_val_ratio": 0.2,
+      "weight_transformation": "np.log1p(weight) = ln(1 + weight)",
+      "outer_test_untouched_in_vocab_and_val": true
+    },
+    "active_users_total": 1877,
+    "primary_eval_users_count": 1875,
+    "outer_train_interactions": 74239,
+    "outer_test_interactions": 18562,
+    "outer_train_artist_vocab_size": 15304,
+    "phase02_consumed_artifact_sha256": {
+      "outer_train_interactions.csv": "4e15b7e07e2909598c72f806227b2c5a2a6e6be19321f80248a4d1573bb92332",
+      "outer_test_interactions.csv": "b19c2b648a4ee300059127f78d5d396597def4b3b0257bbf54b00cb0386f9d8b",
+      "user_id_mapping.csv": "025cf7801d4609399ee01a73e1b39cc8934738df1e424419576e3bb5ea7efd53",
+      "artist_id_mapping_outer_train.csv": "082fe6ba104a93feb7f306dad303a4209b5b3396ef55d2db51c595f74cec0bf5",
+      "warm_cold_artists_outer_test.csv": "a9c863fca2fbac7d23295e80368d97e42050ef2e512a17ef46c863986dc1a6ec",
+      "id_mappings.json": "6423b8fa267d98d388247dd725407bffe10dc9ab274704bf412d990174259750",
+      "phase02_metadata.json": "7d9719b1213bf32111da5f5ae89bcadcd3b2fe07073a5db779a68f4e78640291"
+    }
+  },
+  "method_configuration": {
+    "data_source": "outer_train_interactions.csv ONLY",
+    "primary_ranking_criterion": "unique_listeners_train (descending)",
+    "first_tie_breaker": "sum(log1p(play_count)) across outer_train (descending)",
+    "second_tie_breaker": "artist_idx (ascending)",
+    "candidate_vocabulary": "I_train (outer-training artist vocabulary only, 15,304 artists)",
+    "training_history_excluded": true,
+    "top_k": 10,
+    "deterministic": true,
+    "uses_validation_or_test_for_ranking": false
+  },
+  "popularity_tie_structure": {
+    "total_ranked_artists": 15304,
+    "distinct_listener_count_levels": 167,
+    "artists_tied_on_unique_listeners": 15234,
+    "artists_tied_on_listeners_and_log1p_needing_artist_idx": 8831,
+    "max_unique_listeners_train": 479,
+    "min_unique_listeners_train": 1,
+    "median_unique_listeners_train": 1.0
+  },
+  "top_20_popular_artists_outer_train": [
+    {
+      "popularity_rank": 1,
+      "artist_idx": 82,
+      "original_artistID": 89,
+      "artist_name": "Lady Gaga",
+      "unique_listeners_train": 479,
+      "sum_log1p_weight": 3079.27051,
+      "sum_raw_weight": 969441
+    },
+    {
+      "popularity_rank": 2,
+      "artist_idx": 269,
+      "original_artistID": 289,
+      "artist_name": "Britney Spears",
+      "unique_listeners_train": 431,
+      "sum_log1p_weight": 2949.949433,
+      "sum_raw_weight": 1797107
+    },
+    {
+      "popularity_rank": 3,
+      "artist_idx": 210,
+      "original_artistID": 227,
+      "artist_name": "The Beatles",
+      "unique_listeners_train": 396,
+      "sum_log1p_weight": 2453.399749,
+      "sum_raw_weight": 551029
+    },
+    {
+      "popularity_rank": 4,
+      "artist_idx": 268,
+      "original_artistID": 288,
+      "artist_name": "Rihanna",
+      "unique_listeners_train": 389,
+      "sum_log1p_weight": 2449.996205,
+      "sum_raw_weight": 822323
+    },
+    {
+      "popularity_rank": 5,
+      "artist_idx": 280,
+      "original_artistID": 300,
+      "artist_name": "Katy Perry",
+      "unique_listeners_train": 378,
+      "sum_log1p_weight": 2313.066312,
+      "sum_raw_weight": 428171
+    },
+    {
+      "popularity_rank": 6,
+      "artist_idx": 60,
+      "original_artistID": 67,
+      "artist_name": "Madonna",
+      "unique_listeners_train": 347,
+      "sum_log1p_weight": 2183.504737,
+      "sum_raw_weight": 725154
+    },
+    {
+      "popularity_rank": 7,
+      "artist_idx": 313,
+      "original_artistID": 333,
+      "artist_name": "Avril Lavigne",
+      "unique_listeners_train": 334,
+      "sum_log1p_weight": 1975.762246,
+      "sum_raw_weight": 416705
+    },
+    {
+      "popularity_rank": 8,
+      "artist_idx": 272,
+      "original_artistID": 292,
+      "artist_name": "Christina Aguilera",
+      "unique_listeners_train": 331,
+      "sum_log1p_weight": 2185.836059,
+      "sum_raw_weight": 901561
+    },
+    {
+      "popularity_rank": 9,
+      "artist_idx": 173,
+      "original_artistID": 190,
+      "artist_name": "Muse",
+      "unique_listeners_train": 328,
+      "sum_log1p_weight": 1905.6893,
+      "sum_raw_weight": 403697
+    },
+    {
+      "popularity_rank": 10,
+      "artist_idx": 475,
+      "original_artistID": 498,
+      "artist_name": "Paramore",
+      "unique_listeners_train": 320,
+      "sum_log1p_weight": 1973.164268,
+      "sum_raw_weight": 796366
+    },
+    {
+      "popularity_rank": 11,
+      "artist_idx": 139,
+      "original_artistID": 154,
+      "artist_name": "Radiohead",
+      "unique_listeners_train": 311,
+      "sum_log1p_weight": 1882.376677,
+      "sum_raw_weight": 294887
+    },
+    {
+      "popularity_rank": 12,
+      "artist_idx": 275,
+      "original_artistID": 295,
+      "artist_name": "Beyoncé",
+      "unique_listeners_train": 305,
+      "sum_log1p_weight": 1789.479955,
+      "sum_raw_weight": 386771
+    },
+    {
+      "popularity_rank": 13,
+      "artist_idx": 443,
+      "original_artistID": 466,
+      "artist_name": "Ke$ha",
+      "unique_listeners_train": 286,
+      "sum_log1p_weight": 1725.52203,
+      "sum_raw_weight": 313576
+    },
+    {
+      "popularity_rank": 14,
+      "artist_idx": 58,
+      "original_artistID": 65,
+      "artist_name": "Coldplay",
+      "unique_listeners_train": 279,
+      "sum_log1p_weight": 1588.968127,
+      "sum_raw_weight": 177452
+    },
+    {
+      "popularity_rank": 15,
+      "artist_idx": 286,
+      "original_artistID": 306,
+      "artist_name": "Black Eyed Peas",
+      "unique_listeners_train": 254,
+      "sum_log1p_weight": 1350.874907,
+      "sum_raw_weight": 160883
+    },
+    {
+      "popularity_rank": 16,
+      "artist_idx": 667,
+      "original_artistID": 701,
+      "artist_name": "Shakira",
+      "unique_listeners_train": 253,
+      "sum_log1p_weight": 1499.096429,
+      "sum_raw_weight": 614895
+    },
+    {
+      "popularity_rank": 17,
+      "artist_idx": 48,
+      "original_artistID": 55,
+      "artist_name": "Kylie Minogue",
+      "unique_listeners_train": 248,
+      "sum_log1p_weight": 1545.393648,
+      "sum_raw_weight": 406997
+    },
+    {
+      "popularity_rank": 18,
+      "artist_idx": 282,
+      "original_artistID": 302,
+      "artist_name": "P!nk",
+      "unique_listeners_train": 244,
+      "sum_log1p_weight": 1372.979144,
+      "sum_raw_weight": 174512
+    },
+    {
+      "popularity_rank": 19,
+      "artist_idx": 212,
+      "original_artistID": 229,
+      "artist_name": "The Killers",
+      "unique_listeners_train": 240,
+      "sum_log1p_weight": 1403.568816,
+      "sum_raw_weight": 159912
+    },
+    {
+      "popularity_rank": 20,
+      "artist_idx": 438,
+      "original_artistID": 461,
+      "artist_name": "Miley Cyrus",
+      "unique_listeners_train": 226,
+      "sum_log1p_weight": 1353.880822,
+      "sum_raw_weight": 397761
+    }
+  ],
+  "primary_warm_start_metrics": {
+    "k": 10,
+    "num_eval_users": 1875,
+    "precision_at_10": 0.069173,
+    "recall_at_10": 0.075586,
+    "ndcg_at_10": 0.081573,
+    "exact_precision_at_k": 0.06917333333333332,
+    "exact_recall_at_k": 0.0755858201058201,
+    "exact_ndcg_at_k": 0.08157256698641907,
+    "hit_rate_at_k": 0.390933,
+    "users_with_at_least_1_hit": 733,
+    "users_with_0_hits": 1142,
+    "mean_hits_per_user": 0.691733,
+    "max_hits_for_single_user": 5,
+    "mean_relevant_items": 8.601067,
+    "median_relevant_items": 9.0,
+    "min_relevant_items": 1,
+    "max_relevant_items": 10,
+    "users_with_lt_k_relevant": 1097,
+    "users_with_ge_k_relevant": 778,
+    "theoretical_max_precision_at_k": 0.860107,
+    "precision_pct_of_theoretical_max": 8.0424,
+    "distribution_stats": {
+      "precision_std": 0.105826,
+      "precision_median": 0.0,
+      "precision_p75": 0.1,
+      "precision_max": 0.5,
+      "recall_std": 0.116107,
+      "recall_median": 0.0,
+      "recall_p75": 0.111111,
+      "recall_max": 1.0,
+      "ndcg_std": 0.132242,
+      "ndcg_median": 0.0,
+      "ndcg_p75": 0.117523,
+      "ndcg_max": 0.877215
+    },
+    "recommendation_slate_stats": {
+      "min_recommended_per_user": 10,
+      "max_recommended_per_user": 10,
+      "total_recommendations_issued": 18750,
+      "unique_artists_recommended": 26
+    },
+    "catalog_coverage_pct": 0.1699
+  },
+  "c3_friend_subgroup_metrics_warm": {
+    "1-3_friends": {
+      "subgroup": "1-3_friends",
+      "user_count": 593,
+      "user_share_pct": 31.6267,
+      "precision_at_10": 0.03339,
+      "recall_at_10": 0.037031,
+      "ndcg_at_10": 0.037866,
+      "hit_rate_at_k": 0.231029,
+      "mean_relevant_items": 8.3086,
+      "theoretical_max_precision_at_k": 0.83086
+    },
+    "4-15_friends": {
+      "subgroup": "4-15_friends",
+      "user_count": 777,
+      "user_share_pct": 41.44,
+      "precision_at_10": 0.056371,
+      "recall_at_10": 0.062695,
+      "ndcg_at_10": 0.067304,
+      "hit_rate_at_k": 0.351351,
+      "mean_relevant_items": 8.541828,
+      "theoretical_max_precision_at_k": 0.854183
+    },
+    "16+_friends": {
+      "subgroup": "16+_friends",
+      "user_count": 503,
+      "user_share_pct": 26.8267,
+      "precision_at_10": 0.131412,
+      "recall_at_10": 0.141252,
+      "ndcg_at_10": 0.155465,
+      "hit_rate_at_k": 0.642147,
+      "mean_relevant_items": 9.031809,
+      "theoretical_max_precision_at_k": 0.903181
+    },
+    "no_usable_social_signal": {
+      "subgroup": "no_usable_social_signal",
+      "user_count": 2,
+      "user_share_pct": 0.1067,
+      "precision_at_10": 0.0,
+      "recall_at_10": 0.0,
+      "ndcg_at_10": 0.0,
+      "hit_rate_at_k": 0.0,
+      "mean_relevant_items": 10.0,
+      "theoretical_max_precision_at_k": 1.0
+    }
+  },
+  "cold_start_test_report": {
+    "total_outer_test_interactions": 18562,
+    "warm_test_interactions": 16127,
+    "warm_test_interactions_pct": 86.8818,
+    "cold_start_test_interactions": 2435,
+    "cold_start_test_interactions_pct": 13.1182,
+    "distinct_test_artists_total": 6459,
+    "distinct_test_artists_warm": 4146,
+    "distinct_test_artists_cold_start": 2313,
+    "distinct_test_artists_cold_start_pct": 35.8105,
+    "active_users_with_at_least_1_cold_start_test_item": 1076,
+    "users_excluded_from_primary_eval_due_to_0_warm_items": 2,
+    "excluded_zero_warm_original_userIDs": [
+      745,
+      1847
+    ],
+    "cold_start_excluded_from_primary_metrics": true,
+    "matches_phase02_metadata_100pct": true
+  },
+  "secondary_unfiltered_test_metrics": {
+    "evaluation_scope": "secondary_descriptive_unfiltered_including_cold_start",
+    "note": "Secondary K2 descriptive reference only. Evaluates the exact same I_train-restricted Top-K recommendations against the unfiltered outer test set (warm + cold-start artists). Primary benchmark metrics are always the warm-start metrics on the 1,875 primary evaluation users.",
+    "on_primary_eval_users_unfiltered_test": {
+      "k": 10,
+      "num_eval_users": 1875,
+      "precision_at_10": 0.069173,
+      "recall_at_10": 0.070477,
+      "ndcg_at_10": 0.078092,
+      "exact_precision_at_k": 0.06917333333333332,
+      "exact_recall_at_k": 0.07047724867724868,
+      "exact_ndcg_at_k": 0.07809217847767334,
+      "hit_rate_at_k": 0.390933,
+      "users_with_at_least_1_hit": 733,
+      "users_with_0_hits": 1142,
+      "mean_hits_per_user": 0.691733,
+      "max_hits_for_single_user": 5,
+      "mean_relevant_items": 9.893333,
+      "median_relevant_items": 10.0,
+      "min_relevant_items": 1,
+      "max_relevant_items": 10,
+      "users_with_lt_k_relevant": 43,
+      "users_with_ge_k_relevant": 1832,
+      "theoretical_max_precision_at_k": 0.989333,
+      "precision_pct_of_theoretical_max": 6.9919,
+      "distribution_stats": {
+        "precision_std": 0.105826,
+        "precision_median": 0.0,
+        "precision_p75": 0.1,
+        "precision_max": 0.5,
+        "recall_std": 0.109622,
+        "recall_median": 0.0,
+        "recall_p75": 0.1,
+        "recall_max": 1.0,
+        "ndcg_std": 0.127288,
+        "ndcg_median": 0.0,
+        "ndcg_p75": 0.110046,
+        "ndcg_max": 0.877215
+      },
+      "recommendation_slate_stats": {
+        "min_recommended_per_user": 10,
+        "max_recommended_per_user": 10,
+        "total_recommendations_issued": 18750,
+        "unique_artists_recommended": 26
+      }
+    },
+    "on_all_active_users_unfiltered_test": {
+      "k": 10,
+      "num_eval_users": 1877,
+      "precision_at_10": 0.0691,
+      "recall_at_10": 0.070402,
+      "ndcg_at_10": 0.078009,
+      "exact_precision_at_k": 0.06909962706446458,
+      "exact_recall_at_k": 0.07040215304733152,
+      "exact_ndcg_at_k": 0.07800896891083513,
+      "hit_rate_at_k": 0.390517,
+      "users_with_at_least_1_hit": 733,
+      "users_with_0_hits": 1144,
+      "mean_hits_per_user": 0.690996,
+      "max_hits_for_single_user": 5,
+      "mean_relevant_items": 9.889185,
+      "median_relevant_items": 10.0,
+      "min_relevant_items": 1,
+      "max_relevant_items": 10,
+      "users_with_lt_k_relevant": 44,
+      "users_with_ge_k_relevant": 1833,
+      "theoretical_max_precision_at_k": 0.988918,
+      "precision_pct_of_theoretical_max": 6.9874,
+      "distribution_stats": {
+        "precision_std": 0.105793,
+        "precision_median": 0.0,
+        "precision_p75": 0.1,
+        "precision_max": 0.5,
+        "recall_std": 0.109588,
+        "recall_median": 0.0,
+        "recall_p75": 0.1,
+        "recall_max": 1.0,
+        "ndcg_std": 0.127245,
+        "ndcg_median": 0.0,
+        "ndcg_p75": 0.110046,
+        "ndcg_max": 0.877215
+      },
+      "recommendation_slate_stats": {
+        "min_recommended_per_user": 10,
+        "max_recommended_per_user": 10,
+        "total_recommendations_issued": 18770,
+        "unique_artists_recommended": 26
+      }
+    }
+  },
+  "leakage_and_consistency_checks": {
+    "check_1_popularity_uses_outer_train_only": true,
+    "check_2_no_val_or_test_in_popularity": true,
+    "check_3_zero_train_history_in_recommendations": true,
+    "check_4_all_recommended_in_outer_train_vocab": true,
+    "check_5_deterministic_across_repeated_runs": true,
+    "check_6_eval_users_and_split_match_phase02": true,
+    "check_7_rec_list_up_to_k_eligible_unique_per_user": true,
+    "check_8_primary_metrics_warm_start_relevance_only": true,
+    "check_9_cold_start_test_reported_separately": true,
+    "details": {
+      "total_listener_count_sum_equals_outer_train_rows": 74239,
+      "train_overlap_violations": 0,
+      "vocab_violations": 0,
+      "length_violations": 0,
+      "duplicate_violations": 0,
+      "primary_eval_users_verified": 1875,
+      "vocab_size_verified": 15304
+    },
+    "check_10_no_phase02_files_splits_or_reports_modified": true
+  },
+  "test_results_colab": {
+    "status": "PASSED",
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "phase_01_tests_passed": 8,
+    "phase_02_tests_passed": 14,
+    "phase_03_tests_passed": 10,
+    "duration": "30.75s",
+    "command": "python3 -m pytest -v (Google Colab CPU, PHASE02_ARTIFACTS_DIR=Drive phase_02_artifacts)",
+    "executed_tests": [
+      "tests/test_dataset_inspection.py::test_raw_files_exist_and_unmodified",
+      "tests/test_dataset_inspection.py::test_raw_table_row_counts_match_official_readme",
+      "tests/test_dataset_inspection.py::test_core_user_artist_and_play_count_metrics",
+      "tests/test_dataset_inspection.py::test_missing_values_and_duplicates_audit",
+      "tests/test_dataset_inspection.py::test_friendship_graph_is_strictly_bidirectional",
+      "tests/test_dataset_inspection.py::test_cross_file_id_consistency",
+      "tests/test_dataset_inspection.py::test_social_homophily_signal_is_positive",
+      "tests/test_dataset_inspection.py::test_generated_outputs_exist_and_are_consistent",
+      "tests/test_popularity.py::test_unique_listener_count_primary_ranking",
+      "tests/test_popularity.py::test_log1p_play_count_first_tie_breaker",
+      "tests/test_popularity.py::test_ascending_artist_idx_final_tie_breaker",
+      "tests/test_popularity.py::test_training_only_popularity_and_leakage_prevention",
+      "tests/test_popularity.py::test_exclusion_of_user_training_artists",
+      "tests/test_popularity.py::test_candidate_vocabulary_restriction",
+      "tests/test_popularity.py::test_deterministic_recommendation_output",
+      "tests/test_popularity.py::test_precision_recall_ndcg_correctness_and_edge_cases",
+      "tests/test_popularity.py::test_handling_users_with_fewer_than_10_warm_test_artists",
+      "tests/test_popularity.py::test_consistency_of_eval_users_and_split_with_phase02",
+      "tests/test_preprocessing.py::test_k1_user_filtering_matches_phase01_findings",
+      "tests/test_preprocessing.py::test_no_outer_train_test_overlap",
+      "tests/test_preprocessing.py::test_no_val_outer_test_overlap_and_subtrain_val_disjoint",
+      "tests/test_preprocessing.py::test_no_outer_test_or_val_leakage_in_training_vocabularies",
+      "tests/test_preprocessing.py::test_no_duplicate_interactions_after_preprocessing",
+      "tests/test_preprocessing.py::test_user_and_artist_index_mappings_exact",
+      "tests/test_preprocessing.py::test_sparse_matrix_dimensions_and_log1p_values",
+      "tests/test_preprocessing.py::test_friendship_matrix_symmetry_and_no_self_loops",
+      "tests/test_preprocessing.py::test_friendship_row_normalization_for_users_with_friends",
+      "tests/test_preprocessing.py::test_zero_rows_for_users_without_usable_friends_real_and_synthetic",
+      "tests/test_preprocessing.py::test_split_reproducibility_and_row_order_invariance",
+      "tests/test_preprocessing.py::test_consistent_eval_users_and_candidate_policies",
+      "tests/test_preprocessing.py::test_warm_and_cold_start_classification_exact",
+      "tests/test_preprocessing.py::test_saved_artifacts_exist_and_reload_cleanly"
+    ]
+  },
+  "saved_drive_phase03_outputs": [
+    "popularity_global_ranking.csv",
+    "popularity_top10_recommendations.csv",
+    "popularity_per_user_metrics.csv",
+    "popularity_c3_subgroup_metrics.csv",
+    "phase03_metrics_summary.json"
+  ],
+  "limitations": [
+    "Non-personalized global baseline: produces the same popularity order for every user (modulo training-history masking), concentrating all 18,750 recommendations onto only 26 distinct artists out of 15,304 (0.1699% catalog coverage).",
+    "High zero-hit rate: 1,142 of 1,875 primary evaluation users (60.91%) receive 0 warm hits in Top-10, yielding a median Precision@10, Recall@10, and NDCG@10 of 0.0.",
+    "Warm Precision@10 ceiling: because 1,097 of 1,875 evaluation users (58.51%) have < 10 warm outer-test artists (mean 8.6011), theoretical maximum warm Precision@10 is 0.860107 rather than 1.0.",
+    "Item cold-start boundary: 2,435 outer-test interactions (13.1182%) across 2,313 unseen artists cannot be recommended by any I_train-restricted model; 2 users (745, 1847) have 0 warm test items and remain excluded from primary evaluation per Phase 2 K2.",
+    "No collaborative or social signals: popularity ignores user-artist latent taste structure (Phase 4) and social friendship ties (Phase 5), yet still exhibits strong variance across C3 friend-count subgroups (NDCG@10 = 0.037866 for 1-3 friends vs 0.155465 for 16+ friends), highlighting an observational mainstream-taste baseline confounding factor to control for in Phase 6.",
+    "Dataset structural boundaries inherited from Phases 1-2: 50-artist per-user right-censoring (96.67% of raw users) and absence of listening timestamps."
+  ],
+  "generated_files": {
+    "code": [
+      "src/evaluation.py",
+      "src/popularity.py",
+      "scripts/run_phase03_popularity.py"
+    ],
+    "tests": [
+      "tests/test_popularity.py"
+    ],
+    "notebook": [
+      "notebooks/Phase_03_Popularity_Baseline.ipynb"
+    ],
+    "reports": [
+      "reports/phase_03_popularity/Phase_03_Implementation_Report.md",
+      "reports/phase_03_popularity/Phase_03_Implementation_Report.docx",
+      "reports/phase_03_popularity/Phase_03_Implementation_Summary.json"
+    ],
+    "drive_phase03_outputs_gitignored": [
+      "popularity_global_ranking.csv",
+      "popularity_top10_recommendations.csv",
+      "popularity_per_user_metrics.csv",
+      "popularity_c3_subgroup_metrics.csv",
+      "phase03_metrics_summary.json"
+    ]
+  },
+  "stop_condition": {
+    "stopped_after_phase_03": true,
+    "phase_04_started": false,
+    "awaiting": "ChatGPT review and explicit user approval before starting Phase 4 (Matrix Factorization — TruncatedSVD)."
+  }
+}
