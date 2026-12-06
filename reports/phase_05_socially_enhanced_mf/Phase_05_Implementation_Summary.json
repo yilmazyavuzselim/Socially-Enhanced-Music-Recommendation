@@ -1,0 +1,1072 @@
+{
+  "phase": "phase_05_socially_enhanced_mf",
+  "document_type": "implementation_report",
+  "phase_title": "Socially Enhanced Matrix Factorization (Post-Processing Score Fusion — Yöntem 3) Uygulaması ve Değerlendirmesi",
+  "status": "completed",
+  "executed_in_google_colab": true,
+  "generated_at_utc": "2026-12-06T17:39:28.527040+00:00",
+  "colab_execution_timestamp_utc": "2026-12-06T17:16:31.955478+00:00",
+  "project": {
+    "name": "Socially Enhanced Music Recommendation Using Matrix Factorization",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "research_question": "Does incorporating social friendship information, in addition to users' own listening history, improve music recommendation performance?",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "model_and_agent_selection": {
+    "primary_model": "Gemini 4 Carbon (High Reasoning / Yüksek Akıl Yürütme)",
+    "qa_agent": "Read-Only QA Engineer (mevcut boşta olan subagent 16a44e2e-82d5-4079-9730-186d545785ec yeniden kullanıldı; yeni subagent oluşturulmadı)",
+    "independent_qa_reports": [
+      "reports/phase_05_socially_enhanced_mf/Phase_05_Independent_QA_Report.md",
+      "reports/phase_05_socially_enhanced_mf/Phase_05_Independent_QA_Report.docx"
+    ]
+  },
+  "colab_execution": {
+    "colab_drive_url": "https://colab.research.google.com/drive/1BHTYETnU_mPQcVt9GySdDdCVQbNsvqa4",
+    "colab_github_url": "https://colab.research.google.com/github/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation/blob/main/notebooks/Phase_05_Socially_Enhanced_MF.ipynb",
+    "drive_phase02_input_artifacts_url": "https://drive.google.com/drive/folders/1vmffBNIesyXf3_23QNH2wM0HveOHXFvl",
+    "drive_phase03_input_artifacts_url": "https://drive.google.com/drive/folders/1gmzm_ABNzBMJEyp0R2Efd9z_gSQQx3Gv",
+    "drive_phase04_input_artifacts_url": "https://drive.google.com/drive/folders/18H7JrSZRG40r6oQarq2RwKuyZhzdAp6h",
+    "drive_phase04_reusable_model_url": "https://drive.google.com/drive/folders/1edRBrkaDOB7ts91i2bd-hx1Dbb_hTKkN",
+    "drive_phase05_output_artifacts_url": "https://drive.google.com/drive/folders/1__q4-rrzJzBwoBBpdKC0ijg0JN5QbJZH",
+    "notebook_path_in_repo": "notebooks/Phase_05_Socially_Enhanced_MF.ipynb",
+    "cell_execution_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cell_errors_count": 0,
+    "pipeline_runtime_seconds_colab": 91.6541,
+    "notebook_wall_seconds_colab": 320.72,
+    "runtime_telemetry": {
+      "in_google_colab": true,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "scikit_learn_version": "1.6.1",
+      "numpy_version": "2.4.6",
+      "scipy_version": "1.16.3",
+      "pandas_version": "2.2.3",
+      "pytest_version": "8.4.2",
+      "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+      "cpu_logical_cores": 2,
+      "ram_total_gb": 12.67,
+      "ram_available_gb": 11.32,
+      "process_rss_mb": 272.77,
+      "project_root": "/content/Socially-Enhanced-Music-Recommendation",
+      "git_commit_short": "9e9c844",
+      "phase02_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts",
+      "phase04_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_04_matrix_factorization",
+      "phase05_output_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_05_socially_enhanced_mf",
+      "process_rss_mb_end": 594.71,
+      "ram_available_gb_end": 11.0,
+      "python_tracemalloc_peak_mb": 424.15,
+      "notebook_total_wall_seconds": 320.72
+    },
+    "cross_platform_selected_alpha_and_primary_metrics_match_local": true
+  },
+  "follows_approved_phase02_plan_v2_0": true,
+  "deviations_from_approved_plan": [],
+  "methodological_clarification_validation_vs_final_mf": {
+    "validation_mf_scores": "Phase 4 persisted only the final outer_train k=16 model in model/. For inner-validation alpha selection ONLY, TruncatedSVD(n_components=16, random_state=42) was deterministically fitted on subtrain_matrix_log1p.npz and verified to reproduce Phase 4's exact k=16 validation metrics at alpha=1.0 without touching the final Phase 4 model.",
+    "validation_alpha_1_0_matches_phase04_k16_val_100pct": true,
+    "final_test_mf_model": "Loaded strictly read-only from persisted Phase 4 outer_train_svd_factors.npz (k*=16) via load_phase04_mf_model without retraining or modifying any Phase 4 file.",
+    "phase04_final_model_retrained_or_modified": false
+  },
+  "dataset_and_models_consumed": {
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "phase02_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts",
+    "phase04_model_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_04_matrix_factorization/model",
+    "phase04_loaded_k": 16,
+    "phase04_final_model_retrained_or_modified": false,
+    "friendship_network_verification": {
+      "shape": [
+        1877,
+        1877
+      ],
+      "nnz_directed_edges": 25218,
+      "undirected_edges": 12609,
+      "users_with_positive_degree": 1875,
+      "users_with_zero_degree": 2,
+      "zero_diagonal_verified": true,
+      "row_stochastic_for_connected_users_verified": true
+    },
+    "outer_social_csr_shape": [
+      1877,
+      15304
+    ],
+    "outer_social_csr_nnz": 579229,
+    "outer_social_csr_memory_kb": 6795.18,
+    "active_users_total": 1877,
+    "val_eval_users_count": 1872,
+    "primary_outer_eval_users_count": 1875,
+    "phase02_consumed_artifact_sha256": {
+      "subtrain_matrix_log1p.npz": "0dafe5f8adff1f04a5f706bdb1bace387474697f984cc898e289cfd61c6023ce",
+      "subtrain_interactions.csv": "ac3070b80626bce5e585502b8980204a9d718850f6420970de1b1399dd186df3",
+      "val_interactions.csv": "9bde5364f5978a57a811c9c9c0d659c23ca21f182327c07005b25df98dd507f9",
+      "artist_id_mapping_subtrain.csv": "012b075cb972e48de5403bcd7369e49fd864ee752005388d06183714ff0b910d",
+      "user_id_mapping.csv": "025cf7801d4609399ee01a73e1b39cc8934738df1e424419576e3bb5ea7efd53",
+      "id_mappings.json": "6423b8fa267d98d388247dd725407bffe10dc9ab274704bf412d990174259750",
+      "phase02_metadata.json": "7d9719b1213bf32111da5f5ae89bcadcd3b2fe07073a5db779a68f4e78640291",
+      "outer_train_matrix_log1p.npz": "b6a228864462ec7e19a531d12bb73fecea3fae5f0c5d40ac6b5dec52807da753",
+      "outer_train_interactions.csv": "4e15b7e07e2909598c72f806227b2c5a2a6e6be19321f80248a4d1573bb92332",
+      "outer_test_interactions.csv": "b19c2b648a4ee300059127f78d5d396597def4b3b0257bbf54b00cb0386f9d8b",
+      "artist_id_mapping_outer_train.csv": "082fe6ba104a93feb7f306dad303a4209b5b3396ef55d2db51c595f74cec0bf5",
+      "warm_cold_artists_outer_test.csv": "a9c863fca2fbac7d23295e80368d97e42050ef2e512a17ef46c863986dc1a6ec",
+      "friendship_row_norm_matrix.npz": "7aaaa0503f38149fb95e21248540b8b2a7224605735317b1e33325f837142ea4",
+      "friendship_adj_matrix.npz": "bd8822e27ff3d553758ca6e1d0e6c004a926a3e539983baecf4c2c8e68cd9f6a",
+      "friends_active.csv": "13d01b2933b0732b6eb705984d45f0916f55afc352f70fff6e8c53127ef65960"
+    },
+    "phase04_consumed_artifact_sha256": {
+      "model/outer_train_svd_factors.npz": "1f66ac1aafc157a39ee6917dc74509aa8c4bfb70c0e74ee1a85ba1662b9b163a",
+      "model/outer_train_svd_model_metadata.json": "15863821477a605b39053e3d8d5312ddc3bcc12d98c2a41b6b025eb1d022a8ab",
+      "model/outer_train_truncated_svd_sklearn.joblib": "2831e47ec89f63bee9f65663dd770c675ab398e94bec7d1c3eb2cd80208f68ba",
+      "mf_per_user_metrics.csv": "12809b930480e86c96b8b645115994535664aecd84c5c60afc9f1097d1cdb2cf"
+    }
+  },
+  "method_configuration": {
+    "paradigm": "Score-level post-processing fusion (NOT joint social regularization or GNN)",
+    "social_score_formula": "SocialScore_raw(u, i) = (A_tilde @ R_train)[u, i]",
+    "mf_normalization": "Candidate-only Min-Max [0, 1] over C_u (constant 0.5 if max == min)",
+    "social_normalization": "Candidate-only Max division Social_raw / g_max over C_u (0.0 if g_max == 0)",
+    "fusion_formula": "FinalScore(u, i) = alpha * NormalizedMF(u, i) + (1 - alpha) * NormalizedSocial(u, i)",
+    "candidate_vocabulary": "I_train (15,304 outer-train artists)",
+    "training_history_excluded": true,
+    "tie_breaking": "descending FinalScore(u, i), then ascending artist_idx",
+    "top_k": 10,
+    "score_batch_size_users": 256,
+    "outer_eval_seconds": 24.7253
+  },
+  "validation_alpha_selection": {
+    "selection_metric": "macro NDCG@10 on inner validation warm-start relevance",
+    "tie_break_rule": "higher alpha preferred on exact NDCG@10 tie (less social intervention)",
+    "outer_test_accessed": false,
+    "subtrain_mf_note": "Phase 4 persisted only the final outer_train k=16 model in model/. For inner-validation alpha selection ONLY, TruncatedSVD(n_components=16, random_state=42) was deterministically fitted on subtrain_matrix_log1p.npz and verified to reproduce Phase 4's exact k=16 validation metrics at alpha=1.0 without touching the final Phase 4 model.",
+    "val_eval_users_count": 1872,
+    "social_matrix_subtrain_nnz": 487386,
+    "social_matrix_compute_seconds": 0.04,
+    "grid_scoring_seconds": 44.3938,
+    "candidate_alphas": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "selected_alpha": 0.75,
+    "selected_alpha_metrics": {
+      "alpha": 0.75,
+      "role": "candidate",
+      "val_eval_users": 1872,
+      "precision_at_10": 0.114797,
+      "recall_at_10": 0.159821,
+      "ndcg_at_10": 0.165066,
+      "exact_precision_at_10": 0.11479700854700856,
+      "exact_recall_at_10": 0.1598214285714286,
+      "exact_ndcg_at_10": 0.16506554744250648,
+      "hit_rate_at_10": 0.640491,
+      "users_with_at_least_1_hit": 1199,
+      "unique_artists_recommended": 684,
+      "catalog_coverage_subtrain_pct": 5.139,
+      "is_selected": true
+    },
+    "reference_alpha_0_8_metrics": {
+      "alpha": 0.8,
+      "role": "reference_point_0_8",
+      "val_eval_users": 1872,
+      "precision_at_10": 0.113568,
+      "recall_at_10": 0.157807,
+      "ndcg_at_10": 0.162802,
+      "exact_precision_at_10": 0.11356837606837608,
+      "exact_recall_at_10": 0.15780677655677655,
+      "exact_ndcg_at_10": 0.16280206392848165,
+      "hit_rate_at_10": 0.634081,
+      "users_with_at_least_1_hit": 1187,
+      "unique_artists_recommended": 485,
+      "catalog_coverage_subtrain_pct": 3.6439,
+      "is_selected": false
+    },
+    "diagnostic_alpha_0_0_social_only_metrics": {
+      "alpha": 0.0,
+      "role": "social_only_diagnostic",
+      "val_eval_users": 1872,
+      "precision_at_10": 0.088622,
+      "recall_at_10": 0.123878,
+      "ndcg_at_10": 0.127037,
+      "exact_precision_at_10": 0.08862179487179486,
+      "exact_recall_at_10": 0.12387756919006919,
+      "exact_ndcg_at_10": 0.12703654418602633,
+      "hit_rate_at_10": 0.514957,
+      "users_with_at_least_1_hit": 964,
+      "unique_artists_recommended": 2538,
+      "catalog_coverage_subtrain_pct": 19.0684,
+      "is_selected": false
+    },
+    "sanity_check_alpha_1_0_mf_only_metrics": {
+      "alpha": 1.0,
+      "role": "mf_only_sanity_check",
+      "val_eval_users": 1872,
+      "precision_at_10": 0.106464,
+      "recall_at_10": 0.147986,
+      "ndcg_at_10": 0.153615,
+      "exact_precision_at_10": 0.10646367521367522,
+      "exact_recall_at_10": 0.14798598392348394,
+      "exact_ndcg_at_10": 0.15361510656017438,
+      "hit_rate_at_10": 0.608974,
+      "users_with_at_least_1_hit": 1140,
+      "unique_artists_recommended": 211,
+      "catalog_coverage_subtrain_pct": 1.5853,
+      "is_selected": false
+    },
+    "alpha_1_0_exact_rec_match_with_subtrain_mf": true,
+    "alpha_1_0_matches_phase04_recorded_k16_val": true,
+    "alpha_grid_results": [
+      {
+        "alpha": 0.0,
+        "role": "social_only_diagnostic",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.088622,
+        "recall_at_10": 0.123878,
+        "ndcg_at_10": 0.127037,
+        "exact_precision_at_10": 0.08862179487179486,
+        "exact_recall_at_10": 0.12387756919006919,
+        "exact_ndcg_at_10": 0.12703654418602633,
+        "hit_rate_at_10": 0.514957,
+        "users_with_at_least_1_hit": 964,
+        "unique_artists_recommended": 2538,
+        "catalog_coverage_subtrain_pct": 19.0684,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.1,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.091453,
+        "recall_at_10": 0.127747,
+        "ndcg_at_10": 0.131914,
+        "exact_precision_at_10": 0.09145299145299145,
+        "exact_recall_at_10": 0.1277466168091168,
+        "exact_ndcg_at_10": 0.13191403906704052,
+        "hit_rate_at_10": 0.526709,
+        "users_with_at_least_1_hit": 986,
+        "unique_artists_recommended": 2426,
+        "catalog_coverage_subtrain_pct": 18.2269,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.2,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.097062,
+        "recall_at_10": 0.13551,
+        "ndcg_at_10": 0.138762,
+        "exact_precision_at_10": 0.0970619658119658,
+        "exact_recall_at_10": 0.1355101495726496,
+        "exact_ndcg_at_10": 0.13876176442876706,
+        "hit_rate_at_10": 0.55235,
+        "users_with_at_least_1_hit": 1034,
+        "unique_artists_recommended": 2271,
+        "catalog_coverage_subtrain_pct": 17.0624,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.3,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.101068,
+        "recall_at_10": 0.140953,
+        "ndcg_at_10": 0.144496,
+        "exact_precision_at_10": 0.10106837606837608,
+        "exact_recall_at_10": 0.14095314407814408,
+        "exact_ndcg_at_10": 0.14449581678304377,
+        "hit_rate_at_10": 0.567842,
+        "users_with_at_least_1_hit": 1063,
+        "unique_artists_recommended": 2120,
+        "catalog_coverage_subtrain_pct": 15.9279,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.4,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.104968,
+        "recall_at_10": 0.14665,
+        "ndcg_at_10": 0.150858,
+        "exact_precision_at_10": 0.10496794871794872,
+        "exact_recall_at_10": 0.14664987789987793,
+        "exact_ndcg_at_10": 0.15085811272988237,
+        "hit_rate_at_10": 0.583333,
+        "users_with_at_least_1_hit": 1092,
+        "unique_artists_recommended": 1938,
+        "catalog_coverage_subtrain_pct": 14.5605,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.5,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.108173,
+        "recall_at_10": 0.151428,
+        "ndcg_at_10": 0.156139,
+        "exact_precision_at_10": 0.10817307692307693,
+        "exact_recall_at_10": 0.15142831705331708,
+        "exact_ndcg_at_10": 0.15613931548929724,
+        "hit_rate_at_10": 0.596688,
+        "users_with_at_least_1_hit": 1117,
+        "unique_artists_recommended": 1744,
+        "catalog_coverage_subtrain_pct": 13.1029,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.6,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.111752,
+        "recall_at_10": 0.156629,
+        "ndcg_at_10": 0.160948,
+        "exact_precision_at_10": 0.11175213675213674,
+        "exact_recall_at_10": 0.15662901912901914,
+        "exact_ndcg_at_10": 0.1609481818016503,
+        "hit_rate_at_10": 0.619124,
+        "users_with_at_least_1_hit": 1159,
+        "unique_artists_recommended": 1399,
+        "catalog_coverage_subtrain_pct": 10.5109,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.7,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.113622,
+        "recall_at_10": 0.158307,
+        "ndcg_at_10": 0.163699,
+        "exact_precision_at_10": 0.11362179487179487,
+        "exact_recall_at_10": 0.15830725986975988,
+        "exact_ndcg_at_10": 0.16369919305733024,
+        "hit_rate_at_10": 0.637821,
+        "users_with_at_least_1_hit": 1194,
+        "unique_artists_recommended": 930,
+        "catalog_coverage_subtrain_pct": 6.9872,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.75,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.114797,
+        "recall_at_10": 0.159821,
+        "ndcg_at_10": 0.165066,
+        "exact_precision_at_10": 0.11479700854700856,
+        "exact_recall_at_10": 0.1598214285714286,
+        "exact_ndcg_at_10": 0.16506554744250648,
+        "hit_rate_at_10": 0.640491,
+        "users_with_at_least_1_hit": 1199,
+        "unique_artists_recommended": 684,
+        "catalog_coverage_subtrain_pct": 5.139,
+        "is_selected": true
+      },
+      {
+        "alpha": 0.8,
+        "role": "reference_point_0_8",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.113568,
+        "recall_at_10": 0.157807,
+        "ndcg_at_10": 0.162802,
+        "exact_precision_at_10": 0.11356837606837608,
+        "exact_recall_at_10": 0.15780677655677655,
+        "exact_ndcg_at_10": 0.16280206392848165,
+        "hit_rate_at_10": 0.634081,
+        "users_with_at_least_1_hit": 1187,
+        "unique_artists_recommended": 485,
+        "catalog_coverage_subtrain_pct": 3.6439,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.85,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.111859,
+        "recall_at_10": 0.155343,
+        "ndcg_at_10": 0.160489,
+        "exact_precision_at_10": 0.11185897435897436,
+        "exact_recall_at_10": 0.1553431522181522,
+        "exact_ndcg_at_10": 0.16048857541586425,
+        "hit_rate_at_10": 0.629274,
+        "users_with_at_least_1_hit": 1178,
+        "unique_artists_recommended": 345,
+        "catalog_coverage_subtrain_pct": 2.592,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.9,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.109241,
+        "recall_at_10": 0.152202,
+        "ndcg_at_10": 0.157788,
+        "exact_precision_at_10": 0.109241452991453,
+        "exact_recall_at_10": 0.15220161782661784,
+        "exact_ndcg_at_10": 0.1577881666055116,
+        "hit_rate_at_10": 0.617521,
+        "users_with_at_least_1_hit": 1156,
+        "unique_artists_recommended": 258,
+        "catalog_coverage_subtrain_pct": 1.9384,
+        "is_selected": false
+      },
+      {
+        "alpha": 0.95,
+        "role": "candidate",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.10812,
+        "recall_at_10": 0.150516,
+        "ndcg_at_10": 0.15602,
+        "exact_precision_at_10": 0.10811965811965812,
+        "exact_recall_at_10": 0.15051638176638177,
+        "exact_ndcg_at_10": 0.15601960865184206,
+        "hit_rate_at_10": 0.61485,
+        "users_with_at_least_1_hit": 1151,
+        "unique_artists_recommended": 219,
+        "catalog_coverage_subtrain_pct": 1.6454,
+        "is_selected": false
+      },
+      {
+        "alpha": 1.0,
+        "role": "mf_only_sanity_check",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.106464,
+        "recall_at_10": 0.147986,
+        "ndcg_at_10": 0.153615,
+        "exact_precision_at_10": 0.10646367521367522,
+        "exact_recall_at_10": 0.14798598392348394,
+        "exact_ndcg_at_10": 0.15361510656017438,
+        "hit_rate_at_10": 0.608974,
+        "users_with_at_least_1_hit": 1140,
+        "unique_artists_recommended": 211,
+        "catalog_coverage_subtrain_pct": 1.5853,
+        "is_selected": false
+      }
+    ]
+  },
+  "selected_alpha_final_test": 0.75,
+  "primary_warm_start_metrics": {
+    "k": 10,
+    "num_eval_users": 1875,
+    "precision_at_10": 0.168533,
+    "recall_at_10": 0.187766,
+    "ndcg_at_10": 0.218773,
+    "exact_precision_at_k": 0.16853333333333334,
+    "exact_recall_at_k": 0.18776571428571429,
+    "exact_ndcg_at_k": 0.2187728298084506,
+    "hit_rate_at_k": 0.746133,
+    "users_with_at_least_1_hit": 1399,
+    "users_with_0_hits": 476,
+    "mean_hits_per_user": 1.685333,
+    "max_hits_for_single_user": 8,
+    "mean_relevant_items": 8.601067,
+    "median_relevant_items": 9.0,
+    "min_relevant_items": 1,
+    "max_relevant_items": 10,
+    "users_with_lt_k_relevant": 1097,
+    "users_with_ge_k_relevant": 778,
+    "theoretical_max_precision_at_k": 0.860107,
+    "precision_pct_of_theoretical_max": 19.5945,
+    "distribution_stats": {
+      "precision_std": 0.148564,
+      "precision_median": 0.1,
+      "precision_p75": 0.3,
+      "precision_max": 0.8,
+      "recall_std": 0.160964,
+      "recall_median": 0.2,
+      "recall_p75": 0.3,
+      "recall_max": 1.0,
+      "ndcg_std": 0.1944,
+      "ndcg_median": 0.179477,
+      "ndcg_p75": 0.361879,
+      "ndcg_max": 0.857205
+    },
+    "recommendation_slate_stats": {
+      "min_recommended_per_user": 10,
+      "max_recommended_per_user": 10,
+      "total_recommendations_issued": 18750,
+      "unique_artists_recommended": 615
+    },
+    "catalog_coverage_pct": 4.0186
+  },
+  "c3_friend_subgroup_metrics_warm": {
+    "1-3_friends": {
+      "subgroup": "1-3_friends",
+      "user_count": 593,
+      "user_share_pct": 31.6267,
+      "precision_at_10": 0.121754,
+      "recall_at_10": 0.140094,
+      "ndcg_at_10": 0.155652,
+      "hit_rate_at_k": 0.642496,
+      "mean_relevant_items": 8.3086,
+      "theoretical_max_precision_at_k": 0.83086
+    },
+    "4-15_friends": {
+      "subgroup": "4-15_friends",
+      "user_count": 777,
+      "user_share_pct": 41.44,
+      "precision_at_10": 0.161647,
+      "recall_at_10": 0.18312,
+      "ndcg_at_10": 0.211568,
+      "hit_rate_at_k": 0.758044,
+      "mean_relevant_items": 8.541828,
+      "theoretical_max_precision_at_k": 0.854183
+    },
+    "16+_friends": {
+      "subgroup": "16+_friends",
+      "user_count": 503,
+      "user_share_pct": 26.8267,
+      "precision_at_10": 0.234195,
+      "recall_at_10": 0.251094,
+      "ndcg_at_10": 0.304302,
+      "hit_rate_at_k": 0.848907,
+      "mean_relevant_items": 9.031809,
+      "theoretical_max_precision_at_k": 0.903181
+    },
+    "no_usable_social_signal": {
+      "subgroup": "no_usable_social_signal",
+      "user_count": 2,
+      "user_share_pct": 0.1067,
+      "precision_at_10": 0.2,
+      "recall_at_10": 0.2,
+      "ndcg_at_10": 0.222378,
+      "hit_rate_at_k": 1.0,
+      "mean_relevant_items": 10.0,
+      "theoretical_max_precision_at_k": 1.0
+    }
+  },
+  "statistical_comparison_vs_phase04_mf": {
+    "unit_of_analysis": "primary_evaluation_user (N = 1,875 paired users)",
+    "primary_metric_ndcg_at_10": {
+      "num_paired_users": 1875,
+      "phase04_mf_mean": 0.210075,
+      "phase05_social_mf_mean": 0.218773,
+      "mean_signed_diff": 0.008698,
+      "exact_mean_signed_diff": 0.008698287731112007,
+      "mean_abs_user_diff_magnitude": 0.040507,
+      "median_user_diff": 0.0,
+      "std_user_diff": 0.06423,
+      "min_user_diff": -0.300864,
+      "max_user_diff": 0.381622,
+      "relative_change_pct": 4.1406,
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": 0.005798,
+        "ci_97_5_upper": 0.01166,
+        "bootstrap_se": 0.001485,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_user_pairs": 1230,
+        "users_improved_count": 679,
+        "users_unchanged_count": 645,
+        "users_degraded_count": 551,
+        "statistic": 310537.0,
+        "p_value": 4.8441329122069636e-08,
+        "rank_biserial_correlation": 0.179629,
+        "cohens_dz": 0.135424
+      }
+    },
+    "secondary_precision_at_10": {
+      "num_paired_users": 1875,
+      "phase04_mf_mean": 0.163787,
+      "phase05_social_mf_mean": 0.168533,
+      "mean_signed_diff": 0.004747,
+      "exact_mean_signed_diff": 0.0047466666666666655,
+      "mean_abs_user_diff_magnitude": 0.032693,
+      "median_user_diff": 0.0,
+      "std_user_diff": 0.062617,
+      "min_user_diff": -0.3,
+      "max_user_diff": 0.3,
+      "relative_change_pct": 2.8981,
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": 0.00192,
+        "ci_97_5_upper": 0.007573,
+        "bootstrap_se": 0.001445,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_user_pairs": 556,
+        "users_improved_count": 316,
+        "users_unchanged_count": 1319,
+        "users_degraded_count": 240,
+        "statistic": 65052.5,
+        "p_value": 0.0008799150675902988,
+        "rank_biserial_correlation": 0.159778,
+        "cohens_dz": 0.075805
+      }
+    },
+    "secondary_recall_at_10": {
+      "num_paired_users": 1875,
+      "phase04_mf_mean": 0.180869,
+      "phase05_social_mf_mean": 0.187766,
+      "mean_signed_diff": 0.006896,
+      "exact_mean_signed_diff": 0.006896296296296297,
+      "mean_abs_user_diff_magnitude": 0.037925,
+      "median_user_diff": 0.0,
+      "std_user_diff": 0.076504,
+      "min_user_diff": -0.375,
+      "max_user_diff": 1.0,
+      "relative_change_pct": 3.8129,
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": 0.003436,
+        "ci_97_5_upper": 0.010365,
+        "bootstrap_se": 0.001762,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_user_pairs": 556,
+        "users_improved_count": 316,
+        "users_unchanged_count": 1319,
+        "users_degraded_count": 240,
+        "statistic": 62889.5,
+        "p_value": 0.00011944188126976973,
+        "rank_biserial_correlation": 0.187716,
+        "cohens_dz": 0.090143
+      }
+    }
+  },
+  "three_method_comparison_phases_3_4_5": {
+    "overall_primary_warm_comparison": {
+      "precision_at_10": {
+        "phase04_mf": 0.163787,
+        "phase05_social_mf": 0.168533,
+        "phase05_vs_phase04": {
+          "absolute_diff": 0.004747,
+          "relative_change_pct": 2.8981
+        },
+        "phase03_popularity": 0.069173,
+        "phase05_vs_phase03": {
+          "absolute_diff": 0.09936,
+          "relative_change_pct": 143.6392
+        }
+      },
+      "recall_at_10": {
+        "phase04_mf": 0.180869,
+        "phase05_social_mf": 0.187766,
+        "phase05_vs_phase04": {
+          "absolute_diff": 0.006896,
+          "relative_change_pct": 3.8129
+        },
+        "phase03_popularity": 0.075586,
+        "phase05_vs_phase03": {
+          "absolute_diff": 0.11218,
+          "relative_change_pct": 148.4139
+        }
+      },
+      "ndcg_at_10": {
+        "phase04_mf": 0.210075,
+        "phase05_social_mf": 0.218773,
+        "phase05_vs_phase04": {
+          "absolute_diff": 0.008698,
+          "relative_change_pct": 4.1406
+        },
+        "phase03_popularity": 0.081573,
+        "phase05_vs_phase03": {
+          "absolute_diff": 0.1372,
+          "relative_change_pct": 168.1941
+        }
+      },
+      "hit_rate_at_10": {
+        "phase04_mf": 0.735467,
+        "phase05_social_mf": 0.746133,
+        "phase05_vs_phase04": {
+          "absolute_diff": 0.010666,
+          "relative_change_pct": 1.4502
+        },
+        "phase03_popularity": 0.390933,
+        "phase05_vs_phase03": {
+          "absolute_diff": 0.3552,
+          "relative_change_pct": 90.8596
+        }
+      },
+      "unique_artists_recommended": {
+        "phase04_mf": 264,
+        "phase05_social_mf": 615,
+        "phase05_vs_phase04": {
+          "absolute_diff": 351.0,
+          "relative_change_pct": 132.9545
+        },
+        "phase03_popularity": 26,
+        "phase05_vs_phase03": {
+          "absolute_diff": 589.0,
+          "relative_change_pct": 2265.3846
+        }
+      }
+    },
+    "c3_subgroup_warm_comparison": {
+      "1-3_friends": {
+        "user_count": 593,
+        "user_share_pct": 31.6267,
+        "phase04_mf": {
+          "precision_at_10": 0.119224,
+          "recall_at_10": 0.134504,
+          "ndcg_at_10": 0.151182,
+          "hit_rate_at_10": 0.634064
+        },
+        "phase05_social_mf": {
+          "precision_at_10": 0.121754,
+          "recall_at_10": 0.140094,
+          "ndcg_at_10": 0.155652,
+          "hit_rate_at_10": 0.642496
+        },
+        "phase05_vs_phase04_ndcg": {
+          "absolute_diff": 0.00447,
+          "relative_change_pct": 2.9567
+        },
+        "phase05_vs_phase04_precision": {
+          "absolute_diff": 0.00253,
+          "relative_change_pct": 2.1221
+        },
+        "phase05_vs_phase04_recall": {
+          "absolute_diff": 0.00559,
+          "relative_change_pct": 4.156
+        },
+        "phase05_vs_phase04_hit_rate": {
+          "absolute_diff": 0.008432,
+          "relative_change_pct": 1.3298
+        },
+        "phase03_popularity_ndcg_at_10": 0.037866
+      },
+      "4-15_friends": {
+        "user_count": 777,
+        "user_share_pct": 41.44,
+        "phase04_mf": {
+          "precision_at_10": 0.156628,
+          "recall_at_10": 0.176983,
+          "ndcg_at_10": 0.200414,
+          "hit_rate_at_10": 0.752896
+        },
+        "phase05_social_mf": {
+          "precision_at_10": 0.161647,
+          "recall_at_10": 0.18312,
+          "ndcg_at_10": 0.211568,
+          "hit_rate_at_10": 0.758044
+        },
+        "phase05_vs_phase04_ndcg": {
+          "absolute_diff": 0.011154,
+          "relative_change_pct": 5.5655
+        },
+        "phase05_vs_phase04_precision": {
+          "absolute_diff": 0.005019,
+          "relative_change_pct": 3.2044
+        },
+        "phase05_vs_phase04_recall": {
+          "absolute_diff": 0.006137,
+          "relative_change_pct": 3.4676
+        },
+        "phase05_vs_phase04_hit_rate": {
+          "absolute_diff": 0.005148,
+          "relative_change_pct": 0.6838
+        },
+        "phase03_popularity_ndcg_at_10": 0.067304
+      },
+      "16+_friends": {
+        "user_count": 503,
+        "user_share_pct": 26.8267,
+        "phase04_mf": {
+          "precision_at_10": 0.227237,
+          "recall_at_10": 0.241458,
+          "ndcg_at_10": 0.294379,
+          "hit_rate_at_10": 0.827038
+        },
+        "phase05_social_mf": {
+          "precision_at_10": 0.234195,
+          "recall_at_10": 0.251094,
+          "ndcg_at_10": 0.304302,
+          "hit_rate_at_10": 0.848907
+        },
+        "phase05_vs_phase04_ndcg": {
+          "absolute_diff": 0.009923,
+          "relative_change_pct": 3.3708
+        },
+        "phase05_vs_phase04_precision": {
+          "absolute_diff": 0.006958,
+          "relative_change_pct": 3.062
+        },
+        "phase05_vs_phase04_recall": {
+          "absolute_diff": 0.009636,
+          "relative_change_pct": 3.9908
+        },
+        "phase05_vs_phase04_hit_rate": {
+          "absolute_diff": 0.021869,
+          "relative_change_pct": 2.6443
+        },
+        "phase03_popularity_ndcg_at_10": 0.155465
+      },
+      "no_usable_social_signal": {
+        "user_count": 2,
+        "user_share_pct": 0.1067,
+        "phase04_mf": {
+          "precision_at_10": 0.2,
+          "recall_at_10": 0.2,
+          "ndcg_at_10": 0.222378,
+          "hit_rate_at_10": 1.0
+        },
+        "phase05_social_mf": {
+          "precision_at_10": 0.2,
+          "recall_at_10": 0.2,
+          "ndcg_at_10": 0.222378,
+          "hit_rate_at_10": 1.0
+        },
+        "phase05_vs_phase04_ndcg": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "phase05_vs_phase04_precision": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "phase05_vs_phase04_recall": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "phase05_vs_phase04_hit_rate": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "phase03_popularity_ndcg_at_10": 0.0
+      }
+    }
+  },
+  "cold_start_test_report": {
+    "total_outer_test_interactions": 18562,
+    "warm_test_interactions": 16127,
+    "warm_test_interactions_pct": 86.8818,
+    "cold_start_test_interactions": 2435,
+    "cold_start_test_interactions_pct": 13.1182,
+    "distinct_test_artists_total": 6459,
+    "distinct_test_artists_warm": 4146,
+    "distinct_test_artists_cold_start": 2313,
+    "distinct_test_artists_cold_start_pct": 35.8105,
+    "active_users_with_at_least_1_cold_start_test_item": 1076,
+    "users_excluded_from_primary_eval_due_to_0_warm_items": 2,
+    "excluded_zero_warm_original_userIDs": [
+      745,
+      1847
+    ],
+    "cold_start_excluded_from_primary_metrics": true,
+    "cold_start_artists_scored_by_final_model": 0,
+    "matches_phase02_metadata_100pct": true
+  },
+  "secondary_unfiltered_test_metrics": {
+    "evaluation_scope": "secondary_descriptive_unfiltered_including_cold_start",
+    "note": "Secondary K2 descriptive reference only. Evaluates the exact same I_train-restricted Top-K recommendations against the unfiltered outer test set (warm + cold-start artists). Primary benchmark metrics are always the warm-start metrics on the 1,875 primary evaluation users.",
+    "on_primary_eval_users_unfiltered_test": {
+      "k": 10,
+      "num_eval_users": 1875,
+      "precision_at_10": 0.168533,
+      "recall_at_10": 0.171136,
+      "ndcg_at_10": 0.207144,
+      "exact_precision_at_k": 0.16853333333333334,
+      "exact_recall_at_k": 0.17113608465608468,
+      "exact_ndcg_at_k": 0.2071441799208263,
+      "hit_rate_at_k": 0.746133,
+      "users_with_at_least_1_hit": 1399,
+      "users_with_0_hits": 476,
+      "mean_hits_per_user": 1.685333,
+      "max_hits_for_single_user": 8,
+      "mean_relevant_items": 9.893333,
+      "median_relevant_items": 10.0,
+      "min_relevant_items": 1,
+      "max_relevant_items": 10,
+      "users_with_lt_k_relevant": 43,
+      "users_with_ge_k_relevant": 1832,
+      "theoretical_max_precision_at_k": 0.989333,
+      "precision_pct_of_theoretical_max": 17.035,
+      "distribution_stats": {
+        "precision_std": 0.148564,
+        "precision_median": 0.1,
+        "precision_p75": 0.3,
+        "precision_max": 0.8,
+        "recall_std": 0.152445,
+        "recall_median": 0.1,
+        "recall_p75": 0.3,
+        "recall_max": 1.0,
+        "ndcg_std": 0.188429,
+        "ndcg_median": 0.168152,
+        "ndcg_p75": 0.337596,
+        "ndcg_max": 0.857205
+      },
+      "recommendation_slate_stats": {
+        "min_recommended_per_user": 10,
+        "max_recommended_per_user": 10,
+        "total_recommendations_issued": 18750,
+        "unique_artists_recommended": 615
+      }
+    },
+    "on_all_active_users_unfiltered_test": {
+      "k": 10,
+      "num_eval_users": 1877,
+      "precision_at_10": 0.168354,
+      "recall_at_10": 0.170954,
+      "ndcg_at_10": 0.206923,
+      "exact_precision_at_k": 0.16835375599360683,
+      "exact_recall_at_k": 0.17095373400647776,
+      "exact_ndcg_at_k": 0.206923461561827,
+      "hit_rate_at_k": 0.745338,
+      "users_with_at_least_1_hit": 1399,
+      "users_with_0_hits": 478,
+      "mean_hits_per_user": 1.683538,
+      "max_hits_for_single_user": 8,
+      "mean_relevant_items": 9.889185,
+      "median_relevant_items": 10.0,
+      "min_relevant_items": 1,
+      "max_relevant_items": 10,
+      "users_with_lt_k_relevant": 44,
+      "users_with_ge_k_relevant": 1833,
+      "theoretical_max_precision_at_k": 0.988918,
+      "precision_pct_of_theoretical_max": 17.024,
+      "distribution_stats": {
+        "precision_std": 0.148586,
+        "precision_median": 0.1,
+        "precision_p75": 0.3,
+        "precision_max": 0.8,
+        "recall_std": 0.152466,
+        "recall_median": 0.1,
+        "recall_p75": 0.3,
+        "recall_max": 1.0,
+        "ndcg_std": 0.18845,
+        "ndcg_median": 0.168152,
+        "ndcg_p75": 0.337208,
+        "ndcg_max": 0.857205
+      },
+      "recommendation_slate_stats": {
+        "min_recommended_per_user": 10,
+        "max_recommended_per_user": 10,
+        "total_recommendations_issued": 18770,
+        "unique_artists_recommended": 617
+      }
+    }
+  },
+  "leakage_and_consistency_checks": {
+    "check_1_social_scores_computed_from_train_only": true,
+    "check_2_row_normalized_friendship_matrix_verified": true,
+    "check_3_alpha_selected_on_inner_validation_only": true,
+    "check_4_outer_test_not_accessed_during_alpha_selection": true,
+    "check_5_phase04_final_mf_model_reused_without_retraining": true,
+    "check_6_zero_training_artists_in_recommendations": true,
+    "check_7_all_recommendations_in_outer_train_vocabulary": true,
+    "check_8_alpha_1_0_matches_phase04_mf_100pct": true,
+    "check_9_no_social_signal_users_fallback_to_mf_for_alpha_gt_0": true,
+    "check_10_deterministic_and_batch_size_invariant": true,
+    "check_11_eval_users_split_and_warm_policy_match_phases_2_4": true,
+    "details": {
+      "train_overlap_violations": 0,
+      "vocab_violations": 0,
+      "length_violations": 0,
+      "duplicate_violations": 0,
+      "no_social_signal_eval_users_checked": [
+        1219,
+        1364
+      ],
+      "outer_social_csr_nnz": 579229
+    },
+    "check_12_phases_1_to_4_files_splits_and_models_unchanged": true
+  },
+  "test_results_colab": {
+    "status": "PASSED",
+    "total": 54,
+    "passed": 54,
+    "failed": 0,
+    "phase_01_tests_passed": 8,
+    "phase_02_tests_passed": 14,
+    "phase_03_tests_passed": 10,
+    "phase_04_tests_passed": 13,
+    "phase_05_tests_passed": 9,
+    "duration": "129.25s (0:02:09)",
+    "command": "python3 -m pytest -v (Google Colab CPU, PHASE02_ARTIFACTS_DIR & PHASE04_ARTIFACTS_DIR on Drive)",
+    "executed_tests": [
+      "tests/test_dataset_inspection.py::test_raw_files_exist_and_unmodified",
+      "tests/test_dataset_inspection.py::test_raw_table_row_counts_match_official_readme",
+      "tests/test_dataset_inspection.py::test_core_user_artist_and_play_count_metrics",
+      "tests/test_dataset_inspection.py::test_missing_values_and_duplicates_audit",
+      "tests/test_dataset_inspection.py::test_friendship_graph_is_strictly_bidirectional",
+      "tests/test_dataset_inspection.py::test_cross_file_id_consistency",
+      "tests/test_dataset_inspection.py::test_social_homophily_signal_is_positive",
+      "tests/test_dataset_inspection.py::test_generated_outputs_exist_and_are_consistent",
+      "tests/test_matrix_factorization.py::test_sparse_matrix_construction_and_dimensions",
+      "tests/test_matrix_factorization.py::test_log1p_interaction_weights_exactness",
+      "tests/test_matrix_factorization.py::test_truncated_svd_fitting_and_valid_invalid_k_handling",
+      "tests/test_matrix_factorization.py::test_reconstruction_score_dimensions_and_finite_values",
+      "tests/test_matrix_factorization.py::test_score_ordering_and_deterministic_tie_breaking",
+      "tests/test_matrix_factorization.py::test_exclusion_of_user_training_artists",
+      "tests/test_matrix_factorization.py::test_candidate_vocabulary_restriction",
+      "tests/test_matrix_factorization.py::test_deterministic_fitting_and_batch_size_invariance",
+      "tests/test_matrix_factorization.py::test_validation_only_k_selection_and_parsimony_tie_break",
+      "tests/test_matrix_factorization.py::test_no_outer_test_leakage_in_model_selection",
+      "tests/test_matrix_factorization.py::test_final_outer_train_refit_and_shared_metrics",
+      "tests/test_matrix_factorization.py::test_reusable_mf_score_api_for_phase05",
+      "tests/test_matrix_factorization.py::test_edge_cases_zero_warm_val_users_and_constant_score_fallback",
+      "tests/test_popularity.py::test_unique_listener_count_primary_ranking",
+      "tests/test_popularity.py::test_log1p_play_count_first_tie_breaker",
+      "tests/test_popularity.py::test_ascending_artist_idx_final_tie_breaker",
+      "tests/test_popularity.py::test_training_only_popularity_and_leakage_prevention",
+      "tests/test_popularity.py::test_exclusion_of_user_training_artists",
+      "tests/test_popularity.py::test_candidate_vocabulary_restriction",
+      "tests/test_popularity.py::test_deterministic_recommendation_output",
+      "tests/test_popularity.py::test_precision_recall_ndcg_correctness_and_edge_cases",
+      "tests/test_popularity.py::test_handling_users_with_fewer_than_10_warm_test_artists",
+      "tests/test_popularity.py::test_consistency_of_eval_users_and_split_with_phase02",
+      "tests/test_preprocessing.py::test_k1_user_filtering_matches_phase01_findings",
+      "tests/test_preprocessing.py::test_no_outer_train_test_overlap",
+      "tests/test_preprocessing.py::test_no_val_outer_test_overlap_and_subtrain_val_disjoint",
+      "tests/test_preprocessing.py::test_no_outer_test_or_val_leakage_in_training_vocabularies",
+      "tests/test_preprocessing.py::test_no_duplicate_interactions_after_preprocessing",
+      "tests/test_preprocessing.py::test_user_and_artist_index_mappings_exact",
+      "tests/test_preprocessing.py::test_sparse_matrix_dimensions_and_log1p_values",
+      "tests/test_preprocessing.py::test_friendship_matrix_symmetry_and_no_self_loops",
+      "tests/test_preprocessing.py::test_friendship_row_normalization_for_users_with_friends",
+      "tests/test_preprocessing.py::test_zero_rows_for_users_without_usable_friends_real_and_synthetic",
+      "tests/test_preprocessing.py::test_split_reproducibility_and_row_order_invariance",
+      "tests/test_preprocessing.py::test_consistent_eval_users_and_candidate_policies",
+      "tests/test_preprocessing.py::test_warm_and_cold_start_classification_exact",
+      "tests/test_preprocessing.py::test_saved_artifacts_exist_and_reload_cleanly",
+      "tests/test_socially_enhanced_mf.py::test_social_score_calculation_and_train_only_isolation",
+      "tests/test_socially_enhanced_mf.py::test_friendship_matrix_loading_and_invariants",
+      "tests/test_socially_enhanced_mf.py::test_candidate_only_mf_and_social_normalizations_including_edge_cases",
+      "tests/test_socially_enhanced_mf.py::test_alpha_fusion_formula_exactness",
+      "tests/test_socially_enhanced_mf.py::test_validation_alpha_selection_and_higher_alpha_tie_break",
+      "tests/test_socially_enhanced_mf.py::test_no_outer_test_leakage_during_alpha_selection",
+      "tests/test_socially_enhanced_mf.py::test_exclusion_of_training_artists_and_vocabulary_preservation",
+      "tests/test_socially_enhanced_mf.py::test_deterministic_tie_breaking_and_no_social_signal_fallback",
+      "tests/test_socially_enhanced_mf.py::test_alpha_1_0_consistency_with_phase04_and_batch_invariance"
+    ]
+  },
+  "saved_drive_phase05_outputs": [
+    "social_mf_validation_alpha_grid.csv",
+    "social_mf_top10_recommendations.csv",
+    "social_mf_per_user_metrics.csv",
+    "social_mf_vs_mf_paired_user_diffs.csv",
+    "social_mf_c3_subgroup_metrics.csv",
+    "phase05_metrics_summary.json"
+  ],
+  "research_question_answer": {
+    "short_answer": "Evet — istatistiksel olarak anlamlı, tüm birincil metriklerde tutarlı ve pratik açıdan mütevazı ama anlamlı bir iyileşme sağlamaktadır.",
+    "primary_evidence": "Aynı dondurulmuş Phase 4 TruncatedSVD (k*=16) modeline aktif arkadaşların eğitim dinleme geçmişi sıralama aşamasında (alpha* = 0.75) eklendiğinde birincil warm-start NDCG@10 değeri 0.210075'den 0.218773'e (+0.008698 / +4.14%), Precision@10 +2.90% ve Recall@10 +3.81% artmış; 10.000 tekrarlı eşleştirilmiş bootstrap %95 güven aralığı [0.005798, 0.011660] sıfırı dışlamış (Wilcoxon p = 4.8441e-08, Cohen's d_z = +0.1354) ve önerilen benzersiz sanatçı sayısı 264'ten 615'e (+%132,95) yükselmiştir."
+  },
+  "stopping_point": "Phase 5 tamamlanmıştır. Phase 6 (Karşılaştırmalı Değerlendirme) ChatGPT incelemesi ve açık kullanıcı onayı öncesinde kesinlikle başlatılmamıştır."
+}
