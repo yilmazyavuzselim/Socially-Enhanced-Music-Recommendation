@@ -1,0 +1,861 @@
+{
+  "phase": "phase_04_matrix_factorization",
+  "document_type": "implementation_report",
+  "phase_title": "Matrix Factorization (TruncatedSVD) Öneri Sistemi Uygulaması ve Değerlendirmesi (Yöntem 2)",
+  "status": "completed",
+  "executed_in_google_colab": true,
+  "generated_at_utc": "2026-12-06T16:05:56.742977+00:00",
+  "colab_execution_timestamp_utc": "2026-12-06T15:50:24.769091+00:00",
+  "project": {
+    "name": "Socially Enhanced Music Recommendation Using Matrix Factorization",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "model_and_agent_selection": {
+    "primary_model": "Gemini 4 Carbon (High Reasoning / Yüksek Akıl Yürütme)",
+    "qa_agent": "Research/QA Engineer — Read-Only (bağımsız metodoloji, sızıntı, yeniden kullanılabilirlik ve Colab denetimi)"
+  },
+  "colab_execution": {
+    "colab_drive_url": "https://colab.research.google.com/drive/1dNiHQUe1d4ie3mi3Hj93d3g7GIAXaK7V",
+    "colab_github_url": "https://colab.research.google.com/github/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation/blob/main/notebooks/Phase_04_Matrix_Factorization.ipynb",
+    "drive_phase02_input_artifacts_url": "https://drive.google.com/drive/folders/1vmffBNIesyXf3_23QNH2wM0HveOHXFvl",
+    "drive_phase04_output_artifacts_url": "https://drive.google.com/drive/folders/18H7JrSZRG40r6oQarq2RwKuyZhzdAp6h",
+    "drive_phase04_reusable_model_url": "https://drive.google.com/drive/folders/1edRBrkaDOB7ts91i2bd-hx1Dbb_hTKkN",
+    "notebook_path_in_repo": "notebooks/Phase_04_Matrix_Factorization.ipynb",
+    "cell_execution_counts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cell_errors_count": 0,
+    "pipeline_runtime_seconds_colab": 34.4834,
+    "runtime_environment": {
+      "in_google_colab": true,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "cpu_count": 2,
+      "gpu_available": false,
+      "gpu_info": "None (CPU runtime — GPU not required for scikit-learn TruncatedSVD)",
+      "numpy_version": "2.4.6",
+      "scipy_version": "1.16.3",
+      "pandas_version": "2.2.3",
+      "scikit_learn_version": "1.6.1",
+      "joblib_version": "1.6.0",
+      "pytest_version": "8.4.2",
+      "project_root": "/content/Socially-Enhanced-Music-Recommendation",
+      "git_commit_short": "b862743",
+      "phase02_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts",
+      "phase04_output_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_04_matrix_factorization"
+    },
+    "cross_platform_selected_k_and_primary_metrics_match_local": true
+  },
+  "follows_approved_phase02_plan_v2_0": true,
+  "deviations_from_approved_plan": [],
+  "dataset_and_split": {
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "phase02_artifacts_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_02_artifacts",
+    "consumed_validation_files": [
+      "subtrain_matrix_log1p.npz",
+      "subtrain_interactions.csv",
+      "val_interactions.csv",
+      "artist_id_mapping_subtrain.csv",
+      "user_id_mapping.csv",
+      "id_mappings.json",
+      "phase02_metadata.json"
+    ],
+    "consumed_outer_files": [
+      "outer_train_matrix_log1p.npz",
+      "outer_train_interactions.csv",
+      "outer_test_interactions.csv",
+      "artist_id_mapping_outer_train.csv",
+      "warm_cold_artists_outer_test.csv",
+      "user_id_mapping.csv",
+      "id_mappings.json",
+      "phase02_metadata.json"
+    ],
+    "subtrain_matrix_verification": {
+      "shape": [
+        1877,
+        13310
+      ],
+      "nnz": 59391,
+      "dtype": "float64",
+      "density_pct": 0.2377,
+      "sparsity_pct": 99.7623,
+      "csr_memory_kb": 703.32,
+      "equivalent_dense_float64_mb": 190.6,
+      "max_abs_diff_vs_exact_log1p": 0.0,
+      "exact_log1p_verified": true
+    },
+    "outer_train_matrix_verification": {
+      "shape": [
+        1877,
+        15304
+      ],
+      "nnz": 74239,
+      "dtype": "float64",
+      "density_pct": 0.2584,
+      "sparsity_pct": 99.7416,
+      "csr_memory_kb": 877.32,
+      "equivalent_dense_float64_mb": 219.16,
+      "max_abs_diff_vs_exact_log1p": 0.0,
+      "exact_log1p_verified": true
+    },
+    "active_users_total": 1877,
+    "val_eval_users_count": 1872,
+    "primary_outer_eval_users_count": 1875,
+    "phase02_consumed_artifact_sha256": {
+      "subtrain_matrix_log1p.npz": "0dafe5f8adff1f04a5f706bdb1bace387474697f984cc898e289cfd61c6023ce",
+      "subtrain_interactions.csv": "ac3070b80626bce5e585502b8980204a9d718850f6420970de1b1399dd186df3",
+      "val_interactions.csv": "9bde5364f5978a57a811c9c9c0d659c23ca21f182327c07005b25df98dd507f9",
+      "artist_id_mapping_subtrain.csv": "012b075cb972e48de5403bcd7369e49fd864ee752005388d06183714ff0b910d",
+      "user_id_mapping.csv": "025cf7801d4609399ee01a73e1b39cc8934738df1e424419576e3bb5ea7efd53",
+      "id_mappings.json": "6423b8fa267d98d388247dd725407bffe10dc9ab274704bf412d990174259750",
+      "phase02_metadata.json": "7d9719b1213bf32111da5f5ae89bcadcd3b2fe07073a5db779a68f4e78640291",
+      "outer_train_matrix_log1p.npz": "b6a228864462ec7e19a531d12bb73fecea3fae5f0c5d40ac6b5dec52807da753",
+      "outer_train_interactions.csv": "4e15b7e07e2909598c72f806227b2c5a2a6e6be19321f80248a4d1573bb92332",
+      "outer_test_interactions.csv": "b19c2b648a4ee300059127f78d5d396597def4b3b0257bbf54b00cb0386f9d8b",
+      "artist_id_mapping_outer_train.csv": "082fe6ba104a93feb7f306dad303a4209b5b3396ef55d2db51c595f74cec0bf5",
+      "warm_cold_artists_outer_test.csv": "a9c863fca2fbac7d23295e80368d97e42050ef2e512a17ef46c863986dc1a6ec"
+    }
+  },
+  "method_and_memory_configuration": {
+    "estimator": "sklearn.decomposition.TruncatedSVD",
+    "algorithm": "randomized",
+    "n_iter": 5,
+    "random_state": 42,
+    "interaction_weighting": "np.log1p(play_count) = ln(1 + weight) (exact CSR float64)",
+    "scoring_formula": "MFScore(u, i) = (U_k * Sigma_k)[u, :] @ V_k^T[:, i]",
+    "candidate_vocabulary": "I_train (15,304 outer-train artists)",
+    "training_history_excluded": true,
+    "tie_breaking": "descending MFScore(u, i), then ascending artist_idx",
+    "top_k": 10,
+    "score_batch_size_users": 256,
+    "outer_eval_seconds": 11.0476,
+    "methodological_note": "Simple linear low-rank SVD baseline on sparse log1p(play_count) interactions minimizing squared Frobenius reconstruction error treating unobserved entries as 0; not a specialized implicit-feedback algorithm such as WRMF/ALS or BPR."
+  },
+  "validation_k_selection": {
+    "selection_metric": "macro NDCG@10 on inner validation warm-start relevance",
+    "tie_break_rule": "smaller k preferred on exact NDCG@10 tie (parsimony)",
+    "random_state": 42,
+    "outer_test_accessed": false,
+    "subtrain_matrix_shape": [
+      1877,
+      13310
+    ],
+    "subtrain_interactions": 59391,
+    "subtrain_artist_vocab_size": 13310,
+    "val_interactions_total": 14848,
+    "val_warm_interactions": 12747,
+    "val_warm_interactions_pct": 85.8499,
+    "val_cold_interactions": 2101,
+    "val_cold_interactions_pct": 14.1501,
+    "val_eval_users_count": 1872,
+    "val_excluded_zero_warm_users_count": 5,
+    "val_excluded_zero_warm_original_userIDs": [
+      467,
+      745,
+      1499,
+      1882,
+      2095
+    ],
+    "candidate_ks_requested": [
+      16,
+      32,
+      50,
+      64,
+      100
+    ],
+    "selected_k": 16,
+    "selected_candidate_metrics": {
+      "k": 16,
+      "is_valid": true,
+      "status": "evaluated",
+      "reason": "valid",
+      "val_eval_users": 1872,
+      "precision_at_10": 0.106464,
+      "recall_at_10": 0.147986,
+      "ndcg_at_10": 0.153615,
+      "exact_precision_at_10": 0.10646367521367522,
+      "exact_recall_at_10": 0.14798598392348394,
+      "exact_ndcg_at_10": 0.15361510656017438,
+      "hit_rate_at_10": 0.608974,
+      "users_with_at_least_1_hit": 1140,
+      "unique_artists_recommended": 211,
+      "catalog_coverage_subtrain_pct": 1.5853,
+      "explained_variance_ratio_sum": 0.138452,
+      "fit_seconds": 0.1671,
+      "eval_seconds": 2.7341,
+      "is_selected": true
+    },
+    "candidate_results": [
+      {
+        "k": 16,
+        "is_valid": true,
+        "status": "evaluated",
+        "reason": "valid",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.106464,
+        "recall_at_10": 0.147986,
+        "ndcg_at_10": 0.153615,
+        "exact_precision_at_10": 0.10646367521367522,
+        "exact_recall_at_10": 0.14798598392348394,
+        "exact_ndcg_at_10": 0.15361510656017438,
+        "hit_rate_at_10": 0.608974,
+        "users_with_at_least_1_hit": 1140,
+        "unique_artists_recommended": 211,
+        "catalog_coverage_subtrain_pct": 1.5853,
+        "explained_variance_ratio_sum": 0.138452,
+        "fit_seconds": 0.1671,
+        "eval_seconds": 2.7341,
+        "is_selected": true
+      },
+      {
+        "k": 32,
+        "is_valid": true,
+        "status": "evaluated",
+        "reason": "valid",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.09562,
+        "recall_at_10": 0.134047,
+        "ndcg_at_10": 0.137074,
+        "exact_precision_at_10": 0.09561965811965814,
+        "exact_recall_at_10": 0.13404749185999187,
+        "exact_ndcg_at_10": 0.13707435883131044,
+        "hit_rate_at_10": 0.603632,
+        "users_with_at_least_1_hit": 1130,
+        "unique_artists_recommended": 309,
+        "catalog_coverage_subtrain_pct": 2.3216,
+        "explained_variance_ratio_sum": 0.194778,
+        "fit_seconds": 0.1409,
+        "eval_seconds": 2.698,
+        "is_selected": false
+      },
+      {
+        "k": 50,
+        "is_valid": true,
+        "status": "evaluated",
+        "reason": "valid",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.090919,
+        "recall_at_10": 0.128448,
+        "ndcg_at_10": 0.130926,
+        "exact_precision_at_10": 0.09091880341880343,
+        "exact_recall_at_10": 0.12844805657305658,
+        "exact_ndcg_at_10": 0.13092637365013599,
+        "hit_rate_at_10": 0.576923,
+        "users_with_at_least_1_hit": 1080,
+        "unique_artists_recommended": 395,
+        "catalog_coverage_subtrain_pct": 2.9677,
+        "explained_variance_ratio_sum": 0.243682,
+        "fit_seconds": 0.2253,
+        "eval_seconds": 3.3629,
+        "is_selected": false
+      },
+      {
+        "k": 64,
+        "is_valid": true,
+        "status": "evaluated",
+        "reason": "valid",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.088141,
+        "recall_at_10": 0.125078,
+        "ndcg_at_10": 0.127649,
+        "exact_precision_at_10": 0.08814102564102565,
+        "exact_recall_at_10": 0.1250782203907204,
+        "exact_ndcg_at_10": 0.12764867149276243,
+        "hit_rate_at_10": 0.568376,
+        "users_with_at_least_1_hit": 1064,
+        "unique_artists_recommended": 465,
+        "catalog_coverage_subtrain_pct": 3.4936,
+        "explained_variance_ratio_sum": 0.276066,
+        "fit_seconds": 2.2436,
+        "eval_seconds": 4.3504,
+        "is_selected": false
+      },
+      {
+        "k": 100,
+        "is_valid": true,
+        "status": "evaluated",
+        "reason": "valid",
+        "val_eval_users": 1872,
+        "precision_at_10": 0.082585,
+        "recall_at_10": 0.117664,
+        "ndcg_at_10": 0.119241,
+        "exact_precision_at_10": 0.08258547008547008,
+        "exact_recall_at_10": 0.1176644536019536,
+        "exact_ndcg_at_10": 0.11924078786662688,
+        "hit_rate_at_10": 0.543269,
+        "users_with_at_least_1_hit": 1017,
+        "unique_artists_recommended": 646,
+        "catalog_coverage_subtrain_pct": 4.8535,
+        "explained_variance_ratio_sum": 0.344613,
+        "fit_seconds": 1.9362,
+        "eval_seconds": 2.7742,
+        "is_selected": false
+      }
+    ]
+  },
+  "final_outer_train_model": {
+    "split_label": "outer_train",
+    "k": 16,
+    "random_state": 42,
+    "algorithm": "randomized",
+    "n_iter": 5,
+    "fit_seconds": 0.0884,
+    "user_factors_shape": [
+      1877,
+      16
+    ],
+    "item_components_shape": [
+      16,
+      15304
+    ],
+    "explained_variance_ratio_sum": 0.15935,
+    "top_5_singular_values": [
+      404.9917,
+      266.7793,
+      182.3886,
+      172.449,
+      147.4478
+    ],
+    "min_singular_value": 97.6657,
+    "max_abs_diff_fit_transform_vs_R_dot_Vk": 0.0,
+    "max_abs_diff_P_dot_QT_vs_inverse_transform": 0.0,
+    "max_abs_diff_Vt_V_vs_identity": 1.1102230246251565e-15,
+    "latent_factors_memory_mb": 2.0973,
+    "score_batch_buffer_mb_at_256_users": 29.8906,
+    "library_versions": {
+      "scikit_learn": "1.6.1",
+      "scipy": "1.16.3",
+      "numpy": "2.4.6",
+      "pandas": "2.2.3"
+    }
+  },
+  "primary_warm_start_metrics": {
+    "k": 10,
+    "num_eval_users": 1875,
+    "precision_at_10": 0.163787,
+    "recall_at_10": 0.180869,
+    "ndcg_at_10": 0.210075,
+    "exact_precision_at_k": 0.1637866666666667,
+    "exact_recall_at_k": 0.180869417989418,
+    "exact_ndcg_at_k": 0.21007454207733856,
+    "hit_rate_at_k": 0.735467,
+    "users_with_at_least_1_hit": 1379,
+    "users_with_0_hits": 496,
+    "mean_hits_per_user": 1.637867,
+    "max_hits_for_single_user": 7,
+    "mean_relevant_items": 8.601067,
+    "median_relevant_items": 9.0,
+    "min_relevant_items": 1,
+    "max_relevant_items": 10,
+    "users_with_lt_k_relevant": 1097,
+    "users_with_ge_k_relevant": 778,
+    "theoretical_max_precision_at_k": 0.860107,
+    "precision_pct_of_theoretical_max": 19.0426,
+    "distribution_stats": {
+      "precision_std": 0.148972,
+      "precision_median": 0.1,
+      "precision_p75": 0.3,
+      "precision_max": 0.7,
+      "recall_std": 0.159601,
+      "recall_median": 0.142857,
+      "recall_p75": 0.3,
+      "recall_max": 1.0,
+      "ndcg_std": 0.193194,
+      "ndcg_median": 0.16946,
+      "ndcg_p75": 0.336274,
+      "ndcg_max": 0.793584
+    },
+    "recommendation_slate_stats": {
+      "min_recommended_per_user": 10,
+      "max_recommended_per_user": 10,
+      "total_recommendations_issued": 18750,
+      "unique_artists_recommended": 264
+    },
+    "catalog_coverage_pct": 1.725
+  },
+  "c3_friend_subgroup_metrics_warm": {
+    "1-3_friends": {
+      "subgroup": "1-3_friends",
+      "user_count": 593,
+      "user_share_pct": 31.6267,
+      "precision_at_10": 0.119224,
+      "recall_at_10": 0.134504,
+      "ndcg_at_10": 0.151182,
+      "hit_rate_at_k": 0.634064,
+      "mean_relevant_items": 8.3086,
+      "theoretical_max_precision_at_k": 0.83086
+    },
+    "4-15_friends": {
+      "subgroup": "4-15_friends",
+      "user_count": 777,
+      "user_share_pct": 41.44,
+      "precision_at_10": 0.156628,
+      "recall_at_10": 0.176983,
+      "ndcg_at_10": 0.200414,
+      "hit_rate_at_k": 0.752896,
+      "mean_relevant_items": 8.541828,
+      "theoretical_max_precision_at_k": 0.854183
+    },
+    "16+_friends": {
+      "subgroup": "16+_friends",
+      "user_count": 503,
+      "user_share_pct": 26.8267,
+      "precision_at_10": 0.227237,
+      "recall_at_10": 0.241458,
+      "ndcg_at_10": 0.294379,
+      "hit_rate_at_k": 0.827038,
+      "mean_relevant_items": 9.031809,
+      "theoretical_max_precision_at_k": 0.903181
+    },
+    "no_usable_social_signal": {
+      "subgroup": "no_usable_social_signal",
+      "user_count": 2,
+      "user_share_pct": 0.1067,
+      "precision_at_10": 0.2,
+      "recall_at_10": 0.2,
+      "ndcg_at_10": 0.222378,
+      "hit_rate_at_k": 1.0,
+      "mean_relevant_items": 10.0,
+      "theoretical_max_precision_at_k": 1.0
+    }
+  },
+  "cold_start_test_report": {
+    "total_outer_test_interactions": 18562,
+    "warm_test_interactions": 16127,
+    "warm_test_interactions_pct": 86.8818,
+    "cold_start_test_interactions": 2435,
+    "cold_start_test_interactions_pct": 13.1182,
+    "distinct_test_artists_total": 6459,
+    "distinct_test_artists_warm": 4146,
+    "distinct_test_artists_cold_start": 2313,
+    "distinct_test_artists_cold_start_pct": 35.8105,
+    "active_users_with_at_least_1_cold_start_test_item": 1076,
+    "users_excluded_from_primary_eval_due_to_0_warm_items": 2,
+    "excluded_zero_warm_original_userIDs": [
+      745,
+      1847
+    ],
+    "cold_start_excluded_from_primary_metrics": true,
+    "matches_phase02_metadata_100pct": true
+  },
+  "secondary_unfiltered_test_metrics": {
+    "evaluation_scope": "secondary_descriptive_unfiltered_including_cold_start",
+    "note": "Secondary K2 descriptive reference only. Evaluates the exact same I_train-restricted Top-K recommendations against the unfiltered outer test set (warm + cold-start artists). Primary benchmark metrics are always the warm-start metrics on the 1,875 primary evaluation users.",
+    "on_primary_eval_users_unfiltered_test": {
+      "k": 10,
+      "num_eval_users": 1875,
+      "precision_at_10": 0.163787,
+      "recall_at_10": 0.165672,
+      "ndcg_at_10": 0.199334,
+      "exact_precision_at_k": 0.1637866666666667,
+      "exact_recall_at_k": 0.16567153439153443,
+      "exact_ndcg_at_k": 0.19933361088258378,
+      "hit_rate_at_k": 0.735467,
+      "users_with_at_least_1_hit": 1379,
+      "users_with_0_hits": 496,
+      "mean_hits_per_user": 1.637867,
+      "max_hits_for_single_user": 7,
+      "mean_relevant_items": 9.893333,
+      "median_relevant_items": 10.0,
+      "min_relevant_items": 1,
+      "max_relevant_items": 10,
+      "users_with_lt_k_relevant": 43,
+      "users_with_ge_k_relevant": 1832,
+      "theoretical_max_precision_at_k": 0.989333,
+      "precision_pct_of_theoretical_max": 16.5553,
+      "distribution_stats": {
+        "precision_std": 0.148972,
+        "precision_median": 0.1,
+        "precision_p75": 0.3,
+        "precision_max": 0.7,
+        "recall_std": 0.151362,
+        "recall_median": 0.1,
+        "recall_p75": 0.3,
+        "recall_max": 1.0,
+        "ndcg_std": 0.187088,
+        "ndcg_median": 0.151762,
+        "ndcg_p75": 0.330138,
+        "ndcg_max": 0.793584
+      },
+      "recommendation_slate_stats": {
+        "min_recommended_per_user": 10,
+        "max_recommended_per_user": 10,
+        "total_recommendations_issued": 18750,
+        "unique_artists_recommended": 264
+      }
+    },
+    "on_all_active_users_unfiltered_test": {
+      "k": 10,
+      "num_eval_users": 1877,
+      "precision_at_10": 0.163612,
+      "recall_at_10": 0.165495,
+      "ndcg_at_10": 0.199121,
+      "exact_precision_at_k": 0.163612147043154,
+      "exact_recall_at_k": 0.165495006384724,
+      "exact_ndcg_at_k": 0.19912121492000243,
+      "hit_rate_at_k": 0.734683,
+      "users_with_at_least_1_hit": 1379,
+      "users_with_0_hits": 498,
+      "mean_hits_per_user": 1.636121,
+      "max_hits_for_single_user": 7,
+      "mean_relevant_items": 9.889185,
+      "median_relevant_items": 10.0,
+      "min_relevant_items": 1,
+      "max_relevant_items": 10,
+      "users_with_lt_k_relevant": 44,
+      "users_with_ge_k_relevant": 1833,
+      "theoretical_max_precision_at_k": 0.988918,
+      "precision_pct_of_theoretical_max": 16.5446,
+      "distribution_stats": {
+        "precision_std": 0.148988,
+        "precision_median": 0.1,
+        "precision_p75": 0.3,
+        "precision_max": 0.7,
+        "recall_std": 0.151378,
+        "recall_median": 0.1,
+        "recall_p75": 0.3,
+        "recall_max": 1.0,
+        "ndcg_std": 0.187101,
+        "ndcg_median": 0.151397,
+        "ndcg_p75": 0.330138,
+        "ndcg_max": 0.793584
+      },
+      "recommendation_slate_stats": {
+        "min_recommended_per_user": 10,
+        "max_recommended_per_user": 10,
+        "total_recommendations_issued": 18770,
+        "unique_artists_recommended": 264
+      }
+    }
+  },
+  "comparison_with_phase03_popularity_baseline": {
+    "available": true,
+    "phase03_reference_report": "/content/Socially-Enhanced-Music-Recommendation/reports/phase_03_popularity/Phase_03_Implementation_Summary.json",
+    "primary_warm_start_comparison": {
+      "precision_at_10": {
+        "popularity_baseline": 0.069173,
+        "matrix_factorization": 0.163787,
+        "absolute_diff": 0.094613,
+        "relative_change_pct": 136.78
+      },
+      "recall_at_10": {
+        "popularity_baseline": 0.075586,
+        "matrix_factorization": 0.180869,
+        "absolute_diff": 0.105284,
+        "relative_change_pct": 139.29
+      },
+      "ndcg_at_10": {
+        "popularity_baseline": 0.081573,
+        "matrix_factorization": 0.210075,
+        "absolute_diff": 0.128502,
+        "relative_change_pct": 157.53
+      },
+      "hit_rate_at_10": {
+        "popularity_baseline": 0.390933,
+        "matrix_factorization": 0.735467,
+        "absolute_diff": 0.344534,
+        "relative_change_pct": 88.13
+      },
+      "unique_artists_recommended": {
+        "popularity_baseline": 26.0,
+        "matrix_factorization": 264.0,
+        "absolute_diff": 238.0,
+        "relative_change_pct": 915.38
+      },
+      "catalog_coverage_pct": {
+        "popularity_baseline": 0.1699,
+        "matrix_factorization": 1.725,
+        "absolute_diff": 1.5551,
+        "relative_change_pct": 915.3
+      }
+    },
+    "c3_subgroup_warm_comparison": {
+      "1-3_friends": {
+        "user_count": 593,
+        "precision_at_10": {
+          "popularity_baseline": 0.03339,
+          "matrix_factorization": 0.119224,
+          "absolute_diff": 0.085834,
+          "relative_change_pct": 257.06
+        },
+        "recall_at_10": {
+          "popularity_baseline": 0.037031,
+          "matrix_factorization": 0.134504,
+          "absolute_diff": 0.097473,
+          "relative_change_pct": 263.22
+        },
+        "ndcg_at_10": {
+          "popularity_baseline": 0.037866,
+          "matrix_factorization": 0.151182,
+          "absolute_diff": 0.113316,
+          "relative_change_pct": 299.26
+        },
+        "hit_rate_at_10": {
+          "popularity_baseline": 0.231029,
+          "matrix_factorization": 0.634064,
+          "absolute_diff": 0.403035,
+          "relative_change_pct": 174.45
+        }
+      },
+      "4-15_friends": {
+        "user_count": 777,
+        "precision_at_10": {
+          "popularity_baseline": 0.056371,
+          "matrix_factorization": 0.156628,
+          "absolute_diff": 0.100257,
+          "relative_change_pct": 177.85
+        },
+        "recall_at_10": {
+          "popularity_baseline": 0.062695,
+          "matrix_factorization": 0.176983,
+          "absolute_diff": 0.114288,
+          "relative_change_pct": 182.29
+        },
+        "ndcg_at_10": {
+          "popularity_baseline": 0.067304,
+          "matrix_factorization": 0.200414,
+          "absolute_diff": 0.13311,
+          "relative_change_pct": 197.77
+        },
+        "hit_rate_at_10": {
+          "popularity_baseline": 0.351351,
+          "matrix_factorization": 0.752896,
+          "absolute_diff": 0.401545,
+          "relative_change_pct": 114.29
+        }
+      },
+      "16+_friends": {
+        "user_count": 503,
+        "precision_at_10": {
+          "popularity_baseline": 0.131412,
+          "matrix_factorization": 0.227237,
+          "absolute_diff": 0.095825,
+          "relative_change_pct": 72.92
+        },
+        "recall_at_10": {
+          "popularity_baseline": 0.141252,
+          "matrix_factorization": 0.241458,
+          "absolute_diff": 0.100206,
+          "relative_change_pct": 70.94
+        },
+        "ndcg_at_10": {
+          "popularity_baseline": 0.155465,
+          "matrix_factorization": 0.294379,
+          "absolute_diff": 0.138914,
+          "relative_change_pct": 89.35
+        },
+        "hit_rate_at_10": {
+          "popularity_baseline": 0.642147,
+          "matrix_factorization": 0.827038,
+          "absolute_diff": 0.184891,
+          "relative_change_pct": 28.79
+        }
+      },
+      "no_usable_social_signal": {
+        "user_count": 2,
+        "precision_at_10": {
+          "popularity_baseline": 0.0,
+          "matrix_factorization": 0.2,
+          "absolute_diff": 0.2,
+          "relative_change_pct": 0.0
+        },
+        "recall_at_10": {
+          "popularity_baseline": 0.0,
+          "matrix_factorization": 0.2,
+          "absolute_diff": 0.2,
+          "relative_change_pct": 0.0
+        },
+        "ndcg_at_10": {
+          "popularity_baseline": 0.0,
+          "matrix_factorization": 0.222378,
+          "absolute_diff": 0.222378,
+          "relative_change_pct": 0.0
+        },
+        "hit_rate_at_10": {
+          "popularity_baseline": 0.0,
+          "matrix_factorization": 1.0,
+          "absolute_diff": 1.0,
+          "relative_change_pct": 0.0
+        }
+      }
+    },
+    "secondary_unfiltered_1875_comparison": {
+      "precision_at_10": {
+        "popularity_baseline": 0.069173,
+        "matrix_factorization": 0.163787,
+        "absolute_diff": 0.094613,
+        "relative_change_pct": 136.78
+      },
+      "recall_at_10": {
+        "popularity_baseline": 0.070477,
+        "matrix_factorization": 0.165672,
+        "absolute_diff": 0.095194,
+        "relative_change_pct": 135.07
+      },
+      "ndcg_at_10": {
+        "popularity_baseline": 0.078092,
+        "matrix_factorization": 0.199334,
+        "absolute_diff": 0.121241,
+        "relative_change_pct": 155.25
+      }
+    }
+  },
+  "phase05_model_persistence_and_reuse": {
+    "saved": true,
+    "model_dir": "/content/drive/MyDrive/Colab Notebooks/Socially_Enhanced_Music_Recommendation/phase_04_matrix_factorization/model",
+    "saved_model_files": [
+      "outer_train_svd_factors.npz",
+      "outer_train_svd_model_metadata.json",
+      "outer_train_truncated_svd_sklearn.joblib"
+    ],
+    "factors_npz_sha256": "1f66ac1aafc157a39ee6917dc74509aa8c4bfb70c0e74ee1a85ba1662b9b163a",
+    "factors_npz_size_kb": 1981.16,
+    "metadata_json_size_kb": 1495.11,
+    "sklearn_joblib_size_kb": 1769.47,
+    "phase05_loading_instruction": "from src.matrix_factorization import load_phase04_mf_model; mf_model = load_phase04_mf_model(Path(PHASE04_DIR) / 'model'); scores = mf_model.predict_raw_scores_for_users(user_indices)",
+    "drive_model_folder_url": "https://drive.google.com/drive/folders/1edRBrkaDOB7ts91i2bd-hx1Dbb_hTKkN"
+  },
+  "leakage_and_consistency_checks": {
+    "check_1_candidate_svd_fitted_on_inner_subtrain_only": true,
+    "check_2_k_selected_on_inner_validation_only": true,
+    "check_3_outer_test_not_accessed_during_model_selection": true,
+    "check_4_final_model_fitted_on_outer_train_only": true,
+    "check_5_interaction_values_equal_exact_log1p_play_count": true,
+    "check_6_zero_user_training_artists_in_recommendations": true,
+    "check_7_all_recommendations_in_outer_train_vocabulary": true,
+    "check_8_recommendation_output_deterministic": true,
+    "check_9_eval_users_split_warm_policy_and_vocab_match_phases_2_3": true,
+    "check_11_reusable_raw_score_api_verified_without_retraining": true,
+    "details": {
+      "train_overlap_violations": 0,
+      "vocab_violations": 0,
+      "length_violations": 0,
+      "duplicate_violations": 0,
+      "primary_eval_users_verified": 1875,
+      "outer_train_vocab_verified": 15304,
+      "reloaded_model_max_abs_score_diff": 0.0
+    },
+    "check_10_phase_1_2_3_files_and_results_unchanged": true
+  },
+  "test_results_colab": {
+    "status": "PASSED",
+    "total": 45,
+    "passed": 45,
+    "failed": 0,
+    "phase_01_tests_passed": 8,
+    "phase_02_tests_passed": 14,
+    "phase_03_tests_passed": 10,
+    "phase_04_tests_passed": 13,
+    "duration": "70.91s (0:01:10)",
+    "command": "python3 -m pytest -v (Google Colab CPU, PHASE02_ARTIFACTS_DIR=Drive phase_02_artifacts)",
+    "executed_tests": [
+      "tests/test_dataset_inspection.py::test_raw_files_exist_and_unmodified",
+      "tests/test_dataset_inspection.py::test_raw_table_row_counts_match_official_readme",
+      "tests/test_dataset_inspection.py::test_core_user_artist_and_play_count_metrics",
+      "tests/test_dataset_inspection.py::test_missing_values_and_duplicates_audit",
+      "tests/test_dataset_inspection.py::test_friendship_graph_is_strictly_bidirectional",
+      "tests/test_dataset_inspection.py::test_cross_file_id_consistency",
+      "tests/test_dataset_inspection.py::test_social_homophily_signal_is_positive",
+      "tests/test_dataset_inspection.py::test_generated_outputs_exist_and_are_consistent",
+      "tests/test_matrix_factorization.py::test_sparse_matrix_construction_and_dimensions",
+      "tests/test_matrix_factorization.py::test_log1p_interaction_weights_exactness",
+      "tests/test_matrix_factorization.py::test_truncated_svd_fitting_and_valid_invalid_k_handling",
+      "tests/test_matrix_factorization.py::test_reconstruction_score_dimensions_and_finite_values",
+      "tests/test_matrix_factorization.py::test_score_ordering_and_deterministic_tie_breaking",
+      "tests/test_matrix_factorization.py::test_exclusion_of_user_training_artists",
+      "tests/test_matrix_factorization.py::test_candidate_vocabulary_restriction",
+      "tests/test_matrix_factorization.py::test_deterministic_fitting_and_batch_size_invariance",
+      "tests/test_matrix_factorization.py::test_validation_only_k_selection_and_parsimony_tie_break",
+      "tests/test_matrix_factorization.py::test_no_outer_test_leakage_in_model_selection",
+      "tests/test_matrix_factorization.py::test_final_outer_train_refit_and_shared_metrics",
+      "tests/test_matrix_factorization.py::test_reusable_mf_score_api_for_phase05",
+      "tests/test_matrix_factorization.py::test_edge_cases_zero_warm_val_users_and_constant_score_fallback",
+      "tests/test_popularity.py::test_unique_listener_count_primary_ranking",
+      "tests/test_popularity.py::test_log1p_play_count_first_tie_breaker",
+      "tests/test_popularity.py::test_ascending_artist_idx_final_tie_breaker",
+      "tests/test_popularity.py::test_training_only_popularity_and_leakage_prevention",
+      "tests/test_popularity.py::test_exclusion_of_user_training_artists",
+      "tests/test_popularity.py::test_candidate_vocabulary_restriction",
+      "tests/test_popularity.py::test_deterministic_recommendation_output",
+      "tests/test_popularity.py::test_precision_recall_ndcg_correctness_and_edge_cases",
+      "tests/test_popularity.py::test_handling_users_with_fewer_than_10_warm_test_artists",
+      "tests/test_popularity.py::test_consistency_of_eval_users_and_split_with_phase02",
+      "tests/test_preprocessing.py::test_k1_user_filtering_matches_phase01_findings",
+      "tests/test_preprocessing.py::test_no_outer_train_test_overlap",
+      "tests/test_preprocessing.py::test_no_val_outer_test_overlap_and_subtrain_val_disjoint",
+      "tests/test_preprocessing.py::test_no_outer_test_or_val_leakage_in_training_vocabularies",
+      "tests/test_preprocessing.py::test_no_duplicate_interactions_after_preprocessing",
+      "tests/test_preprocessing.py::test_user_and_artist_index_mappings_exact",
+      "tests/test_preprocessing.py::test_sparse_matrix_dimensions_and_log1p_values",
+      "tests/test_preprocessing.py::test_friendship_matrix_symmetry_and_no_self_loops",
+      "tests/test_preprocessing.py::test_friendship_row_normalization_for_users_with_friends",
+      "tests/test_preprocessing.py::test_zero_rows_for_users_without_usable_friends_real_and_synthetic",
+      "tests/test_preprocessing.py::test_split_reproducibility_and_row_order_invariance",
+      "tests/test_preprocessing.py::test_consistent_eval_users_and_candidate_policies",
+      "tests/test_preprocessing.py::test_warm_and_cold_start_classification_exact",
+      "tests/test_preprocessing.py::test_saved_artifacts_exist_and_reload_cleanly"
+    ]
+  },
+  "saved_drive_phase04_outputs": [
+    "mf_validation_k_grid_results.csv",
+    "mf_top10_recommendations.csv",
+    "mf_per_user_metrics.csv",
+    "mf_c3_subgroup_metrics.csv",
+    "phase04_metrics_summary.json",
+    "model/outer_train_svd_factors.npz",
+    "model/outer_train_svd_model_metadata.json",
+    "model/outer_train_truncated_svd_sklearn.joblib"
+  ],
+  "limitations": [
+    "Simple Frobenius SVD baseline, NOT implicit ALS/WRMF or BPR: TruncatedSVD treats all 99.74% unobserved user-artist pairs as literal 0.0 and minimizes unweighted squared reconstruction error without confidence weighting.",
+    "No explicit L2 regularization: model capacity is regularized solely through the rank cutoff k, causing validation NDCG@10 to peak at k* = 16 (0.153615) and decline monotonically at larger k (32, 50, 64, 100) as extra singular vectors overfit sparse individual zero/non-zero patterns.",
+    "Zero social network information used in Phase 4: friendship relations are intentionally excluded so Phase 5 can isolate the exact marginal contribution of social preference scoring on top of the identical fitted k* = 16 MF model.",
+    "Item cold-start boundary: 2,435 outer-test interactions (13.1182%) across 2,313 unseen artists lie outside I_train and cannot be recommended; 2 zero-warm outer-test users (745, 1847) and 5 zero-warm validation users (467, 745, 1499, 1882, 2095) remain transparently documented per K2.",
+    "Warm Precision@10 ceiling (0.860107), 50-artist per-user right-censoring (96.67% of raw users), and absence of listening timestamps remain structural dataset boundaries."
+  ],
+  "generated_files": {
+    "code": [
+      "src/matrix_factorization.py",
+      "scripts/run_phase04_matrix_factorization.py",
+      "requirements.txt",
+      ".gitignore"
+    ],
+    "tests": [
+      "tests/test_matrix_factorization.py"
+    ],
+    "notebook": [
+      "notebooks/Phase_04_Matrix_Factorization.ipynb"
+    ],
+    "reports": [
+      "reports/phase_04_matrix_factorization/Phase_04_Implementation_Report.md",
+      "reports/phase_04_matrix_factorization/Phase_04_Implementation_Report.docx",
+      "reports/phase_04_matrix_factorization/Phase_04_Implementation_Summary.json"
+    ],
+    "drive_phase04_outputs_gitignored": [
+      "mf_validation_k_grid_results.csv",
+      "mf_top10_recommendations.csv",
+      "mf_per_user_metrics.csv",
+      "mf_c3_subgroup_metrics.csv",
+      "phase04_metrics_summary.json",
+      "model/outer_train_svd_factors.npz",
+      "model/outer_train_svd_model_metadata.json",
+      "model/outer_train_truncated_svd_sklearn.joblib"
+    ]
+  },
+  "stop_condition": {
+    "stopped_after_phase_04": true,
+    "phase_05_started": false,
+    "social_scoring_implemented": false,
+    "awaiting": "Independent ChatGPT review and explicit user approval before starting Phase 5 (Socially Enhanced Matrix Factorization)."
+  }
+}
