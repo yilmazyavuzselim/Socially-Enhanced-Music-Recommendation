@@ -33,7 +33,7 @@ htmlcov/
 *secret*
 *token*
 
-# Raw and processed datasets (excluded from GitHub by design)
+# Raw and processed datasets & persisted model binaries (excluded from GitHub by design)
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
@@ -42,6 +42,8 @@ data/processed/*
 *.tar.gz
 *.tgz
 *.dat
+*.joblib
+*.pkl
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
