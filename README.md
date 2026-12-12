@@ -78,6 +78,14 @@ Tüm yaklaşımlar aynı eğitim/test ayrımı ve ortak deney koşulları altın
 - **Eşleştirilmiş İstatistiksel Kanıt ve Araştırma Sorusu Yanıtı (`N = 1.875`):** Kullanıcı bazlı `NDCG@10` farkı için `10.000` tekrarlı eşleştirilmiş bootstrap **`%95` GA `[+0.005798, +0.011660]`** sıfırı dışlamaktadır (Wilcoxon `W = 310537.0`, **`p = 4.8441e-08`**, `Cohen's d_z = +0.1354`). Sosyal arkadaşlık bilgisinin eklenmesi tüm birincil metriklerde istatistiksel olarak anlamlı, tutarlı ve pratik açıdan mütevazı ama anlamlı bir performans artışı sağlamaktadır.
 - **Bağımsız QA & Testler:** Mevcut Read-Only QA Engineer subagent tarafından bağımsız denetim gerçekleştirildi; `12/12` sızıntı/tutarlılık kontrolü ve Google Colab'da **`54/54 pytest PASSED`** (`8` Aşama 1 + `14` Aşama 2 + `10` Aşama 3 + `13` Aşama 4 + `9` Aşama 5, `129.25s`) doğrulandı.
 
+## Aşama 6 Üç Yöntemin Karşılaştırmalı Değerlendirilmesi ve Nihai Sonuç Özeti
+
+- **Ortak Deney Protokolü (`U_eval = 1.875`, Warm-Start, `Top-10`):** Yeni bir model veya deney üretilmeden, Aşama 3, 4 ve 5'te aynı `Last.fm HetRec 2011` dış ayrımı (`74.239` eğitim / `18.562` test, `I_train = 15.304`) üzerinde doğrulanan üç yaklaşım karşılaştırıldı:
+  - **Yöntem 1 — Popularity Baseline:** `P@10 = 0.069173` · `R@10 = 0.075586` · `NDCG@10 = 0.081573` · `Hit Rate@10 = 0.390933` (`%39,09`) · `26` sanatçı.
+  - **Yöntem 2 — Matrix Factorization (`TruncatedSVD`, `k*=16`):** `P@10 = 0.163787` · `R@10 = 0.180869` · `NDCG@10 = 0.210075` · `Hit Rate@10 = 0.735467` (`%73,55`) · `264` sanatçı *(Popularity'ye göre `NDCG@10`'da **`+157,53%`**, `Hit Rate@10`'da **`+34,45` yüzde puan**)*.
+  - **Yöntem 3 — Socially Enhanced MF (Dondurulmuş `k*=16` MF + Sıralama Aşamasında Sosyal Skor Birleştirme, `α*=0.75`):** **`P@10 = 0.168533`** (`+2,90%` vs MF) · **`R@10 = 0.187766`** (`+3,81%` vs MF) · **`NDCG@10 = 0.218773`** (**`+4,14%`** vs MF; `+168,19%` vs Popularity) · **`Hit Rate@10 = 0.746133`** (`%74,61`, **`+1,07` yüzde puan** / `+1,45%` vs MF) · **`615` sanatçı** (`+132,95%` vs MF).
+- **Nihai Akademik Değerlendirme:** Kişisel dinleme geçmişi öneri başarısının birincil belirleyicisidir (toplam `NDCG@10` kazancının `%93,7`'si); aktif arkadaşların eğitim dinleme geçmişinin sıralama aşamasında eklenmesi ise modeli yeniden eğitmeden **istatistiksel olarak anlamlı** (`%95` bootstrap GA `[+0.005798, +0.011660]`, Wilcoxon `p = 4.8441e-08`) ancak **pratik etki büyüklüğü açısından mütevazı** (`Cohen's d_z = +0.1354`; `679` iyileşen / `645` sabit / `551` gerileyen kullanıcı) bir iyileşme ve belirgin bir katalog çeşitliliği artışı sağlamaktadır.
+
 ## Aşama Takibi ve Raporlar
 
 | Aşama | Durum | Raporlar ve Çıktılar |
@@ -87,8 +95,7 @@ Tüm yaklaşımlar aynı eğitim/test ayrımı ve ortak deney koşulları altın
 | **Aşama 3: Popularity Baseline (Yöntem 1)** | Tamamlandı (Colab — 32/32 Test PASSED) | [Uygulama Raporu (MD)](reports/phase_03_popularity/Phase_03_Implementation_Report.md) · [Uygulama Raporu (DOCX)](reports/phase_03_popularity/Phase_03_Implementation_Report.docx) · [JSON Özet](reports/phase_03_popularity/Phase_03_Implementation_Summary.json) · [Colab Defteri](notebooks/Phase_03_Popularity_Baseline.ipynb) ([Colab'da Aç](https://colab.research.google.com/drive/1XK5Cunef_hjqbF_Wq1cO-89zwX3zzFyT)) · [Kod (`src/popularity.py`)](src/popularity.py) · [Metrikler (`src/evaluation.py`)](src/evaluation.py) · [Testler (`tests/test_popularity.py`)](tests/test_popularity.py) |
 | **Aşama 4: Matrix Factorization (`TruncatedSVD`, Yöntem 2)** | Tamamlandı (Colab — 45/45 Test PASSED) | [Uygulama Raporu (MD)](reports/phase_04_matrix_factorization/Phase_04_Implementation_Report.md) · [Uygulama Raporu (DOCX)](reports/phase_04_matrix_factorization/Phase_04_Implementation_Report.docx) · [JSON Özet](reports/phase_04_matrix_factorization/Phase_04_Implementation_Summary.json) · [Colab Defteri](notebooks/Phase_04_Matrix_Factorization.ipynb) ([Colab'da Aç](https://colab.research.google.com/drive/1dNiHQUe1d4ie3mi3Hj93d3g7GIAXaK7V)) · [Kod (`src/matrix_factorization.py`)](src/matrix_factorization.py) · [CLI (`scripts/run_phase04_matrix_factorization.py`)](scripts/run_phase04_matrix_factorization.py) · [Testler (`tests/test_matrix_factorization.py`)](tests/test_matrix_factorization.py) |
 | **Aşama 5: Sosyal Entegrasyon (Socially Enhanced MF, Yöntem 3)** | Tamamlandı (Colab — 54/54 Test PASSED) | [Uygulama Raporu (MD)](reports/phase_05_socially_enhanced_mf/Phase_05_Implementation_Report.md) · [Uygulama Raporu (DOCX)](reports/phase_05_socially_enhanced_mf/Phase_05_Implementation_Report.docx) · [JSON Özet](reports/phase_05_socially_enhanced_mf/Phase_05_Implementation_Summary.json) · [Bağımsız QA Raporu (MD)](reports/phase_05_socially_enhanced_mf/Phase_05_Independent_QA_Report.md) · [Bağımsız QA Raporu (DOCX)](reports/phase_05_socially_enhanced_mf/Phase_05_Independent_QA_Report.docx) · [Colab Defteri](notebooks/Phase_05_Socially_Enhanced_MF.ipynb) ([Colab'da Aç](https://colab.research.google.com/drive/1BHTYETnU_mPQcVt9GySdDdCVQbNsvqa4)) · [Kod (`src/socially_enhanced_mf.py`)](src/socially_enhanced_mf.py) · [CLI (`scripts/run_phase05_socially_enhanced_mf.py`)](scripts/run_phase05_socially_enhanced_mf.py) · [Testler (`tests/test_socially_enhanced_mf.py`)](tests/test_socially_enhanced_mf.py) |
-| **Aşama 6: Karşılaştırmalı Değerlendirme** | Planlandı (Onay Bekliyor) | — |
-| **Aşama 7: Sonuç Analizi ve Nihai Rapor** | Planlandı | — |
+| **Aşama 6: Karşılaştırmalı Değerlendirme ve Nihai Sonuç Raporu** | Tamamlandı (54/54 Test & QA PASSED) | [Nihai Karşılaştırma Raporu (MD)](reports/phase_06_final_comparison/Phase_06_Final_Comparative_Report.md) · [Nihai Karşılaştırma Raporu (DOCX)](reports/phase_06_final_comparison/Phase_06_Final_Comparative_Report.docx) · [JSON Özet](reports/phase_06_final_comparison/Phase_06_Final_Comparative_Summary.json) · [Bağımsız QA Raporu (MD)](reports/phase_06_final_comparison/Phase_06_Independent_QA_Report.md) · [Bağımsız QA Raporu (DOCX)](reports/phase_06_final_comparison/Phase_06_Independent_QA_Report.docx) · [Karşılaştırma Grafikleri (`figures/`)](reports/phase_06_final_comparison/figures/) |
 
 ## Proje Klasör Yapısı
 
@@ -144,12 +151,23 @@ Socially Enhanced Music Recommendation/
 │   │   ├── Phase_04_Implementation_Report.md
 │   │   ├── Phase_04_Implementation_Report.docx
 │   │   └── Phase_04_Implementation_Summary.json
-│   └── phase_05_socially_enhanced_mf/
-│       ├── Phase_05_Implementation_Report.md
-│       ├── Phase_05_Implementation_Report.docx
-│       ├── Phase_05_Implementation_Summary.json
-│       ├── Phase_05_Independent_QA_Report.md
-│       └── Phase_05_Independent_QA_Report.docx
+│   ├── phase_05_socially_enhanced_mf/
+│   │   ├── Phase_05_Implementation_Report.md
+│   │   ├── Phase_05_Implementation_Report.docx
+│   │   ├── Phase_05_Implementation_Summary.json
+│   │   ├── Phase_05_Independent_QA_Report.md
+│   │   └── Phase_05_Independent_QA_Report.docx
+│   └── phase_06_final_comparison/
+│       ├── Phase_06_Final_Comparative_Report.md
+│       ├── Phase_06_Final_Comparative_Report.docx
+│       ├── Phase_06_Final_Comparative_Summary.json
+│       ├── Phase_06_Independent_QA_Report.md
+│       ├── Phase_06_Independent_QA_Report.docx
+│       └── figures/
+│           ├── fig01_three_methods_core_metrics.png
+│           ├── fig02_social_mf_vs_mf_relative_changes.png
+│           ├── fig03_three_methods_summary_table.png
+│           └── fig04_c3_friend_subgroups_comparison.png
 ├── tests/                    # Otomatik pytest doğrulama testleri (54/54 PASSED)
 │   ├── test_dataset_inspection.py
 │   ├── test_preprocessing.py

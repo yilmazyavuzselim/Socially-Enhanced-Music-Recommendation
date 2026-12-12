@@ -1,0 +1,688 @@
+{
+  "phase": "phase_06_final_comparison",
+  "document_type": "final_comparative_evaluation_report",
+  "phase_title": "Üç Öneri Yönteminin Karşılaştırmalı Değerlendirilmesi ve Nihai Sonuç Raporu",
+  "status": "completed",
+  "generated_at_utc": "2026-12-06T18:03:26.303227+00:00",
+  "new_models_or_experiments_run": false,
+  "phases_1_to_5_modified": false,
+  "follows_approved_phase02_plan_v2_0": true,
+  "project": {
+    "name": "Socially Enhanced Music Recommendation Using Matrix Factorization",
+    "institution": "Gazi Üniversitesi Bilgisayar Mühendisliği Yüksek Lisans Programı",
+    "course": "Sosyal Ağ Analizi ve Güvenliği",
+    "dataset": "Last.fm HetRec 2011 ONLY",
+    "research_question": "Does incorporating social friendship information, in addition to users' own listening history, improve music recommendation performance?",
+    "github_repository_url": "https://github.com/yilmazyavuzselim/Socially-Enhanced-Music-Recommendation",
+    "branch": "main"
+  },
+  "verified_source_commits_and_reports": {
+    "phase_01_dataset_inspection": "reports/phase_01_dataset_inspection/Dataset_Inspection_Summary.json (v1.1)",
+    "phase_02_preprocessing_plan_and_impl": [
+      "reports/phase_02_preprocessing/Phase_02_Technical_Plan_Summary.json (v2.0)",
+      "reports/phase_02_preprocessing/Phase_02_Implementation_Summary.json (commit 56b7c9f)"
+    ],
+    "phase_03_popularity": "reports/phase_03_popularity/Phase_03_Implementation_Summary.json (commit b37645f)",
+    "phase_04_matrix_factorization": "reports/phase_04_matrix_factorization/Phase_04_Implementation_Summary.json (commit 2a33fc8)",
+    "phase_05_socially_enhanced_mf": "reports/phase_05_socially_enhanced_mf/Phase_05_Implementation_Summary.json (commit 32ae664)",
+    "source_discrepancies_found": 0
+  },
+  "shared_experimental_protocol": {
+    "dataset": "Last.fm HetRec 2011 (1,892 raw users -> 1,877 active users with min_interactions >= 5, 92,801 interactions)",
+    "outer_split": "Deterministic per-user 80/20 split (seed_u = 42 + original_userID, no global RNG): 74,239 outer_train / 18,562 outer_test (0 overlap)",
+    "inner_validation_split": "Deterministic per-user 80/20 split of outer_train (seed_u_val = 10042 + original_userID): 59,391 subtrain / 14,848 val (U_val = 1,872 warm users; outer_test_accessed = False)",
+    "candidate_vocabulary": "I_train = 15,304 outer-training artists (user's own outer_train history excluded identically for all 3 methods)",
+    "primary_evaluation_set": "U_eval = 1,875 warm-start users (16,127 warm test interactions = 86.8818%; 2 zero-warm users [745, 1847] excluded identically across all 3 methods)",
+    "cold_start_accounting_K2": "2,435 outer-test interactions (13.1182%) across 2,313 unseen artists affecting 1,076 active users reported separately and never blended into primary metrics",
+    "top_k": 10,
+    "theoretical_max_warm_precision_at_10": 0.860107,
+    "method_3_architectural_definition": "Post-processing score-level fusion reusing the exact frozen Phase 4 TruncatedSVD (k*=16) model read-only without retraining and combining candidate-normalized MF scores with row-normalized active friends' training log1p listening scores (alpha* = 0.75 selected on inner validation). NOT a jointly trained social MF model or GNN."
+  },
+  "three_methods_primary_warm_metrics": {
+    "method_1_popularity": {
+      "method_label": "Popularity-Based Recommendation (K4 — outer_train unique listeners)",
+      "precision_at_10": 0.069173,
+      "recall_at_10": 0.075586,
+      "ndcg_at_10": 0.081573,
+      "hit_rate_at_10": 0.390933,
+      "hit_rate_pct": 39.0933,
+      "users_with_at_least_1_hit": 733,
+      "users_with_0_hits": 1142,
+      "unique_artists_recommended": 26,
+      "catalog_coverage_pct": 0.1699,
+      "precision_pct_of_theoretical_max": 8.0424
+    },
+    "method_2_matrix_factorization": {
+      "method_label": "Matrix Factorization (scikit-learn TruncatedSVD, k*=16)",
+      "selected_k": 16,
+      "precision_at_10": 0.163787,
+      "recall_at_10": 0.180869,
+      "ndcg_at_10": 0.210075,
+      "hit_rate_at_10": 0.735467,
+      "hit_rate_pct": 73.5467,
+      "users_with_at_least_1_hit": 1379,
+      "users_with_0_hits": 496,
+      "unique_artists_recommended": 264,
+      "catalog_coverage_pct": 1.725,
+      "precision_pct_of_theoretical_max": 19.0426
+    },
+    "method_3_socially_enhanced_mf": {
+      "method_label": "Socially Enhanced Matrix Factorization (Frozen k*=16 MF + Post-Processing Social Score Fusion, alpha*=0.75)",
+      "reused_k": 16,
+      "selected_alpha": 0.75,
+      "precision_at_10": 0.168533,
+      "recall_at_10": 0.187766,
+      "ndcg_at_10": 0.218773,
+      "hit_rate_at_10": 0.746133,
+      "hit_rate_pct": 74.6133,
+      "users_with_at_least_1_hit": 1399,
+      "users_with_0_hits": 476,
+      "unique_artists_recommended": 615,
+      "catalog_coverage_pct": 4.0186,
+      "precision_pct_of_theoretical_max": 19.5945
+    }
+  },
+  "pairwise_performance_differences": {
+    "mf_vs_popularity_personalization_effect": {
+      "precision_at_10": {
+        "base_value_6dec": 0.069173,
+        "target_value_6dec": 0.163787,
+        "base_value_exact": 0.06917333333333332,
+        "target_value_exact": 0.1637866666666667,
+        "absolute_diff_6dec": 0.094613,
+        "absolute_diff_from_rounded_display": 0.094614,
+        "absolute_diff_exact": 0.09461333333333337,
+        "relative_change_pct": 136.78,
+        "relative_change_pct_4dec": 136.7772
+      },
+      "recall_at_10": {
+        "base_value_6dec": 0.075586,
+        "target_value_6dec": 0.180869,
+        "base_value_exact": 0.0755858201058201,
+        "target_value_exact": 0.180869417989418,
+        "absolute_diff_6dec": 0.105284,
+        "absolute_diff_from_rounded_display": 0.105283,
+        "absolute_diff_exact": 0.1052835978835979,
+        "relative_change_pct": 139.29,
+        "relative_change_pct_4dec": 139.2901
+      },
+      "ndcg_at_10": {
+        "base_value_6dec": 0.081573,
+        "target_value_6dec": 0.210075,
+        "base_value_exact": 0.08157256698641907,
+        "target_value_exact": 0.21007454207733856,
+        "absolute_diff_6dec": 0.128502,
+        "absolute_diff_from_rounded_display": 0.128502,
+        "absolute_diff_exact": 0.12850197509091948,
+        "relative_change_pct": 157.53,
+        "relative_change_pct_4dec": 157.5309
+      },
+      "hit_rate_at_10": {
+        "base_value_6dec": 0.390933,
+        "target_value_6dec": 0.735467,
+        "base_value_exact": 0.39093333333333335,
+        "target_value_exact": 0.7354666666666667,
+        "absolute_diff_6dec": 0.344533,
+        "absolute_diff_from_rounded_display": 0.344534,
+        "absolute_diff_exact": 0.34453333333333336,
+        "relative_change_pct": 88.13,
+        "relative_change_pct_4dec": 88.131,
+        "percentage_points_diff_2dec": 34.45,
+        "percentage_points_diff_4dec": 34.4533,
+        "extra_users_with_hit": 646
+      },
+      "unique_artists_recommended": {
+        "base_value_6dec": 26.0,
+        "target_value_6dec": 264.0,
+        "base_value_exact": 26.0,
+        "target_value_exact": 264.0,
+        "absolute_diff_6dec": 238.0,
+        "absolute_diff_from_rounded_display": 238.0,
+        "absolute_diff_exact": 238.0,
+        "relative_change_pct": 915.38,
+        "relative_change_pct_4dec": 915.3846
+      },
+      "catalog_coverage_pct": {
+        "base_value_6dec": 0.1699,
+        "target_value_6dec": 1.725,
+        "base_value_exact": 0.16989022477783586,
+        "target_value_exact": 1.7250392054364871,
+        "absolute_diff_6dec": 1.555149,
+        "absolute_diff_from_rounded_display": 1.5551,
+        "absolute_diff_exact": 1.5551489806586514,
+        "relative_change_pct": 915.38,
+        "relative_change_pct_4dec": 915.3846,
+        "percentage_points_diff_4dec": 1.5551
+      }
+    },
+    "socially_enhanced_mf_vs_mf_social_effect_primary_question": {
+      "precision_at_10": {
+        "base_value_6dec": 0.163787,
+        "target_value_6dec": 0.168533,
+        "base_value_exact": 0.1637866666666667,
+        "target_value_exact": 0.16853333333333334,
+        "absolute_diff_6dec": 0.004747,
+        "absolute_diff_from_rounded_display": 0.004746,
+        "absolute_diff_exact": 0.004746666666666649,
+        "relative_change_pct": 2.9,
+        "relative_change_pct_4dec": 2.8981
+      },
+      "recall_at_10": {
+        "base_value_6dec": 0.180869,
+        "target_value_6dec": 0.187766,
+        "base_value_exact": 0.180869417989418,
+        "target_value_exact": 0.18776571428571429,
+        "absolute_diff_6dec": 0.006896,
+        "absolute_diff_from_rounded_display": 0.006897,
+        "absolute_diff_exact": 0.006896296296296289,
+        "relative_change_pct": 3.81,
+        "relative_change_pct_4dec": 3.8129
+      },
+      "ndcg_at_10": {
+        "base_value_6dec": 0.210075,
+        "target_value_6dec": 0.218773,
+        "base_value_exact": 0.21007454207733856,
+        "target_value_exact": 0.2187728298084506,
+        "absolute_diff_6dec": 0.008698,
+        "absolute_diff_from_rounded_display": 0.008698,
+        "absolute_diff_exact": 0.008698287731112031,
+        "relative_change_pct": 4.14,
+        "relative_change_pct_4dec": 4.1406
+      },
+      "hit_rate_at_10": {
+        "base_value_6dec": 0.735467,
+        "target_value_6dec": 0.746133,
+        "base_value_exact": 0.7354666666666667,
+        "target_value_exact": 0.7461333333333333,
+        "absolute_diff_6dec": 0.010667,
+        "absolute_diff_from_rounded_display": 0.010666,
+        "absolute_diff_exact": 0.010666666666666602,
+        "relative_change_pct": 1.45,
+        "relative_change_pct_4dec": 1.4503,
+        "percentage_points_diff_2dec": 1.07,
+        "percentage_points_diff_4dec": 1.0667,
+        "extra_users_with_hit": 20
+      },
+      "unique_artists_recommended": {
+        "base_value_6dec": 264.0,
+        "target_value_6dec": 615.0,
+        "base_value_exact": 264.0,
+        "target_value_exact": 615.0,
+        "absolute_diff_6dec": 351.0,
+        "absolute_diff_from_rounded_display": 351.0,
+        "absolute_diff_exact": 351.0,
+        "relative_change_pct": 132.95,
+        "relative_change_pct_4dec": 132.9545
+      },
+      "catalog_coverage_pct": {
+        "base_value_6dec": 1.725,
+        "target_value_6dec": 4.0186,
+        "base_value_exact": 1.7250392054364871,
+        "target_value_exact": 4.018557239937271,
+        "absolute_diff_6dec": 2.293518,
+        "absolute_diff_from_rounded_display": 2.2936,
+        "absolute_diff_exact": 2.293518034500784,
+        "relative_change_pct": 132.95,
+        "relative_change_pct_4dec": 132.9545,
+        "percentage_points_diff_4dec": 2.2935
+      }
+    },
+    "socially_enhanced_mf_vs_popularity_total_effect": {
+      "precision_at_10": {
+        "base_value_6dec": 0.069173,
+        "target_value_6dec": 0.168533,
+        "base_value_exact": 0.06917333333333332,
+        "target_value_exact": 0.16853333333333334,
+        "absolute_diff_6dec": 0.09936,
+        "absolute_diff_from_rounded_display": 0.09936,
+        "absolute_diff_exact": 0.09936000000000002,
+        "relative_change_pct": 143.64,
+        "relative_change_pct_4dec": 143.6392
+      },
+      "recall_at_10": {
+        "base_value_6dec": 0.075586,
+        "target_value_6dec": 0.187766,
+        "base_value_exact": 0.0755858201058201,
+        "target_value_exact": 0.18776571428571429,
+        "absolute_diff_6dec": 0.11218,
+        "absolute_diff_from_rounded_display": 0.11218,
+        "absolute_diff_exact": 0.11217989417989419,
+        "relative_change_pct": 148.41,
+        "relative_change_pct_4dec": 148.4139
+      },
+      "ndcg_at_10": {
+        "base_value_6dec": 0.081573,
+        "target_value_6dec": 0.218773,
+        "base_value_exact": 0.08157256698641907,
+        "target_value_exact": 0.2187728298084506,
+        "absolute_diff_6dec": 0.1372,
+        "absolute_diff_from_rounded_display": 0.1372,
+        "absolute_diff_exact": 0.13720026282203152,
+        "relative_change_pct": 168.19,
+        "relative_change_pct_4dec": 168.1941
+      },
+      "hit_rate_at_10": {
+        "base_value_6dec": 0.390933,
+        "target_value_6dec": 0.746133,
+        "base_value_exact": 0.39093333333333335,
+        "target_value_exact": 0.7461333333333333,
+        "absolute_diff_6dec": 0.3552,
+        "absolute_diff_from_rounded_display": 0.3552,
+        "absolute_diff_exact": 0.35519999999999996,
+        "relative_change_pct": 90.86,
+        "relative_change_pct_4dec": 90.8595,
+        "percentage_points_diff_2dec": 35.52,
+        "percentage_points_diff_4dec": 35.52,
+        "extra_users_with_hit": 666
+      },
+      "unique_artists_recommended": {
+        "base_value_6dec": 26.0,
+        "target_value_6dec": 615.0,
+        "base_value_exact": 26.0,
+        "target_value_exact": 615.0,
+        "absolute_diff_6dec": 589.0,
+        "absolute_diff_from_rounded_display": 589.0,
+        "absolute_diff_exact": 589.0,
+        "relative_change_pct": 2265.38,
+        "relative_change_pct_4dec": 2265.3846
+      },
+      "catalog_coverage_pct": {
+        "base_value_6dec": 0.1699,
+        "target_value_6dec": 4.0186,
+        "base_value_exact": 0.16989022477783586,
+        "target_value_exact": 4.018557239937271,
+        "absolute_diff_6dec": 3.848667,
+        "absolute_diff_from_rounded_display": 3.8487,
+        "absolute_diff_exact": 3.8486670151594353,
+        "relative_change_pct": 2265.38,
+        "relative_change_pct_4dec": 2265.3846,
+        "percentage_points_diff_4dec": 3.8487
+      }
+    },
+    "rounding_transparency_note": "Exact differences are computed from full-precision floating-point accumulators (exact_*_at_k and hit counts / 1,875) and rounded to 6 decimals; subtracting already-rounded 6-decimal display values can differ by 0.000001 in the 6th decimal place (both are recorded above)."
+  },
+  "paired_user_level_statistical_analysis_social_mf_vs_mf": {
+    "unit_of_analysis": "primary_evaluation_user (N = 1,875 paired users)",
+    "primary_metric_ndcg_at_10": {
+      "num_paired_users": 1875,
+      "phase04_mf_mean": 0.210075,
+      "phase05_social_mf_mean": 0.218773,
+      "mean_signed_diff": 0.008698,
+      "exact_mean_signed_diff": 0.008698287731112007,
+      "mean_abs_user_diff_magnitude": 0.040507,
+      "median_user_diff": 0.0,
+      "std_user_diff": 0.06423,
+      "min_user_diff": -0.300864,
+      "max_user_diff": 0.381622,
+      "relative_change_pct": 4.1406,
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": 0.005798,
+        "ci_97_5_upper": 0.01166,
+        "bootstrap_se": 0.001485,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_user_pairs": 1230,
+        "users_improved_count": 679,
+        "users_unchanged_count": 645,
+        "users_degraded_count": 551,
+        "statistic": 310537.0,
+        "p_value": 4.8441329122069636e-08,
+        "rank_biserial_correlation": 0.179629,
+        "cohens_dz": 0.135424
+      }
+    },
+    "secondary_precision_at_10": {
+      "num_paired_users": 1875,
+      "phase04_mf_mean": 0.163787,
+      "phase05_social_mf_mean": 0.168533,
+      "mean_signed_diff": 0.004747,
+      "exact_mean_signed_diff": 0.0047466666666666655,
+      "mean_abs_user_diff_magnitude": 0.032693,
+      "median_user_diff": 0.0,
+      "std_user_diff": 0.062617,
+      "min_user_diff": -0.3,
+      "max_user_diff": 0.3,
+      "relative_change_pct": 2.8981,
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": 0.00192,
+        "ci_97_5_upper": 0.007573,
+        "bootstrap_se": 0.001445,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_user_pairs": 556,
+        "users_improved_count": 316,
+        "users_unchanged_count": 1319,
+        "users_degraded_count": 240,
+        "statistic": 65052.5,
+        "p_value": 0.0008799150675902988,
+        "rank_biserial_correlation": 0.159778,
+        "cohens_dz": 0.075805
+      }
+    },
+    "secondary_recall_at_10": {
+      "num_paired_users": 1875,
+      "phase04_mf_mean": 0.180869,
+      "phase05_social_mf_mean": 0.187766,
+      "mean_signed_diff": 0.006896,
+      "exact_mean_signed_diff": 0.006896296296296297,
+      "mean_abs_user_diff_magnitude": 0.037925,
+      "median_user_diff": 0.0,
+      "std_user_diff": 0.076504,
+      "min_user_diff": -0.375,
+      "max_user_diff": 1.0,
+      "relative_change_pct": 3.8129,
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": 0.003436,
+        "ci_97_5_upper": 0.010365,
+        "bootstrap_se": 0.001762,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_user_pairs": 556,
+        "users_improved_count": 316,
+        "users_unchanged_count": 1319,
+        "users_degraded_count": 240,
+        "statistic": 62889.5,
+        "p_value": 0.00011944188126976973,
+        "rank_biserial_correlation": 0.187716,
+        "cohens_dz": 0.090143
+      }
+    }
+  },
+  "c3_friend_subgroup_comparative_analysis_descriptive": {
+    "1-3_friends": {
+      "user_count": 593,
+      "user_share_pct": 31.6267,
+      "mean_relevant_warm_items": 8.3086,
+      "theoretical_max_precision_at_10": 0.83086,
+      "popularity": {
+        "precision_at_10": 0.03339,
+        "recall_at_10": 0.037031,
+        "ndcg_at_10": 0.037866,
+        "hit_rate_at_10": 0.231029
+      },
+      "matrix_factorization": {
+        "precision_at_10": 0.119224,
+        "recall_at_10": 0.134504,
+        "ndcg_at_10": 0.151182,
+        "hit_rate_at_10": 0.634064
+      },
+      "socially_enhanced_mf": {
+        "precision_at_10": 0.121754,
+        "recall_at_10": 0.140094,
+        "ndcg_at_10": 0.155652,
+        "hit_rate_at_10": 0.642496
+      },
+      "social_mf_vs_mf": {
+        "precision_at_10": {
+          "absolute_diff": 0.00253,
+          "relative_change_pct": 2.12
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.00559,
+          "relative_change_pct": 4.16
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.00447,
+          "relative_change_pct": 2.96
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.008432,
+          "relative_change_pct": 1.33,
+          "percentage_points_diff": 0.84
+        }
+      },
+      "mf_vs_popularity": {
+        "precision_at_10": {
+          "absolute_diff": 0.085834,
+          "relative_change_pct": 257.06
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.097473,
+          "relative_change_pct": 263.22
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.113316,
+          "relative_change_pct": 299.26
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.403035,
+          "relative_change_pct": 174.45,
+          "percentage_points_diff": 40.3
+        }
+      }
+    },
+    "4-15_friends": {
+      "user_count": 777,
+      "user_share_pct": 41.44,
+      "mean_relevant_warm_items": 8.541828,
+      "theoretical_max_precision_at_10": 0.854183,
+      "popularity": {
+        "precision_at_10": 0.056371,
+        "recall_at_10": 0.062695,
+        "ndcg_at_10": 0.067304,
+        "hit_rate_at_10": 0.351351
+      },
+      "matrix_factorization": {
+        "precision_at_10": 0.156628,
+        "recall_at_10": 0.176983,
+        "ndcg_at_10": 0.200414,
+        "hit_rate_at_10": 0.752896
+      },
+      "socially_enhanced_mf": {
+        "precision_at_10": 0.161647,
+        "recall_at_10": 0.18312,
+        "ndcg_at_10": 0.211568,
+        "hit_rate_at_10": 0.758044
+      },
+      "social_mf_vs_mf": {
+        "precision_at_10": {
+          "absolute_diff": 0.005019,
+          "relative_change_pct": 3.2
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.006137,
+          "relative_change_pct": 3.47
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.011154,
+          "relative_change_pct": 5.57
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.005148,
+          "relative_change_pct": 0.68,
+          "percentage_points_diff": 0.51
+        }
+      },
+      "mf_vs_popularity": {
+        "precision_at_10": {
+          "absolute_diff": 0.100257,
+          "relative_change_pct": 177.85
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.114288,
+          "relative_change_pct": 182.29
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.13311,
+          "relative_change_pct": 197.77
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.401545,
+          "relative_change_pct": 114.29,
+          "percentage_points_diff": 40.15
+        }
+      }
+    },
+    "16+_friends": {
+      "user_count": 503,
+      "user_share_pct": 26.8267,
+      "mean_relevant_warm_items": 9.031809,
+      "theoretical_max_precision_at_10": 0.903181,
+      "popularity": {
+        "precision_at_10": 0.131412,
+        "recall_at_10": 0.141252,
+        "ndcg_at_10": 0.155465,
+        "hit_rate_at_10": 0.642147
+      },
+      "matrix_factorization": {
+        "precision_at_10": 0.227237,
+        "recall_at_10": 0.241458,
+        "ndcg_at_10": 0.294379,
+        "hit_rate_at_10": 0.827038
+      },
+      "socially_enhanced_mf": {
+        "precision_at_10": 0.234195,
+        "recall_at_10": 0.251094,
+        "ndcg_at_10": 0.304302,
+        "hit_rate_at_10": 0.848907
+      },
+      "social_mf_vs_mf": {
+        "precision_at_10": {
+          "absolute_diff": 0.006958,
+          "relative_change_pct": 3.06
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.009636,
+          "relative_change_pct": 3.99
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.009923,
+          "relative_change_pct": 3.37
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.021869,
+          "relative_change_pct": 2.64,
+          "percentage_points_diff": 2.19
+        }
+      },
+      "mf_vs_popularity": {
+        "precision_at_10": {
+          "absolute_diff": 0.095825,
+          "relative_change_pct": 72.92
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.100206,
+          "relative_change_pct": 70.94
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.138914,
+          "relative_change_pct": 89.35
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.184891,
+          "relative_change_pct": 28.79,
+          "percentage_points_diff": 18.49
+        }
+      }
+    },
+    "no_usable_social_signal": {
+      "user_count": 2,
+      "user_share_pct": 0.1067,
+      "mean_relevant_warm_items": 10.0,
+      "theoretical_max_precision_at_10": 1.0,
+      "popularity": {
+        "precision_at_10": 0.0,
+        "recall_at_10": 0.0,
+        "ndcg_at_10": 0.0,
+        "hit_rate_at_10": 0.0
+      },
+      "matrix_factorization": {
+        "precision_at_10": 0.2,
+        "recall_at_10": 0.2,
+        "ndcg_at_10": 0.222378,
+        "hit_rate_at_10": 1.0
+      },
+      "socially_enhanced_mf": {
+        "precision_at_10": 0.2,
+        "recall_at_10": 0.2,
+        "ndcg_at_10": 0.222378,
+        "hit_rate_at_10": 1.0
+      },
+      "social_mf_vs_mf": {
+        "precision_at_10": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 0.0,
+          "relative_change_pct": 0.0,
+          "percentage_points_diff": 0.0
+        }
+      },
+      "mf_vs_popularity": {
+        "precision_at_10": {
+          "absolute_diff": 0.2,
+          "relative_change_pct": null
+        },
+        "recall_at_10": {
+          "absolute_diff": 0.2,
+          "relative_change_pct": null
+        },
+        "ndcg_at_10": {
+          "absolute_diff": 0.222378,
+          "relative_change_pct": null
+        },
+        "hit_rate_at_10": {
+          "absolute_diff": 1.0,
+          "relative_change_pct": null,
+          "percentage_points_diff": 100.0
+        }
+      }
+    }
+  },
+  "secondary_unfiltered_k2_reference": {
+    "popularity_u_eval_1875": {
+      "precision_at_10": 0.069173,
+      "recall_at_10": 0.070477,
+      "ndcg_at_10": 0.078092
+    },
+    "mf_u_eval_1875": {
+      "precision_at_10": 0.163787,
+      "recall_at_10": 0.165672,
+      "ndcg_at_10": 0.199334
+    },
+    "social_mf_u_eval_1875": {
+      "precision_at_10": 0.168533,
+      "recall_at_10": 0.171136,
+      "ndcg_at_10": 0.207144
+    }
+  },
+  "generated_figures": [
+    "reports/phase_06_final_comparison/figures/fig01_three_methods_core_metrics.png",
+    "reports/phase_06_final_comparison/figures/fig02_social_mf_vs_mf_relative_changes.png",
+    "reports/phase_06_final_comparison/figures/fig03_three_methods_summary_table.png",
+    "reports/phase_06_final_comparison/figures/fig04_c3_friend_subgroups_comparison.png"
+  ],
+  "academic_conclusions": {
+    "best_performing_method": "Method 3 — Socially Enhanced Matrix Factorization (alpha* = 0.75 on frozen k* = 16 TruncatedSVD) across all four primary metrics and catalog coverage.",
+    "personal_history_contribution_mf_vs_pop": "Dominant primary driver of recommendation quality: +136.78% Precision@10 (+0.094613), +139.29% Recall@10 (+0.105284), +157.53% NDCG@10 (+0.128502), and +34.45 percentage points Hit Rate@10 (+88.13% relative, +646 users).",
+    "social_friendship_contribution_social_vs_mf": "Statistically significant, consistent, modest complementary gain: +2.90% Precision@10 (+0.004747), +3.81% Recall@10 (+0.006896), +4.14% NDCG@10 (+0.008698, 95% bootstrap CI [+0.005798, +0.011660], Wilcoxon p = 4.8441e-08, Cohen's d_z = +0.1354), +1.07 percentage points Hit Rate@10 (+1.45% relative, +20 users), and +132.95% unique recommended artists (264 -> 615).",
+    "heterogeneity_across_users": "Not universally beneficial for every individual user: on NDCG@10, 679 users (36.21%) improved, 645 (34.40%) were unchanged, and 551 (29.39%) experienced slight degradation due to heterogeneous/noisy friend tastes; 2 isolated users safely fell back 100% to MF.",
+    "limitations_documented": [
+      "Single dataset scope (Last.fm HetRec 2011 only)",
+      "Historical 2011 scrobbling era vs. modern algorithmic streaming platforms",
+      "TruncatedSVD is a simple unweighted Frobenius SVD baseline, not a specialized implicit-feedback algorithm (e.g., WRMF/ALS or BPR)",
+      "Cold-start test items (13.12% of outer test) cannot be recommended from I_train and are evaluated separately from primary warm-start metrics",
+      "Observational static friendship network without timestamps prevents causal separation of social influence vs. homophily, and overlapping friend neighborhoods create mild inter-user dependence",
+      "Right-censoring at 50 artists per user (96.67%) and <10 warm test items for 1,097 users (theoretical warm Precision@10 ceiling = 0.860107)",
+      "Uniform friend weighting and single global alpha* = 0.75 mean social signal introduces ranking noise for ~29.4% of users"
+    ]
+  }
+}
