@@ -1,0 +1,250 @@
+{
+  "phase": "Phase 7 — Second Dataset (LFM-1b) Compatibility and Feasibility Analysis",
+  "status": "COMPLETED_AWAITING_USER_APPROVAL_FOR_PHASE_08",
+  "inspection_timestamp_utc": "2026-12-14T16:44:57Z",
+  "large_raw_dataset_downloaded_in_phase_07": false,
+  "hetrec2011_phases_01_to_06_modified": false,
+  "official_jku_landing_page_audit": {
+    "url": "https://www.cp.jku.at/datasets/LFM-1b/",
+    "http_status": 200,
+    "official_notice_verbatim": "The dataset is not available for download anymore due to license issues.",
+    "legacy_archive_endpoints": {
+      "https://www.cp.jku.at/datasets/LFM-1b/LFM-1b.zip": "HTTP 404 Not Found",
+      "https://www.cp.jku.at/datasets/LFM-1b/LFM-1b_LEs.mat": "HTTP 404 Not Found",
+      "https://www.cp.jku.at/datasets/LFM-1b/LFM-1b_artists.txt": "HTTP 404 Not Found",
+      "https://drive.jku.at/ssf/s/readFile/share/1056/266403063659030189/publicLink/LFM-1b.zip": "HTTP 403 Forbidden"
+    },
+    "conclusion": "Full 1.08B-event JKU LFM-1b.zip archive is permanently offline; verified official open-access CC-BY-4.0 Zenodo LFM-1b repositories by the original author team must be used."
+  },
+  "social_network_source_verified": {
+    "zenodo_record_id": 5585638,
+    "doi": "10.5281/zenodo.5585638",
+    "url": "https://zenodo.org/records/5585638",
+    "title": "Last.fm Social Connections",
+    "authors": [
+      "Tomislav Duricic",
+      "Dominik Kowald",
+      "Markus Schedl",
+      "Elisabeth Lex"
+    ],
+    "publication_venue": "IEEE/ACM ASONAM 2021 (pp. 447-454)",
+    "license": "CC-BY-4.0",
+    "access_right": "open",
+    "archive_file": "LFM-1b_social.zip",
+    "archive_size_bytes": 1786815,
+    "md5_checksum_verified": "4a6a2951115da48ee53f89c06891f6e6",
+    "files_inside": {
+      "LFM-1b_users.txt": {
+        "columns": [
+          "user_id",
+          "country",
+          "age",
+          "gender",
+          "playcount",
+          "registered_unixtime"
+        ],
+        "unique_users": 120322,
+        "min_user_id": 384,
+        "max_user_id": 50967444,
+        "note": "Contains aggregate profile playcount only, NOT per-artist listening interactions."
+      },
+      "LFM-1b_social_ties.txt": {
+        "total_rows": 78989,
+        "unique_ordered_pairs": 78989,
+        "duplicate_ordered_rows": 0,
+        "self_loops": 0,
+        "reciprocal_reverse_pairs_present": 0,
+        "storage_representation": "canonical_single_row_undirected",
+        "unique_undirected_edges": 78989,
+        "unique_social_users": 11792,
+        "social_users_in_lfm1b_master": 11792,
+        "social_users_master_match_rate": 1.0
+      }
+    }
+  },
+  "audited_open_access_lfm1b_interaction_candidates": [
+    {
+      "zenodo_record_id": 3477842,
+      "doi": "10.5281/zenodo.3477842",
+      "url": "https://zenodo.org/records/3477842",
+      "title": "Culture-Aware Music Recommendation Dataset (Cultural LFM-1b)",
+      "author": "Eva Zangerle (JKU/Innsbruck LFM-1b research group)",
+      "license": "CC-BY-4.0",
+      "events_archive": "events.tar.gz",
+      "compressed_size_bytes": 2816111467,
+      "uncompressed_events_tsv_bytes": 13860791375,
+      "events_md5": "0a7a8096933c6d58721791c9aae5752f",
+      "users_tsv_md5": "cc8f3f5755668f1766b11a74018f64c1",
+      "verified_events_columns": [
+        "user_id",
+        "artist_id",
+        "album_id",
+        "track_id",
+        "timestamp"
+      ],
+      "total_listening_events_documented": 351469333,
+      "raw_playcount_aggregatable": true,
+      "alignment_with_zenodo_5585638": {
+        "interaction_users_total": 55190,
+        "interaction_users_in_lfm1b_master": 55190,
+        "interaction_users_master_match_rate": 1.0,
+        "matched_social_users": 10389,
+        "social_node_retention_rate": 0.8810210312075983,
+        "induced_undirected_edges": 65884,
+        "induced_directed_symmetric_entries": 131768,
+        "social_edge_retention_rate": 0.8340908227727911,
+        "connected_matched_users_deg_ge_1": 10144,
+        "isolated_matched_users_deg_eq_0": 245,
+        "uncrawled_interaction_users": 44801
+      },
+      "induced_social_topology": {
+        "connected_degree_stats": {
+          "min": 1.0,
+          "p25": 2.0,
+          "median": 4.0,
+          "mean": 12.989747634069401,
+          "p75": 11.0,
+          "p90": 36.0,
+          "max": 226.0
+        },
+        "c3_friend_count_subgroups": {
+          "1-3_friends": 4797,
+          "4-15_friends": 3315,
+          "16+_friends": 2032,
+          "no_usable_social_signal": 245
+        },
+        "num_connected_components": 523,
+        "giant_component_users": 8689,
+        "giant_component_share_of_connected": 0.8565654574132492,
+        "top_5_component_sizes": [
+          8689,
+          29,
+          18,
+          12,
+          11
+        ]
+      },
+      "suitability_verdict": "RECOMMENDED_PRIMARY_SECOND_DATASET"
+    },
+    {
+      "zenodo_record_id": 3784765,
+      "doi": "10.5281/zenodo.3784765",
+      "title": "LFM-BeyMS (dataset/ subset)",
+      "license": "cc-by-4.0",
+      "interaction_users_total": 4148,
+      "interaction_users_in_lfm1b_master": 4148,
+      "matched_social_users": 804,
+      "connected_matched_users_deg_ge_1": 302,
+      "induced_undirected_edges": 289,
+      "raw_listening_events_available": true,
+      "suitability_verdict": "REJECTED_LOW_SOCIAL_DENSITY (only 289 induced edges among 302 connected users)"
+    },
+    {
+      "zenodo_record_id": 3475975,
+      "doi": "10.5281/zenodo.3475975",
+      "title": "LFM User Groups",
+      "license": "CC-BY-4.0",
+      "compressed_size_bytes": 1127258770,
+      "raw_playcount_aggregatable": true,
+      "alignment_with_zenodo_5585638": {
+        "interaction_users_total": 3000,
+        "interaction_users_in_lfm1b_master": 3000,
+        "interaction_users_master_match_rate": 1.0,
+        "matched_social_users": 558,
+        "social_node_retention_rate": 0.0473202170963365,
+        "induced_undirected_edges": 127,
+        "induced_directed_symmetric_entries": 254,
+        "social_edge_retention_rate": 0.0016078188102140805,
+        "connected_matched_users_deg_ge_1": 160,
+        "isolated_matched_users_deg_eq_0": 398,
+        "uncrawled_interaction_users": 2442
+      },
+      "suitability_verdict": "REJECTED_LOW_SOCIAL_DENSITY (only 127 induced edges among 160 connected users)"
+    },
+    {
+      "zenodo_record_ids": [
+        6123879,
+        7428435,
+        11549340
+      ],
+      "title": "FairRecSys / Inconsistency / Differential Privacy LFM User Groups Variants",
+      "license": "CC-BY-4.0",
+      "raw_playcount_aggregatable": false,
+      "alignment_with_zenodo_5585638": {
+        "interaction_users_total": 2999,
+        "interaction_users_in_lfm1b_master": 2999,
+        "interaction_users_master_match_rate": 1.0,
+        "matched_social_users": 558,
+        "social_node_retention_rate": 0.0473202170963365,
+        "induced_undirected_edges": 127,
+        "induced_directed_symmetric_entries": 254,
+        "social_edge_retention_rate": 0.0016078188102140805,
+        "connected_matched_users_deg_ge_1": 160,
+        "isolated_matched_users_deg_eq_0": 398,
+        "uncrawled_interaction_users": 2441
+      },
+      "suitability_verdict": "REJECTED_LOW_SOCIAL_DENSITY_AND_PRE_SCALED_WEIGHTS"
+    }
+  ],
+  "recommended_phase08_cohort_and_protocol": {
+    "cohort_definition": "Exact intersection U_matched = Users(Zenodo 3477842) cap SocialNodes(Zenodo 5585638), filtered by K1 (min_unique_artists >= 5 after streaming aggregation of events.tsv).",
+    "pre_k1_matched_users": 10389,
+    "pre_k1_connected_users": 10144,
+    "pre_k1_zero_friend_matched_users": 245,
+    "pre_k1_undirected_friendship_edges": 65884,
+    "why_exclude_44801_uncrawled_users": "Zenodo 5585638 used a 2-hop BFS crawl covering 11,792 of 120,322 LFM-1b users; the remaining 44,801 users in Zenodo 3477842 have unobserved/uncrawled social neighborhoods rather than true zero-friend status.",
+    "interaction_weight": "log1p(play_count) where play_count(u, a) is the exact count of listening events by user u for artist_id a in outer_train / subtrain.",
+    "friendship_symmetrization": "Explicit undirected symmetrization (u, v) and (v, u) from single-row canonical LFM-1b_social_ties.txt, zero diagonal, row-normalized A_tilde.",
+    "split_protocol": "Deterministic per-user 80/20 outer split (seed_u = 42 + original_userID) and 80/20 inner validation split on outer_train (seed_u_val = 10042 + original_userID), identical to HetRec 2011.",
+    "candidate_k_grid": [
+      16,
+      32,
+      50,
+      64,
+      100
+    ],
+    "candidate_alpha_grid": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "artist_vocabulary_policy": "Outer-train observed artists only (I_train), primary warm-start evaluation + separate cold-start reporting (K2); placeholder label LFM1b_Artist_<artist_id> since LFM-1b_artists.txt string dictionary is offline."
+  },
+  "computational_feasibility_estimates": {
+    "compressed_download_size_gb": 2.82,
+    "full_disk_uncompression_required": false,
+    "streaming_ingestion_method": "Single-pass Python tarfile.open(events.tar.gz, mode='r|gz') filtering to U_matched (10,389 users) in O(1) stream buffer.",
+    "moderate_artist_vocab_scenario_180k_artists_4_5m_nnz": {
+      "csr_interaction_matrix_mb": 54.042,
+      "csr_friendship_matrices_mb": 3.246,
+      "svd_factors_max_k_mb": 152.312,
+      "batched_scoring_working_buffer_mb": 1105.92,
+      "estimated_total_working_ram_mb": 1315.519,
+      "avoided_full_dense_matrix_mb": 14960.16
+    },
+    "upper_bound_artist_vocab_scenario_300k_artists_7_5m_nnz": {
+      "csr_interaction_matrix_mb": 90.042,
+      "csr_friendship_matrices_mb": 3.246,
+      "svd_factors_max_k_mb": 248.312,
+      "batched_scoring_working_buffer_mb": 1843.2,
+      "estimated_total_working_ram_mb": 2184.799,
+      "avoided_full_dense_matrix_mb": 24933.6
+    }
+  },
+  "pending_approvals_for_phase_08": [
+    "1. Approve pairing Zenodo 3477842 (Cultural LFM-1b) + Zenodo 5585638 (Last.fm Social Connections) under CC-BY-4.0 as the verified LFM-1b second dataset.",
+    "2. Approve the deterministic matched social-network cohort definition (U_matched = 10,389 crawled LFM-1b users with 65,884 friendship edges, subject to K1 min_interactions >= 5 after event aggregation).",
+    "3. Confirm preserving the full HetRec-consistent outer-train artist vocabulary policy (min_train_listeners >= 1, with deterministic integer artist_id indexing)."
+  ]
+}

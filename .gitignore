@@ -38,10 +38,17 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/lfm1b/raw/*
+!data/lfm1b/raw/.gitkeep
+data/lfm1b/processed/*
+!data/lfm1b/processed/.gitkeep
 *.zip
 *.tar.gz
 *.tgz
 *.dat
+*.tsv
+*.mat
+*.inter
 *.joblib
 *.pkl
 
