@@ -1,0 +1,308 @@
+{
+  "phase": "Phase 9B — LFM-1b Final Outer-Test Evaluation",
+  "dataset": "LFM-1b (Cultural LFM-1b Zenodo 3477842 + Last.fm Social Connections Zenodo 5585638)",
+  "hyperparameters_locked_before_outer_test": true,
+  "selected_k": 64,
+  "selected_alpha": 0.95,
+  "evaluation_protocol": {
+    "k_cutoff": 10,
+    "active_users_total": 10369,
+    "primary_eval_users_count": 10369,
+    "users_with_0_warm_test_items_excluded": 0,
+    "outer_train_interactions": 3178952,
+    "outer_train_candidate_artists": 175883,
+    "outer_test_interactions_total": 794730,
+    "outer_test_interactions_warm": 777050,
+    "outer_test_interactions_warm_pct": 97.7753,
+    "outer_test_interactions_cold": 17680,
+    "outer_test_interactions_cold_pct": 2.2247,
+    "distinct_outer_test_artists_total": 96232,
+    "distinct_outer_test_artists_warm": 79884,
+    "distinct_outer_test_artists_cold": 16348,
+    "mean_warm_test_artists_per_eval_user": 74.9397,
+    "median_warm_test_artists_per_eval_user": 54.0,
+    "theoretical_max_precision_at_10_warm": 0.982072,
+    "identical_eval_users_and_candidates_across_all_3_methods": true,
+    "cold_start_items_included_in_primary_metrics": false
+  },
+  "methods": {
+    "method_1_popularity": {
+      "method_name": "Popularity-Based Recommendation",
+      "num_eval_users": 10369,
+      "precision_at_10": 0.102401,
+      "recall_at_10": 0.017726,
+      "ndcg_at_10": 0.108585,
+      "hit_rate_at_10": 0.526087,
+      "exact_precision_at_10": 0.10240138875494262,
+      "exact_recall_at_10": 0.01772613198059249,
+      "exact_ndcg_at_10": 0.1085845605568912,
+      "users_with_at_least_1_hit": 5455,
+      "users_with_0_hits": 4914,
+      "unique_recommended_artists": 53,
+      "candidate_catalog_size": 175883,
+      "catalog_coverage_pct": 0.0301,
+      "distribution_stats": {
+        "precision_std": 0.135462,
+        "precision_median": 0.1,
+        "precision_p75": 0.2,
+        "precision_max": 1.0,
+        "recall_std": 0.029453,
+        "recall_median": 0.006579,
+        "recall_p75": 0.025,
+        "recall_max": 0.5,
+        "ndcg_std": 0.148709,
+        "ndcg_median": 0.066254,
+        "ndcg_p75": 0.168152,
+        "ndcg_max": 1.0
+      },
+      "secondary_unfiltered_test_k2": {
+        "precision_at_10": 0.102401,
+        "recall_at_10": 0.017554,
+        "ndcg_at_10": 0.10858,
+        "hit_rate_at_10": 0.526087
+      },
+      "top_10_global_popular_artists_outer_train": [
+        {
+          "popularity_rank": 1,
+          "artist_idx": 966,
+          "original_artistID": 1602,
+          "unique_listeners_outer_train": 3033,
+          "sum_log1p_weight_outer_train": 8717.3264,
+          "sum_raw_play_count_outer_train": 176091
+        },
+        {
+          "popularity_rank": 2,
+          "artist_idx": 249,
+          "original_artistID": 295,
+          "unique_listeners_outer_train": 3013,
+          "sum_log1p_weight_outer_train": 7874.2106,
+          "sum_raw_play_count_outer_train": 134574
+        },
+        {
+          "popularity_rank": 3,
+          "artist_idx": 269,
+          "original_artistID": 320,
+          "unique_listeners_outer_train": 2937,
+          "sum_log1p_weight_outer_train": 8267.2838,
+          "sum_raw_play_count_outer_train": 164199
+        },
+        {
+          "popularity_rank": 4,
+          "artist_idx": 2767,
+          "original_artistID": 4115,
+          "unique_listeners_outer_train": 2551,
+          "sum_log1p_weight_outer_train": 7846.0369,
+          "sum_raw_play_count_outer_train": 239611
+        },
+        {
+          "popularity_rank": 5,
+          "artist_idx": 383,
+          "original_artistID": 470,
+          "unique_listeners_outer_train": 2550,
+          "sum_log1p_weight_outer_train": 7104.3195,
+          "sum_raw_play_count_outer_train": 151429
+        },
+        {
+          "popularity_rank": 6,
+          "artist_idx": 25,
+          "original_artistID": 27,
+          "unique_listeners_outer_train": 2521,
+          "sum_log1p_weight_outer_train": 5600.475,
+          "sum_raw_play_count_outer_train": 55616
+        },
+        {
+          "popularity_rank": 7,
+          "artist_idx": 315,
+          "original_artistID": 379,
+          "unique_listeners_outer_train": 2446,
+          "sum_log1p_weight_outer_train": 6432.7939,
+          "sum_raw_play_count_outer_train": 139269
+        },
+        {
+          "popularity_rank": 8,
+          "artist_idx": 143,
+          "original_artistID": 163,
+          "unique_listeners_outer_train": 2438,
+          "sum_log1p_weight_outer_train": 5901.0009,
+          "sum_raw_play_count_outer_train": 107008
+        },
+        {
+          "popularity_rank": 9,
+          "artist_idx": 213,
+          "original_artistID": 245,
+          "unique_listeners_outer_train": 2387,
+          "sum_log1p_weight_outer_train": 5726.8268,
+          "sum_raw_play_count_outer_train": 76522
+        },
+        {
+          "popularity_rank": 10,
+          "artist_idx": 49,
+          "original_artistID": 55,
+          "unique_listeners_outer_train": 2381,
+          "sum_log1p_weight_outer_train": 5936.8115,
+          "sum_raw_play_count_outer_train": 93872
+        }
+      ]
+    },
+    "method_2_matrix_factorization": {
+      "method_name": "Matrix Factorization (TruncatedSVD, k*=64)",
+      "num_eval_users": 10369,
+      "precision_at_10": 0.387154,
+      "recall_at_10": 0.072797,
+      "ndcg_at_10": 0.427694,
+      "hit_rate_at_10": 0.919857,
+      "exact_precision_at_10": 0.38715401678078887,
+      "exact_recall_at_10": 0.0727965025936687,
+      "exact_ndcg_at_10": 0.4276941690794452,
+      "users_with_at_least_1_hit": 9538,
+      "users_with_0_hits": 831,
+      "unique_recommended_artists": 1719,
+      "candidate_catalog_size": 175883,
+      "catalog_coverage_pct": 0.9774,
+      "distribution_stats": {
+        "precision_std": 0.254656,
+        "precision_median": 0.4,
+        "precision_p75": 0.6,
+        "precision_max": 1.0,
+        "recall_std": 0.063454,
+        "recall_median": 0.058824,
+        "recall_p75": 0.095238,
+        "recall_max": 1.0,
+        "ndcg_std": 0.270108,
+        "ndcg_median": 0.422575,
+        "ndcg_p75": 0.630664,
+        "ndcg_max": 1.0
+      },
+      "secondary_unfiltered_test_k2": {
+        "precision_at_10": 0.387154,
+        "recall_at_10": 0.072097,
+        "ndcg_at_10": 0.427667,
+        "hit_rate_at_10": 0.919857
+      },
+      "selected_k": 64,
+      "svd_random_state": 42,
+      "svd_algorithm": "randomized",
+      "svd_n_iter": 5,
+      "explained_variance_ratio_sum": 0.212202
+    },
+    "method_3_socially_enhanced_mf": {
+      "method_name": "Socially Enhanced Matrix Factorization (Frozen k*=64 MF + Social Score Fusion, alpha*=0.95)",
+      "num_eval_users": 10369,
+      "precision_at_10": 0.386546,
+      "recall_at_10": 0.072901,
+      "ndcg_at_10": 0.427097,
+      "hit_rate_at_10": 0.919182,
+      "exact_precision_at_10": 0.3865464364933938,
+      "exact_recall_at_10": 0.07290063298542515,
+      "exact_ndcg_at_10": 0.4270971869180135,
+      "users_with_at_least_1_hit": 9531,
+      "users_with_0_hits": 838,
+      "unique_recommended_artists": 1707,
+      "candidate_catalog_size": 175883,
+      "catalog_coverage_pct": 0.9705,
+      "distribution_stats": {
+        "precision_std": 0.25429,
+        "precision_median": 0.4,
+        "precision_p75": 0.6,
+        "precision_max": 1.0,
+        "recall_std": 0.064068,
+        "recall_median": 0.058824,
+        "recall_p75": 0.095238,
+        "recall_max": 1.0,
+        "ndcg_std": 0.269645,
+        "ndcg_median": 0.422851,
+        "ndcg_p75": 0.630043,
+        "ndcg_max": 1.0
+      },
+      "secondary_unfiltered_test_k2": {
+        "precision_at_10": 0.386546,
+        "recall_at_10": 0.072196,
+        "ndcg_at_10": 0.427069,
+        "hit_rate_at_10": 0.919182
+      },
+      "reuses_frozen_method_2_mf_model": true,
+      "selected_k": 64,
+      "selected_alpha": 0.95,
+      "no_usable_social_signal_users_count": 252,
+      "no_usable_social_signal_exact_mf_fallback_verified": true,
+      "fusion_diagnostics": {
+        "alpha": 0.95,
+        "users_scored": 10369,
+        "zero_social_signal_fallback_users": 252,
+        "zero_mf_range_fallback_users": 0,
+        "batch_size": 128
+      }
+    }
+  },
+  "pairwise_macro_differences": {
+    "mf_vs_popularity": {
+      "precision_at_10": {
+        "abs_diff": 0.284753,
+        "rel_change_pct": 278.075
+      },
+      "recall_at_10": {
+        "abs_diff": 0.05507,
+        "rel_change_pct": 310.6734
+      },
+      "ndcg_at_10": {
+        "abs_diff": 0.31911,
+        "rel_change_pct": 293.8812
+      },
+      "hit_rate_at_10": {
+        "abs_diff": 0.39377,
+        "rel_change_pct": 74.8488,
+        "percentage_points_diff": 39.377
+      },
+      "unique_recommended_artists": {
+        "abs_diff": 1666,
+        "rel_change_pct": 3143.3962
+      }
+    },
+    "social_mf_vs_mf": {
+      "precision_at_10": {
+        "abs_diff": -0.000608,
+        "rel_change_pct": -0.1569
+      },
+      "recall_at_10": {
+        "abs_diff": 0.000104,
+        "rel_change_pct": 0.143
+      },
+      "ndcg_at_10": {
+        "abs_diff": -0.000597,
+        "rel_change_pct": -0.1396
+      },
+      "hit_rate_at_10": {
+        "abs_diff": -0.000675,
+        "rel_change_pct": -0.0734,
+        "percentage_points_diff": -0.0675
+      },
+      "unique_recommended_artists": {
+        "abs_diff": -12,
+        "rel_change_pct": -0.6981
+      }
+    },
+    "social_mf_vs_popularity": {
+      "precision_at_10": {
+        "abs_diff": 0.284145,
+        "rel_change_pct": 277.4816
+      },
+      "recall_at_10": {
+        "abs_diff": 0.055175,
+        "rel_change_pct": 311.2608
+      },
+      "ndcg_at_10": {
+        "abs_diff": 0.318513,
+        "rel_change_pct": 293.3314
+      },
+      "hit_rate_at_10": {
+        "abs_diff": 0.393095,
+        "rel_change_pct": 74.7205,
+        "percentage_points_diff": 39.3095
+      },
+      "unique_recommended_artists": {
+        "abs_diff": 1654,
+        "rel_change_pct": 3120.7547
+      }
+    }
+  }
+}

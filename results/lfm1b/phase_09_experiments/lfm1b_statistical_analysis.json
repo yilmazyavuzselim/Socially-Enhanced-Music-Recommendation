@@ -1,0 +1,253 @@
+{
+  "unit_of_analysis": "individual_primary_evaluation_user (N = 10369)",
+  "network_dependence_limitation": "Users are connected in an observational social network; therefore user-level paired observations may not be completely independent, and results demonstrate predictive utility rather than causal social influence.",
+  "social_mf_vs_mf": {
+    "ndcg_at_10": {
+      "comparison": "social_mf minus mf",
+      "num_paired_users": 10369,
+      "mf_mean": 0.427694,
+      "mf_median": 0.422575,
+      "social_mf_mean": 0.427097,
+      "social_mf_median": 0.422851,
+      "mean_paired_difference": -0.000597,
+      "exact_mean_paired_difference": -0.0005969821614316376,
+      "median_paired_difference": 0.0,
+      "mean_abs_user_diff_magnitude": 0.01256,
+      "std_paired_difference": 0.027132,
+      "min_user_difference": -0.173197,
+      "max_user_difference": 0.1763,
+      "relative_improvement_pct": -0.1396,
+      "user_outcome_counts": {
+        "users_improved": 2281,
+        "users_improved_pct": 21.9983,
+        "users_unchanged": 5621,
+        "users_unchanged_pct": 54.2097,
+        "users_worsened": 2467,
+        "users_worsened_pct": 23.7921
+      },
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": -0.001126,
+        "ci_97_5_upper": -9.1e-05,
+        "bootstrap_se": 0.000266,
+        "ci_excludes_zero": true
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_pairs": 4748,
+        "statistic": 5437964.5,
+        "p_value": 0.03504203296903679
+      },
+      "effect_sizes": {
+        "cohens_dz": -0.022003,
+        "rank_biserial_correlation": -0.03532
+      }
+    },
+    "precision_at_10": {
+      "comparison": "social_mf minus mf",
+      "num_paired_users": 10369,
+      "mf_mean": 0.387154,
+      "mf_median": 0.4,
+      "social_mf_mean": 0.386546,
+      "social_mf_median": 0.4,
+      "mean_paired_difference": -0.000608,
+      "exact_mean_paired_difference": -0.0006075802873951201,
+      "median_paired_difference": 0.0,
+      "mean_abs_user_diff_magnitude": 0.012856,
+      "std_paired_difference": 0.03657,
+      "min_user_difference": -0.2,
+      "max_user_difference": 0.2,
+      "relative_improvement_pct": -0.1569,
+      "user_outcome_counts": {
+        "users_improved": 628,
+        "users_improved_pct": 6.0565,
+        "users_unchanged": 9063,
+        "users_unchanged_pct": 87.4048,
+        "users_worsened": 678,
+        "users_worsened_pct": 6.5387
+      },
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": -0.001321,
+        "ci_97_5_upper": 9.7e-05,
+        "bootstrap_se": 0.000362,
+        "ci_excludes_zero": false
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_pairs": 1306,
+        "statistic": 407958.0,
+        "p_value": 0.15628766022996668
+      },
+      "effect_sizes": {
+        "cohens_dz": -0.016614,
+        "rank_biserial_correlation": -0.044003
+      }
+    },
+    "recall_at_10": {
+      "comparison": "social_mf minus mf",
+      "num_paired_users": 10369,
+      "mf_mean": 0.072797,
+      "mf_median": 0.058824,
+      "social_mf_mean": 0.072901,
+      "social_mf_median": 0.058824,
+      "mean_paired_difference": 0.000104,
+      "exact_mean_paired_difference": 0.00010413039175646995,
+      "median_paired_difference": 0.0,
+      "mean_abs_user_diff_magnitude": 0.002783,
+      "std_paired_difference": 0.011127,
+      "min_user_difference": -0.142857,
+      "max_user_difference": 0.2,
+      "relative_improvement_pct": 0.143,
+      "user_outcome_counts": {
+        "users_improved": 628,
+        "users_improved_pct": 6.0565,
+        "users_unchanged": 9063,
+        "users_unchanged_pct": 87.4048,
+        "users_worsened": 678,
+        "users_worsened_pct": 6.5387
+      },
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": -0.000111,
+        "ci_97_5_upper": 0.000319,
+        "bootstrap_se": 0.000108,
+        "ci_excludes_zero": false
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_pairs": 1306,
+        "statistic": 420752.5,
+        "p_value": 0.6607473941959296
+      },
+      "effect_sizes": {
+        "cohens_dz": 0.009358,
+        "rank_biserial_correlation": -0.01402
+      }
+    },
+    "hit_rate_at_10": {
+      "comparison": "social_mf minus mf",
+      "num_paired_users": 10369,
+      "mf_mean": 0.919857,
+      "mf_median": 1.0,
+      "social_mf_mean": 0.919182,
+      "social_mf_median": 1.0,
+      "mean_paired_difference": -0.000675,
+      "exact_mean_paired_difference": -0.0006750892082168001,
+      "median_paired_difference": 0.0,
+      "mean_abs_user_diff_magnitude": 0.00704,
+      "std_paired_difference": 0.083907,
+      "min_user_difference": -1.0,
+      "max_user_difference": 1.0,
+      "relative_improvement_pct": -0.0734,
+      "user_outcome_counts": {
+        "users_improved": 33,
+        "users_improved_pct": 0.3183,
+        "users_unchanged": 10296,
+        "users_unchanged_pct": 99.296,
+        "users_worsened": 40,
+        "users_worsened_pct": 0.3858
+      },
+      "bootstrap_95_ci": {
+        "n_resamples": 10000,
+        "random_seed": 42,
+        "ci_2_5_lower": -0.002315,
+        "ci_97_5_upper": 0.000964,
+        "bootstrap_se": 0.00083,
+        "ci_excludes_zero": false
+      },
+      "wilcoxon_signed_rank": {
+        "nonzero_pairs": 73,
+        "statistic": 1221.0,
+        "p_value": 0.4126221000979179
+      },
+      "effect_sizes": {
+        "cohens_dz": -0.008046,
+        "rank_biserial_correlation": -0.09589
+      },
+      "percentage_point_difference": -0.0675
+    }
+  },
+  "mf_vs_popularity_ndcg_at_10": {
+    "comparison": "mf minus popularity",
+    "num_paired_users": 10369,
+    "popularity_mean": 0.108585,
+    "popularity_median": 0.066254,
+    "mf_mean": 0.427694,
+    "mf_median": 0.422575,
+    "mean_paired_difference": 0.31911,
+    "exact_mean_paired_difference": 0.319109608522554,
+    "median_paired_difference": 0.297272,
+    "mean_abs_user_diff_magnitude": 0.330847,
+    "std_paired_difference": 0.251958,
+    "min_user_difference": -0.581082,
+    "max_user_difference": 1.0,
+    "relative_improvement_pct": 293.8812,
+    "user_outcome_counts": {
+      "users_improved": 9035,
+      "users_improved_pct": 87.1347,
+      "users_unchanged": 720,
+      "users_unchanged_pct": 6.9438,
+      "users_worsened": 614,
+      "users_worsened_pct": 5.9215
+    },
+    "bootstrap_95_ci": {
+      "n_resamples": 10000,
+      "random_seed": 42,
+      "ci_2_5_lower": 0.314315,
+      "ci_97_5_upper": 0.323973,
+      "bootstrap_se": 0.00247,
+      "ci_excludes_zero": true
+    },
+    "wilcoxon_signed_rank": {
+      "nonzero_pairs": 9649,
+      "statistic": 813441.0,
+      "p_value": 0.0
+    },
+    "effect_sizes": {
+      "cohens_dz": 1.26652,
+      "rank_biserial_correlation": 0.965056
+    }
+  },
+  "social_mf_vs_popularity_ndcg_at_10": {
+    "comparison": "social_mf minus popularity",
+    "num_paired_users": 10369,
+    "popularity_mean": 0.108585,
+    "popularity_median": 0.066254,
+    "social_mf_mean": 0.427097,
+    "social_mf_median": 0.422851,
+    "mean_paired_difference": 0.318513,
+    "exact_mean_paired_difference": 0.3185126263611223,
+    "median_paired_difference": 0.29849,
+    "mean_abs_user_diff_magnitude": 0.329999,
+    "std_paired_difference": 0.251336,
+    "min_user_difference": -0.514828,
+    "max_user_difference": 1.0,
+    "relative_improvement_pct": 293.3314,
+    "user_outcome_counts": {
+      "users_improved": 9026,
+      "users_improved_pct": 87.0479,
+      "users_unchanged": 730,
+      "users_unchanged_pct": 7.0402,
+      "users_worsened": 613,
+      "users_worsened_pct": 5.9119
+    },
+    "bootstrap_95_ci": {
+      "n_resamples": 10000,
+      "random_seed": 42,
+      "ci_2_5_lower": 0.31369,
+      "ci_97_5_upper": 0.323347,
+      "bootstrap_se": 0.002478,
+      "ci_excludes_zero": true
+    },
+    "wilcoxon_signed_rank": {
+      "nonzero_pairs": 9639,
+      "statistic": 795289.5,
+      "p_value": 0.0
+    },
+    "effect_sizes": {
+      "cohens_dz": 1.267279,
+      "rank_biserial_correlation": 0.965765
+    }
+  }
+}

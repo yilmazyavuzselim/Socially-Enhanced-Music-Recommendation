@@ -1,0 +1,161 @@
+{
+  "phase": "Phase 9 — LFM-1b Recommendation Experiments Metadata",
+  "generated_at_utc": "2026-12-19T09:48:48Z",
+  "dataset": "LFM-1b (Cultural LFM-1b Zenodo 3477842 + Last.fm Social Connections Zenodo 5585638)",
+  "artist_names_available": false,
+  "random_seeds": {
+    "phase08_outer_split_base_seed": 42,
+    "phase08_inner_val_split_base_seed": 100000042,
+    "truncated_svd_random_state": 42,
+    "paired_bootstrap_random_seed": 42,
+    "paired_bootstrap_resamples": 10000
+  },
+  "environment": {
+    "python_version": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "pandas_version": "3.1.2",
+    "scikit_learn_version": "1.9.1"
+  },
+  "model_configurations_and_selected_hyperparameters": {
+    "top_k": 10,
+    "score_batch_size": 128,
+    "candidate_ks_evaluated": [
+      16,
+      32,
+      50,
+      64,
+      100
+    ],
+    "selected_k": 64,
+    "svd_algorithm": "randomized",
+    "svd_n_iter": 5,
+    "candidate_alphas_evaluated": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "selected_alpha": 0.95,
+    "social_fusion_type": "post_processing_candidate_score_fusion_on_frozen_mf_model"
+  },
+  "leakage_and_consistency_audit": {
+    "phase08_summary_parity_verified": true,
+    "outer_test_accessed_during_validation": false,
+    "alpha_1_0_matches_raw_subtrain_mf_on_validation": true,
+    "no_usable_social_signal_exact_mf_fallback_verified": true,
+    "identical_eval_users_across_methods": true,
+    "identical_candidate_universe_across_methods": true,
+    "training_seen_artists_excluded_verified": true,
+    "cold_start_excluded_from_primary_metrics": true,
+    "full_dense_score_matrix_materialized": false
+  },
+  "persisted_outer_mf_model": {
+    "model_dir": "C:\\Users\\yilma\\Desktop\\Socially Enhanced Music Recommendation\\data\\lfm1b\\processed\\phase_09_models",
+    "factors_npz_path": "C:\\Users\\yilma\\Desktop\\Socially Enhanced Music Recommendation\\data\\lfm1b\\processed\\phase_09_models\\lfm1b_outer_train_svd_k64_factors.npz",
+    "factors_npz_size_bytes": 81794517,
+    "factors_npz_sha256": "22947e75c94b074ae480b775eaa072d19dd5f0048ddb13b79f3272411bbcb7c0",
+    "metadata_json_path": "C:\\Users\\yilma\\Desktop\\Socially Enhanced Music Recommendation\\data\\lfm1b\\processed\\phase_09_models\\lfm1b_outer_train_svd_k64_metadata.json",
+    "metadata_json_sha256": "6d8c8c2482ecaf9db95ce274e5462c9c182c30bd0c73f2dd6c3f9e474788fa3f"
+  },
+  "input_artifact_sha256_checksums": {
+    "user_id_mapping.csv": {
+      "size_bytes": 805472,
+      "sha256": "bdb77dc02a3ce378151dcef96d91f69dbd23b8a16238aa39ab832b7be4ed424d"
+    },
+    "artist_id_mapping_outer_train.csv": {
+      "size_bytes": 5186784,
+      "sha256": "44d87f22b865a801f74e32b21012592014d4d1d105513f18c4ceda4145caa1ea"
+    },
+    "artist_id_mapping_subtrain.csv": {
+      "size_bytes": 2788259,
+      "sha256": "206bed81c92eda77ea15d939f2c72322b81d60a898c321f4da2fb6d82270b504"
+    },
+    "warm_cold_artists_outer_test.csv": {
+      "size_bytes": 2303840,
+      "sha256": "232a30e54ad5b9c5812e446c6f4ed030ced9716d2b7c731f991057851993b5dc"
+    },
+    "outer_train_interactions.csv": {
+      "size_bytes": 148137596,
+      "sha256": "4b5a355d1d67c733f58d895cfb0793260b189f27dd606661cd6cb5a4a312e3cd"
+    },
+    "outer_test_interactions.csv": {
+      "size_bytes": 40960250,
+      "sha256": "20ddb03723ca48ff512ffea4e9aff4af2854ac8e8d7bae24e0f20cc46a4505f7"
+    },
+    "subtrain_interactions.csv": {
+      "size_bytes": 118481181,
+      "sha256": "e3b4bb3cc92606ff267773dbf6fd08c7fb99fea677d38481d2e45da3deee509b"
+    },
+    "val_interactions.csv": {
+      "size_bytes": 32757352,
+      "sha256": "29d69c4b6cb15fa49c4972703d8c093ad83d4822f130ba6113577985b6bc56ed"
+    },
+    "friends_active.csv": {
+      "size_bytes": 3715443,
+      "sha256": "00240360c2f69236b13c0e4ac285d60c79e39c7e128f97fc76a2705376f0f531"
+    },
+    "outer_train_matrix_log1p.npz": {
+      "size_bytes": 10984217,
+      "sha256": "28ecf176140957feddfa9cbc54210abacae06435cb9355a1e163af7ee338c979"
+    },
+    "subtrain_matrix_log1p.npz": {
+      "size_bytes": 8894369,
+      "sha256": "00472a376567ad767e53559550d1a399b0d77b5051699df92768bbd0ec4a3c81"
+    },
+    "friendship_adj_matrix.npz": {
+      "size_bytes": 184380,
+      "sha256": "53344e6da06771daa57d57e668159e41de3596c2cf09dd73b5dc63b88e77cd07"
+    },
+    "friendship_row_norm_matrix.npz": {
+      "size_bytes": 210718,
+      "sha256": "2dd692383220e9eef623f1f1c34f064b1ca9f55a5ad59420b1234be9388fd099"
+    },
+    "id_mappings.json": {
+      "size_bytes": 11924319,
+      "sha256": "62c2605169c47e38c44f4319b9377e678ca1839b8215f9517c42128d2ae169b6"
+    },
+    "phase08_metadata.json": {
+      "size_bytes": 21655,
+      "sha256": "9f5414d93c51c7bdec836493128beeaed7fb3b10662f214740b49ff6dce53a70"
+    }
+  },
+  "output_artifact_sha256_checksums": {
+    "lfm1b_validation_results.json": {
+      "size_bytes": 14383,
+      "sha256": "1c55560388724c2316b6a9f898bdb1e69f6469229fe8c08907aa80d897001a29"
+    },
+    "lfm1b_final_test_results.json": {
+      "size_bytes": 10273,
+      "sha256": "008203a0d50e2a0f570eaa73ebd9f97d33f202f541f966b890c1ad0d823c5b05"
+    },
+    "lfm1b_user_level_metrics.csv": {
+      "size_bytes": 1072724,
+      "sha256": "1c0b38019289dbcccc1c295fa8f8060c07b282f417d4408cfd23b5df955b83f4"
+    },
+    "lfm1b_statistical_analysis.json": {
+      "size_bytes": 8349,
+      "sha256": "226cfc13429515dbcbd1256fcbadeef26d44ee472b545cd90addd847c843f920"
+    },
+    "lfm1b_social_subgroup_results.json": {
+      "size_bytes": 3325,
+      "sha256": "9362a9cbf41d453b85ae5f00adac37010979b18c637974396300adac8fa301cf"
+    },
+    "lfm1b_resource_usage.json": {
+      "size_bytes": 1279,
+      "sha256": "cd85b1921898f8636f046b78e4cc463542275c770d0076e88af0aa111dad7f9e"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "phase": "Phase 9 — LFM-1b Resource Usage Summary",
+  "full_dense_user_artist_matrix_materialized": false,
+  "avoided_full_dense_outer_matrix_mb": 13913.96,
+  "score_batch_size_users": 128,
+  "single_batch_float64_buffer_mb": 171.76,
+  "total_wall_elapsed_seconds": 969.6582,
+  "timings_breakdown_seconds": {
+    "load_and_verify_phase08_artifacts_s": 6.3657,
+    "validation_popularity_reference_s": 1.1294,
+    "validation_svd_fitting_total_s": 25.3985,
+    "validation_svd_scoring_and_eval_total_s": 132.2403,
+    "validation_alpha_grid_scoring_s": 571.7851,
+    "validation_alpha_grid_eval_s": 9.5331,
+    "final_popularity_fit_s": 0.486,
+    "final_popularity_scoring_s": 0.3426,
+    "final_popularity_eval_s": 6.041,
+    "final_mf_fit_s": 7.6042,
+    "final_mf_scoring_s": 31.7367,
+    "final_mf_eval_s": 4.9772,
+    "final_social_mf_scoring_s": 85.8176,
+    "final_social_mf_eval_s": 3.0251,
+    "statistical_and_subgroup_analysis_s": 3.3979,
+    "save_outputs_s": 3.8378
+  },
+  "peak_os_working_set_rss_mb": 2224.31,
+  "peak_python_tracemalloc_mb": 1576.02,
+  "generated_results_dir_bytes": 1109054,
+  "generated_results_dir_mb": 1.058,
+  "persisted_outer_svd_model_npz_bytes": 81794517,
+  "persisted_outer_svd_model_npz_mb": 78.005
+}
