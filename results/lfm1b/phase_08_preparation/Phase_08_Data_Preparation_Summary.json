@@ -1,0 +1,605 @@
+{
+  "phase": "phase_08_lfm1b_data_preparation",
+  "dataset": "LFM-1b (Cultural LFM-1b Zenodo 3477842 + Last.fm Social Connections Zenodo 5585638)",
+  "generated_at_utc": "2026-12-19T09:18:00Z",
+  "recommendation_models_trained_in_phase_08": false,
+  "recommendation_metrics_computed_in_phase_08": false,
+  "outer_test_untouched_for_phase_09": true,
+  "artist_names_available": false,
+  "artist_identifier_policy": "Original LFM-1b integer artist_id preserved everywhere; artist_name column left empty ('') with zero invented artist names.",
+  "reproducibility": {
+    "base_random_seed": 42,
+    "inner_val_seed_offset": 100000000,
+    "outer_seed_formula": "42 + original_userID",
+    "inner_val_seed_formula": "100000042 + original_userID",
+    "uses_global_rng": false,
+    "min_user_interactions": 5,
+    "outer_test_ratio": 0.2,
+    "inner_val_ratio": 0.2,
+    "weight_transformation": "np.log1p(play_count) = ln(1 + play_count)",
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "pandas_version": "3.1.2",
+    "scipy_version": "1.18.1",
+    "two_run_sha256_determinism_verified": true,
+    "verified_artifact_sha256": {
+      "user_id_mapping.csv": "bdb77dc02a3ce378151dcef96d91f69dbd23b8a16238aa39ab832b7be4ed424d",
+      "outer_train_interactions.csv": "4b5a355d1d67c733f58d895cfb0793260b189f27dd606661cd6cb5a4a312e3cd",
+      "outer_test_interactions.csv": "20ddb03723ca48ff512ffea4e9aff4af2854ac8e8d7bae24e0f20cc46a4505f7",
+      "subtrain_interactions.csv": "e3b4bb3cc92606ff267773dbf6fd08c7fb99fea677d38481d2e45da3deee509b",
+      "val_interactions.csv": "29d69c4b6cb15fa49c4972703d8c093ad83d4822f130ba6113577985b6bc56ed",
+      "friends_active.csv": "00240360c2f69236b13c0e4ac285d60c79e39c7e128f97fc76a2705376f0f531"
+    }
+  },
+  "download_manifest": {
+    "phase": "Phase 8 — Raw LFM-1b Download & Checksum Manifest",
+    "generated_at_utc": "2026-12-19T09:12:48Z",
+    "raw_dir": "C:\\Users\\yilma\\Desktop\\Socially Enhanced Music Recommendation\\data\\lfm1b\\raw",
+    "all_files_verified": true,
+    "total_expected_bytes": 2819790422,
+    "total_actual_bytes": 2819790422,
+    "total_wall_seconds": 4.878,
+    "files": [
+      {
+        "dataset_name": "Last.fm Social Connections",
+        "zenodo_record_id": 5585638,
+        "doi": "10.5281/zenodo.5585638",
+        "dataset_version": "v1 (Zenodo revision 3, published 2021-10-20)",
+        "license_id": "CC-BY-4.0",
+        "remote_key": "LFM-1b_social.zip",
+        "local_filename": "LFM-1b_social.zip",
+        "download_url": "https://zenodo.org/api/records/5585638/files/LFM-1b_social.zip/content",
+        "expected_size_bytes": 1786815,
+        "expected_md5": "4a6a2951115da48ee53f89c06891f6e6",
+        "action": "reused_existing_verified",
+        "originally_downloaded_at_utc": "2026-12-14T17:26:22Z",
+        "verified_at_utc": "2026-12-19T09:12:43Z",
+        "actual_size_bytes": 1786815,
+        "actual_md5": "4a6a2951115da48ee53f89c06891f6e6",
+        "actual_sha256": "ac4bbd8af3dcceb9f92084866d3888510d0b0fb88509cbd67cbac7e044ed8be6",
+        "size_match": true,
+        "md5_match": true,
+        "original_download_elapsed_seconds": 1.765,
+        "download_elapsed_seconds": 0.0,
+        "checksum_elapsed_seconds": 0.004
+      },
+      {
+        "dataset_name": "Culture-Aware Music Recommendation Dataset (Cultural LFM-1b)",
+        "zenodo_record_id": 3477842,
+        "doi": "10.5281/zenodo.3477842",
+        "dataset_version": "v1 (published 2019-10-09)",
+        "license_id": "CC-BY-4.0",
+        "remote_key": "README.md",
+        "local_filename": "Cultural_LFM1b_README.md",
+        "download_url": "https://zenodo.org/api/records/3477842/files/README.md/content",
+        "expected_size_bytes": 6422,
+        "expected_md5": "55a1292437ef00e3c22facba75fea05b",
+        "action": "reused_existing_verified",
+        "originally_downloaded_at_utc": "2026-12-14T17:26:23Z",
+        "verified_at_utc": "2026-12-19T09:12:43Z",
+        "actual_size_bytes": 6422,
+        "actual_md5": "55a1292437ef00e3c22facba75fea05b",
+        "actual_sha256": "e0bd75defa66c5f7b3ea112de493074ba602c79001c27fd55ba599f69bf8f779",
+        "size_match": true,
+        "md5_match": true,
+        "original_download_elapsed_seconds": 0.504,
+        "download_elapsed_seconds": 0.0,
+        "checksum_elapsed_seconds": 0.002
+      },
+      {
+        "dataset_name": "Culture-Aware Music Recommendation Dataset (Cultural LFM-1b)",
+        "zenodo_record_id": 3477842,
+        "doi": "10.5281/zenodo.3477842",
+        "dataset_version": "v1 (published 2019-10-09)",
+        "license_id": "CC-BY-4.0",
+        "remote_key": "users.tsv",
+        "local_filename": "users.tsv",
+        "download_url": "https://zenodo.org/api/records/3477842/files/users.tsv/content",
+        "expected_size_bytes": 1885718,
+        "expected_md5": "cc8f3f5755668f1766b11a74018f64c1",
+        "action": "reused_existing_verified",
+        "originally_downloaded_at_utc": "2026-12-14T17:26:24Z",
+        "verified_at_utc": "2026-12-19T09:12:43Z",
+        "actual_size_bytes": 1885718,
+        "actual_md5": "cc8f3f5755668f1766b11a74018f64c1",
+        "actual_sha256": "2ee1e4826f03d5a65cd9e9305310ad4f95e5dd56d4766395b6630ff9da8e75ee",
+        "size_match": true,
+        "md5_match": true,
+        "original_download_elapsed_seconds": 1.164,
+        "download_elapsed_seconds": 0.0,
+        "checksum_elapsed_seconds": 0.004
+      },
+      {
+        "dataset_name": "Culture-Aware Music Recommendation Dataset (Cultural LFM-1b)",
+        "zenodo_record_id": 3477842,
+        "doi": "10.5281/zenodo.3477842",
+        "dataset_version": "v1 (published 2019-10-09)",
+        "license_id": "CC-BY-4.0",
+        "remote_key": "events.tar.gz",
+        "local_filename": "events.tar.gz",
+        "download_url": "https://zenodo.org/api/records/3477842/files/events.tar.gz/content",
+        "expected_size_bytes": 2816111467,
+        "expected_md5": "0a7a8096933c6d58721791c9aae5752f",
+        "action": "reused_existing_verified",
+        "originally_downloaded_at_utc": "2026-12-14T17:34:36Z",
+        "verified_at_utc": "2026-12-19T09:12:48Z",
+        "actual_size_bytes": 2816111467,
+        "actual_md5": "0a7a8096933c6d58721791c9aae5752f",
+        "actual_sha256": "06938e34860bd1063aa4f6617c458ceccf6e3f3a718ddafa7f4a5ba1b4dd11f7",
+        "size_match": true,
+        "md5_match": true,
+        "original_download_elapsed_seconds": 485.055,
+        "download_elapsed_seconds": 0.0,
+        "checksum_elapsed_seconds": 4.866
+      }
+    ]
+  },
+  "raw_social_and_user_inspection": {
+    "social_zip_file": {
+      "path": "data\\lfm1b\\raw\\LFM-1b_social.zip",
+      "size_bytes": 1786815,
+      "entries": {
+        "LFM-1b_social/LFM-1b_social_ties.txt": {
+          "compressed_bytes": 390436,
+          "uncompressed_bytes": 1372662
+        },
+        "LFM-1b_social/LFM-1b_users.txt": {
+          "compressed_bytes": 1395273,
+          "uncompressed_bytes": 3816278
+        },
+        "LFM-1b_social/README.txt.txt": {
+          "compressed_bytes": 420,
+          "uncompressed_bytes": 752
+        }
+      }
+    },
+    "master_lfm1b_users_txt": {
+      "columns": [
+        "user_id",
+        "country",
+        "age",
+        "gender",
+        "playcount",
+        "registered_unixtime"
+      ],
+      "dtypes": {
+        "user_id": "int64",
+        "country": "str",
+        "age": "int64",
+        "gender": "str",
+        "playcount": "int64",
+        "registered_unixtime": "int64"
+      },
+      "row_count": 120322,
+      "duplicate_user_ids": 0,
+      "min_user_id": 384,
+      "max_user_id": 50967444,
+      "missing_or_sentinel_counts": {
+        "empty_country": 65136,
+        "empty_gender": 212,
+        "age_minus_one_sentinel": 74202,
+        "profile_playcount_le_zero": 29
+      }
+    },
+    "social_ties_txt": {
+      "columns": [
+        "user1_id",
+        "user2_id"
+      ],
+      "dtypes": {
+        "user1_id": "int64",
+        "user2_id": "int64"
+      },
+      "raw_row_count": 78989,
+      "invalid_non_positive_id_rows": 0,
+      "self_links_raw": 0,
+      "duplicate_ordered_rows": 0,
+      "unique_ordered_pairs_non_self": 78989,
+      "reciprocal_reverse_pairs_present": 0,
+      "unique_undirected_edges": 78989,
+      "directionality_representation": "canonical_single_row_undirected (each undirected Last.fm friendship {u, v} stored once; explicitly symmetrized into (u, v) and (v, u) for undirected recommendation graph)",
+      "unique_social_users": 11792,
+      "social_users_present_in_master_lfm1b_users_txt": 11792
+    },
+    "cultural_users_tsv": {
+      "path": "data\\lfm1b\\raw\\users.tsv",
+      "size_bytes": 1885718,
+      "columns": [
+        "user_id",
+        "country",
+        "age",
+        "gender",
+        "playcount",
+        "registered_unixtime"
+      ],
+      "dtypes": {
+        "user_id": "int64",
+        "country": "str",
+        "age": "int64",
+        "gender": "str",
+        "playcount": "int64",
+        "registered_unixtime": "int64"
+      },
+      "row_count": 55190,
+      "duplicate_user_ids": 0,
+      "min_user_id": 384,
+      "max_user_id": 50900118,
+      "present_in_master_lfm1b_users_txt": 55190,
+      "missing_or_sentinel_counts": {
+        "empty_country": 0,
+        "empty_gender": 84,
+        "age_minus_one_sentinel": 12139,
+        "profile_playcount_le_zero": 18
+      }
+    },
+    "metadata_table_user_id_matching": {
+      "total_listening_history_users_in_users_tsv": 55190,
+      "total_social_network_users": 11792,
+      "matched_users_metadata_level": 10389,
+      "unmatched_listening_history_users_metadata_level": 44801,
+      "unmatched_social_network_users_metadata_level": 1403,
+      "valid_undirected_edges_metadata_level": 65884
+    }
+  },
+  "raw_events_streaming_inspection": {
+    "archive_path": "data\\lfm1b\\raw\\events.tar.gz",
+    "compressed_size_bytes": 2816111467,
+    "tar_member_name": "events.tsv",
+    "uncompressed_size_bytes": 13860791375,
+    "decompression_backend": "system_tar_pipe (tar.exe)",
+    "chunk_rows": 4000000,
+    "chunks_processed": 88,
+    "columns": [
+      "user_id",
+      "artist_id",
+      "album_id",
+      "track_id",
+      "timestamp"
+    ],
+    "dtypes": {
+      "user_id": "int64",
+      "artist_id": "int64",
+      "album_id": "int64",
+      "track_id": "int64",
+      "timestamp": "int64"
+    },
+    "missing_values_by_column": {
+      "user_id": 0,
+      "artist_id": 0,
+      "album_id": 0,
+      "track_id": 0,
+      "timestamp": 0
+    },
+    "rows_with_missing_user_or_artist_excluded": 0,
+    "total_raw_listening_events": 351469333,
+    "invalid_non_positive_id_rows_excluded": 0,
+    "negative_sentinel_album_id_rows": 0,
+    "negative_sentinel_track_id_rows": 0,
+    "non_positive_timestamp_rows_observed": 0,
+    "adjacent_exact_5tuple_duplicate_event_rows": 0,
+    "duplicate_event_aggregation_policy": "All valid listening events (user_id, artist_id) are aggregated by exact event count into play_count(u, a), matching LFM-1b UAM and HetRec 2011 play-count semantics.",
+    "min_user_id_in_events": 384,
+    "max_user_id_in_events": 50900118,
+    "min_artist_id_in_events": 1,
+    "max_artist_id_in_events": 3181446,
+    "min_timestamp_in_events": 36,
+    "max_timestamp_in_events": 1409615768,
+    "global_distinct_users_in_events_tsv": 55143,
+    "global_distinct_artists_in_events_tsv": 337840,
+    "users_in_users_tsv_with_zero_events": 47,
+    "users_in_events_missing_from_users_tsv": 0,
+    "event_level_user_id_matching": {
+      "total_listening_history_users_with_events": 55143,
+      "total_social_network_users": 11792,
+      "matched_users_with_events": 10388,
+      "matched_metadata_users_with_zero_events": 1,
+      "unmatched_listening_history_users_with_events": 44755,
+      "unmatched_social_network_users_no_events": 1404
+    },
+    "matched_social_cohort_before_k1": {
+      "matched_users_with_events": 10388,
+      "raw_listening_events_for_matched_users": 91120788,
+      "aggregated_unique_user_artist_interactions": 3973729,
+      "distinct_artists_in_matched_users": 192234
+    },
+    "streaming_elapsed_seconds": 86.666,
+    "streaming_peak_os_rss_mb": 668.62,
+    "streaming_peak_python_traced_mb": 572.77
+  },
+  "user_and_interaction_filtering": {
+    "min_interactions_threshold": 5,
+    "matched_users_metadata_level_before_events": 10389,
+    "matched_users_with_zero_events_excluded": 1,
+    "zero_event_matched_user_ids": [
+      37766230
+    ],
+    "matched_users_with_events_before_k1": 10388,
+    "matched_users_with_1_to_4_artists_excluded": 19,
+    "low_interaction_excluded_user_ids_and_counts": {
+      "5813999": 3,
+      "7985331": 3,
+      "8976972": 2,
+      "10422072": 2,
+      "12604524": 4,
+      "13973908": 2,
+      "16446421": 1,
+      "20257327": 4,
+      "23442788": 1,
+      "27660103": 3,
+      "38846896": 3,
+      "40358978": 4,
+      "40740021": 2,
+      "41615299": 4,
+      "42407397": 2,
+      "42570443": 3,
+      "46963176": 1,
+      "48317968": 1,
+      "49549396": 2
+    },
+    "users_after_filtering": 10369,
+    "users_retained_from_metadata_matched_pct": 99.8075,
+    "users_retained_from_event_matched_pct": 99.8171,
+    "raw_listening_events_global_before_filtering": 351469333,
+    "raw_listening_events_matched_before_k1": 91120788,
+    "raw_listening_events_after_filtering": 91107911,
+    "aggregated_interactions_matched_before_k1": 3973729,
+    "aggregated_interactions_after_filtering": 3973682,
+    "aggregated_interactions_removed_by_k1": 47,
+    "distinct_artists_global_before_filtering": 337840,
+    "distinct_artists_matched_before_k1": 192234,
+    "distinct_artists_after_filtering": 192231,
+    "filtered_user_artist_matrix_shape": [
+      10369,
+      192231
+    ],
+    "filtered_user_artist_matrix_density_pct": 0.199358,
+    "filtered_user_artist_matrix_sparsity_pct": 99.800642,
+    "artists_per_user_distribution_after_filtering": {
+      "count": 10369,
+      "min": 5.0,
+      "p10": 78.0,
+      "p25": 147.0,
+      "median": 272.0,
+      "mean": 383.2271,
+      "std": 428.2051,
+      "p75": 479.0,
+      "p90": 790.2,
+      "p99": 1832.32,
+      "max": 13354.0
+    },
+    "raw_listening_events_per_user_distribution_after_filtering": {
+      "count": 10369,
+      "min": 7.0,
+      "p10": 1516.4,
+      "p25": 4076.0,
+      "median": 7362.0,
+      "mean": 8786.5668,
+      "std": 11116.1838,
+      "p75": 9940.0,
+      "p90": 12497.8,
+      "p99": 58109.92,
+      "max": 254275.0
+    },
+    "play_count_per_interaction_distribution_after_filtering": {
+      "count": 3973682,
+      "min": 1.0,
+      "p10": 1.0,
+      "p25": 1.0,
+      "median": 4.0,
+      "mean": 22.9278,
+      "std": 125.9769,
+      "p75": 14.0,
+      "p90": 47.0,
+      "p99": 305.0,
+      "max": 97461.0
+    }
+  },
+  "outer_split": {
+    "base_seed": 42,
+    "seed_formula": "42 + original_userID",
+    "uses_global_rng": false,
+    "test_ratio_target": 0.2,
+    "rounding_rule": "max(1, min(n_u - 1, floor(test_ratio * n_u + 0.5)))",
+    "num_users": 10369,
+    "train_interactions": 3178952,
+    "test_interactions": 794730,
+    "actual_train_ratio_pct": 80.0002,
+    "actual_test_ratio_pct": 19.9998,
+    "min_train_per_user": 4,
+    "max_train_per_user": 10683,
+    "min_test_per_user": 1,
+    "max_test_per_user": 2671,
+    "overlap_pairs": 0
+  },
+  "inner_validation_split": {
+    "base_seed": 100000042,
+    "seed_formula": "100000042 + original_userID",
+    "uses_global_rng": false,
+    "test_ratio_target": 0.2,
+    "rounding_rule": "max(1, min(n_u - 1, floor(test_ratio * n_u + 0.5)))",
+    "num_users": 10369,
+    "train_interactions": 2543173,
+    "test_interactions": 635779,
+    "actual_train_ratio_pct": 80.0004,
+    "actual_test_ratio_pct": 19.9996,
+    "min_train_per_user": 3,
+    "max_train_per_user": 8546,
+    "min_test_per_user": 1,
+    "max_test_per_user": 2137,
+    "overlap_pairs": 0
+  },
+  "warm_cold_statistics": {
+    "outer_test": {
+      "total_test_interactions": 794730,
+      "warm_test_interactions": 777050,
+      "warm_test_interactions_pct": 97.7753,
+      "cold_test_interactions": 17680,
+      "cold_test_interactions_pct": 2.2247,
+      "distinct_test_artists_total": 96232,
+      "distinct_test_artists_warm": 79884,
+      "distinct_test_artists_cold": 16348,
+      "distinct_test_artists_cold_pct": 16.9881,
+      "users_with_at_least_1_cold_test_item": 4249,
+      "users_with_0_warm_test_items_excluded_from_primary_eval": 0,
+      "outer_eval_users_count": 10369,
+      "outer_eval_users_with_lt_10_warm_items": 462,
+      "outer_eval_users_with_ge_10_warm_items": 9907,
+      "mean_warm_test_items_per_eval_user": 74.9397,
+      "median_warm_test_items_per_eval_user": 54.0,
+      "theoretical_max_precision_at_10_warm": 0.982072
+    },
+    "inner_validation": {
+      "total_val_interactions": 635779,
+      "warm_val_interactions": 619202,
+      "warm_val_interactions_pct": 97.3926,
+      "cold_val_interactions": 16577,
+      "cold_val_interactions_pct": 2.6074,
+      "users_with_0_warm_val_items_excluded_from_val_eval": 1,
+      "val_eval_users_count": 10368,
+      "mean_warm_val_items_per_eval_user": 59.7224
+    }
+  },
+  "friendship_network_after_filtering": {
+    "active_users": 10369,
+    "raw_directed_edges_before_filter": 78989,
+    "active_directed_edges": 131604,
+    "active_undirected_edges": 65802,
+    "edges_dropped_due_to_user_filter": 82,
+    "self_loops_removed": 0,
+    "is_symmetric": true,
+    "zero_diagonal_verified": true,
+    "graph_density": 0.001224,
+    "connected_components_count": 776,
+    "giant_component_nodes": 8662,
+    "giant_component_pct": 83.5375,
+    "degree_min": 0,
+    "degree_median": 4.0,
+    "degree_mean": 12.6921,
+    "degree_max": 226,
+    "users_with_0_active_friends": 252,
+    "users_with_1_to_3_active_friends": 4782,
+    "users_with_4_to_15_active_friends": 3305,
+    "users_with_16_plus_active_friends": 2030,
+    "original_social_undirected_edges": 78989,
+    "valid_undirected_edges_after_user_matching": 65884,
+    "active_users_with_usable_outer_social_signal": 10117,
+    "active_users_without_usable_outer_social_signal": 252,
+    "active_users_with_usable_subtrain_social_signal": 10117,
+    "active_users_without_usable_subtrain_social_signal": 252,
+    "outer_eval_c3_subgroups": {
+      "1-3_friends": 4782,
+      "4-15_friends": 3305,
+      "16+_friends": 2030,
+      "no_usable_social_signal": 252
+    },
+    "isolation_interpretation_note": "Users with 0 active friends in the filtered cohort may reflect incomplete social crawl / country-track coverage rather than proof of having zero friends on Last.fm."
+  },
+  "matrices": {
+    "outer_train_matrix_log1p": {
+      "name": "outer_train_matrix_log1p",
+      "shape": [
+        10369,
+        175883
+      ],
+      "nnz": 3178952,
+      "density_pct": 0.17431,
+      "sparsity_pct": 99.82569,
+      "csr_memory_mb": 36.42,
+      "min_nonzero_value": 0.693147,
+      "median_nonzero_value": 1.609438,
+      "mean_nonzero_value": 1.944185,
+      "max_nonzero_value": 11.487218
+    },
+    "subtrain_matrix_log1p": {
+      "name": "subtrain_matrix_log1p",
+      "shape": [
+        10369,
+        160574
+      ],
+      "nnz": 2543173,
+      "density_pct": 0.152744,
+      "sparsity_pct": 99.847256,
+      "csr_memory_mb": 29.144,
+      "min_nonzero_value": 0.693147,
+      "median_nonzero_value": 1.609438,
+      "mean_nonzero_value": 1.944193,
+      "max_nonzero_value": 11.487218
+    },
+    "friendship_adj_matrix": {
+      "name": "friendship_adj_matrix",
+      "shape": [
+        10369,
+        10369
+      ],
+      "nnz": 131604,
+      "density_pct": 0.122404,
+      "sparsity_pct": 99.877596,
+      "csr_memory_mb": 1.546,
+      "min_nonzero_value": 1.0,
+      "median_nonzero_value": 1.0,
+      "mean_nonzero_value": 1.0,
+      "max_nonzero_value": 1.0
+    },
+    "friendship_row_norm_matrix": {
+      "name": "friendship_row_norm_matrix",
+      "shape": [
+        10369,
+        10369
+      ],
+      "nnz": 131604,
+      "density_pct": 0.122404,
+      "sparsity_pct": 99.877596,
+      "csr_memory_mb": 1.546,
+      "min_nonzero_value": 0.004425,
+      "median_nonzero_value": 0.022222,
+      "mean_nonzero_value": 0.076875,
+      "max_nonzero_value": 1.0
+    }
+  },
+  "resource_usage": {
+    "total_preprocessing_elapsed_seconds": 311.651,
+    "stage_timings_seconds": {
+      "inspect_social_and_user_tables_s": 1.865,
+      "stream_and_aggregate_events_s": 86.76,
+      "k1_filtering_s": 0.624,
+      "deterministic_splits_s": 7.146,
+      "mappings_and_matrices_s": 8.54,
+      "save_artifacts_s": 167.962
+    },
+    "peak_os_working_set_rss_mb": 1316.88,
+    "peak_python_tracemalloc_mb": 1219.88,
+    "raw_disk_usage": {
+      "total_bytes": 2819795056,
+      "total_mb": 2689.17,
+      "files": {
+        "Cultural_LFM1b_README.md": 6422,
+        "download_manifest.json": 4634,
+        "events.tar.gz": 2816111467,
+        "LFM-1b_social.zip": 1786815,
+        "users.tsv": 1885718
+      }
+    },
+    "processed_disk_usage": {
+      "total_bytes": 387377490,
+      "total_mb": 369.43,
+      "files": {
+        "artist_id_mapping_outer_train.csv": 5186784,
+        "artist_id_mapping_subtrain.csv": 2788259,
+        "friends_active.csv": 3715443,
+        "friendship_adj_matrix.npz": 184380,
+        "friendship_row_norm_matrix.npz": 210718,
+        "id_mappings.json": 11924319,
+        "outer_test_interactions.csv": 40960250,
+        "outer_train_interactions.csv": 148137596,
+        "outer_train_matrix_log1p.npz": 10984217,
+        "phase02_metadata.json": 21655,
+        "phase08_metadata.json": 21655,
+        "subtrain_interactions.csv": 118481181,
+        "subtrain_matrix_log1p.npz": 8894369,
+        "user_id_mapping.csv": 805472,
+        "val_interactions.csv": 32757352,
+        "warm_cold_artists_outer_test.csv": 2303840
+      }
+    }
+  }
+}
